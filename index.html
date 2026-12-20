@@ -32,24 +32,27 @@ body{background:#0d0d0f;color:#fff;padding-bottom:95px}
 .prc{font-size:14px;font-weight:800}
 .add{background:#e11d48;color:#fff;border:none;padding:6px 10px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer}
 .add:active{transform:scale(.95)}
-
 .toast{position:fixed;left:16px;right:16px;bottom:18px;background:#1c1c22;border:1px solid #32323e;border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.65);z-index:90;transform:translateY(140%);opacity:0;transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .25s ease}
 .toast.show{transform:translateY(0);opacity:1}
 .t-info{display:flex;flex-direction:column;overflow:hidden}
 .t-sub{font-size:11px;color:#4ade80;font-weight:700;margin-bottom:2px}
 .t-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-go{background:#e11d48;color:#fff;border:none;padding:9px 14px;border-radius:11px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
-
 .bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:none;align-items:flex-end}
 .bg.open{display:flex}
-.mod{background:#141418;width:100%;border-radius:22px 22px 0 0;border-top:1px solid #26262e;padding:20px 16px 32px;max-height:85vh;overflow-y:auto}
+.mod{background:#141418;width:100%;border-radius:22px 22px 0 0;border-top:1px solid #26262e;padding:20px 16px 32px;max-height:88vh;overflow-y:auto}
 .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .cls{background:#16161a;border:1px solid #26262e;color:#9ca3af;width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer}
 .ci{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #26262e}
 .qty{display:flex;align-items:center;gap:10px;background:#16161a;padding:4px 8px;border-radius:9px;border:1px solid #26262e}
 .qb{background:none;border:none;color:#fff;font-size:16px;font-weight:700;width:20px;cursor:pointer}
-.pay{width:100%;margin-top:16px;padding:14px;border-radius:14px;border:none;background:#e11d48;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
-.ntc{margin-top:12px;padding:10px;border-radius:10px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fcd34d;font-size:12px;text-align:center}
+.inp-box{margin-top:14px}
+.inp-box label{display:block;font-size:12px;color:#9ca3af;margin-bottom:6px;font-weight:600}
+.inp{width:100%;background:#16161a;border:1px solid #2e2e38;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;outline:none}
+.inp:focus{border-color:#e11d48}
+.pay{width:100%;margin-top:14px;padding:14px;border-radius:14px;border:none;background:#e11d48;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.pay:disabled{opacity:.5}
+.ntc{margin-top:12px;padding:10px;border-radius:10px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fcd34d;font-size:11px;text-align:center}
 </style>
 </head>
 <body>
@@ -68,7 +71,6 @@ body{background:#0d0d0f;color:#fff;padding-bottom:95px}
 <button class="pill" onclick="setC('g',this)">Голда</button>
 </div>
 <div class="grid" id="grid"></div>
-
 <div class="toast" id="toast">
 <div class="t-info">
 <span class="t-sub">✓ Добавлено в корзину</span>
@@ -76,24 +78,26 @@ body{background:#0d0d0f;color:#fff;padding-bottom:95px}
 </div>
 <button class="t-go" onclick="openC()">В корзину →</button>
 </div>
-
 <div class="bg" id="mod" onclick="closeC(event)">
 <div class="mod" onclick="event.stopPropagation()">
 <div class="mh"><h3>Корзина</h3><button class="cls" onclick="closeC()">×</button></div>
 <div id="items"></div>
 <div id="foot" style="display:none">
 <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:16px;font-weight:800"><span>Итого:</span><span id="tot">0 ₽</span></div>
-<div class="ntc">⚠️ Оплата отключена (Demo-режим). Для заказа напишите <b>@FeRNesko_Support</b></div>
-<button class="pay" onclick="pay()">Оформить заказ (Демо)</button>
+<div class="inp-box">
+<label>Ваш ID в Standoff 2 *</label>
+<input type="text" id="game-id" class="inp" placeholder="Например: 123456789" inputmode="numeric">
+</div>
+<div class="ntc">⚠️ Демо-режим: списания с карты не будет, но заявка отправится продавцу.</div>
+<button class="pay" id="pay-btn" onclick="pay()">Оплатить заказ (Демо)</button>
 </div>
 </div>
 </div>
-
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
-const PAY_ON = false;
+const WORKER_URL = 'https://workers.dev';
 
 const items = [
 {id:1,c:'b',t:'ХИТ',e:'🐹👑',img:'',n:'БАНДЛ GP + 45 LVL + 200 DICE',d:'Полный новогодний набор для прокачки пропуска',p:9999},
@@ -135,9 +139,7 @@ const t = document.getElementById('toast');
 document.getElementById('t-name').innerText = name;
 t.classList.add('show');
 clearTimeout(toastTimer);
-toastTimer = setTimeout(() => {
-t.classList.remove('show');
-}, 3500);
+toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
 }
 
 function chg(id, d) {
@@ -173,19 +175,3 @@ let s = 0;
 k.forEach(id => {
 const i = items.find(x => x.id == id), q = cart[id];
 s += i.p * q;
-b.innerHTML += '<div class="ci"><div><div style="font-weight:700;font-size:14px">' + i.n + '</div><div style="color:#9ca3af;font-size:12px">' + (i.p * q) + ' ₽</div></div><div class="qty"><button class="qb" onclick="chg(' + id + ',-1)">−</button><span>' + q + '</span><button class="qb" onclick="chg(' + id + ',1)">+</button></div></div>';
-});
-document.getElementById('tot').innerText = s + ' ₽';
-f.style.display = 'block';
-}
-
-function pay() {
-if (!PAY_ON) {
-if (tg && tg.showAlert) tg.showAlert('Демо-режим: оплата отключена. Готово к подключению платежей!');
-else alert('Демо-режим: оплата отключена.');
-}
-}
-draw();
-</script>
-</body>
-</html>
