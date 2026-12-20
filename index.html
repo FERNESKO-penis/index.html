@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>FERNESKO STORE</title>
-<script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#0d0d0f;color:#fff;padding-bottom:95px}
@@ -40,19 +39,14 @@ body{background:#0d0d0f;color:#fff;padding-bottom:95px}
 .t-go{background:#e11d48;color:#fff;border:none;padding:9px 14px;border-radius:11px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
 .bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:none;align-items:flex-end}
 .bg.open{display:flex}
-.mod{background:#141418;width:100%;border-radius:22px 22px 0 0;border-top:1px solid #26262e;padding:20px 16px 32px;max-height:88vh;overflow-y:auto}
+.mod{background:#141418;width:100%;border-radius:22px 22px 0 0;border-top:1px solid #26262e;padding:20px 16px 32px;max-height:85vh;overflow-y:auto}
 .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .cls{background:#16161a;border:1px solid #26262e;color:#9ca3af;width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer}
 .ci{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #26262e}
 .qty{display:flex;align-items:center;gap:10px;background:#16161a;padding:4px 8px;border-radius:9px;border:1px solid #26262e}
 .qb{background:none;border:none;color:#fff;font-size:16px;font-weight:700;width:20px;cursor:pointer}
-.inp-box{margin-top:14px}
-.inp-box label{display:block;font-size:12px;color:#9ca3af;margin-bottom:6px;font-weight:600}
-.inp{width:100%;background:#16161a;border:1px solid #2e2e38;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;outline:none}
-.inp:focus{border-color:#e11d48}
-.pay{width:100%;margin-top:14px;padding:14px;border-radius:14px;border:none;background:#e11d48;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
-.pay:disabled{opacity:.5}
-.ntc{margin-top:12px;padding:10px;border-radius:10px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fcd34d;font-size:11px;text-align:center}
+.pay{width:100%;margin-top:16px;padding:14px;border-radius:14px;border:none;background:#e11d48;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.ntc{margin-top:12px;padding:10px;border-radius:10px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fcd34d;font-size:12px;text-align:center}
 </style>
 </head>
 <body>
@@ -84,20 +78,14 @@ body{background:#0d0d0f;color:#fff;padding-bottom:95px}
 <div id="items"></div>
 <div id="foot" style="display:none">
 <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:16px;font-weight:800"><span>Итого:</span><span id="tot">0 ₽</span></div>
-<div class="inp-box">
-<label>Ваш ID в Standoff 2 *</label>
-<input type="text" id="game-id" class="inp" placeholder="Например: 123456789" inputmode="numeric">
-</div>
-<div class="ntc">⚠️ Демо-режим: списания с карты не будет, но заявка отправится продавцу.</div>
-<button class="pay" id="pay-btn" onclick="pay()">Оплатить заказ (Демо)</button>
+<div class="ntc">⚠️ Оплата отключена (Demo-режим). Для заказа напишите <b>@FeRNesko_Support</b></div>
+<button class="pay" onclick="pay()">Оформить заказ (Демо)</button>
 </div>
 </div>
 </div>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
-
-const WORKER_URL = 'https://' + 'bitter-scene-b710.imatma02.workers.dev';
 
 const items = [
 {id:1,c:'b',t:'ХИТ',e:'🐹👑',img:'',n:'БАНДЛ GP + 45 LVL + 200 DICE',d:'Полный новогодний набор для прокачки пропуска',p:9999},
@@ -114,8 +102,48 @@ function draw() {
 const g = document.getElementById('grid');
 g.innerHTML = '';
 (cat === 'all' ? items : items.filter(x => x.c === cat)).forEach(i => {
-const media = i.img ? '<img src="' + i.img + '" alt="">' : i.e;
-g.innerHTML += '<div class="card"><div class="pic"><span class="tag">' + i.t + '</span>' + media + '</div><div class="body"><div><div class="ttl">' + i.n + '</div><div class="dsc">' + i.d + '</div></div><div class="ft"><span class="prc">' + i.p + ' ₽</span><button class="add" onclick="add(' + i.id + ')">+ В корзину</button></div></div></div>';
+const card = document.createElement('div');
+card.className = 'card';
+const pic = document.createElement('div');
+pic.className = 'pic';
+const tag = document.createElement('span');
+tag.className = 'tag';
+tag.innerText = i.t;
+pic.appendChild(tag);
+if (i.img) {
+const img = document.createElement('img');
+img.src = i.img;
+pic.appendChild(img);
+} else {
+pic.appendChild(document.createTextNode(i.e));
+}
+const body = document.createElement('div');
+body.className = 'body';
+const top = document.createElement('div');
+const ttl = document.createElement('div');
+ttl.className = 'ttl';
+ttl.innerText = i.n;
+const dsc = document.createElement('div');
+dsc.className = 'dsc';
+dsc.innerText = i.d;
+top.appendChild(ttl);
+top.appendChild(dsc);
+const ft = document.createElement('div');
+ft.className = 'ft';
+const prc = document.createElement('span');
+prc.className = 'prc';
+prc.innerText = i.p + ' ₽';
+const btn = document.createElement('button');
+btn.className = 'add';
+btn.innerText = '+ В корзину';
+btn.onclick = () => add(i.id);
+ft.appendChild(prc);
+ft.appendChild(btn);
+body.appendChild(top);
+body.appendChild(ft);
+card.appendChild(pic);
+card.appendChild(body);
+g.appendChild(card);
 });
 }
 
@@ -177,9 +205,9 @@ const i = items.find(x => x.id == id), q = cart[id];
 s += i.p * q;
 const row = document.createElement('div');
 row.className = 'ci';
-row.innerHTML = '<div><div style="font-weight:700;font-size:14px">' + i.n + '</div><div style="color:#9ca3af;font-size:12px">' + (i.p * q) + ' ₽</div></div>';
-const qtyBox = document.createElement('div');
-qtyBox.className = 'qty';
+const info = document.createElement('div');
+const nameDiv = document.createElement('div');
+nameDiv.style.fontWeight = '700';
   </script>
 </body>
 </html>
