@@ -127,7 +127,7 @@ body{background:#090d16;color:#fff;padding-bottom:95px}
 <div class="gcard br" onclick="openGame('br')">
 <div>
 <div class="gcard-title">🐻 Black Russia</div>
-<div class="gcard-sub" id="br-sub">Донат BC (X2), калькулятор и аккаунты</div>
+<div class="gcard-sub" id="br-sub">Донат BC (X2) и аккаунты</div>
 </div>
 <div class="gcard-arr">→</div>
 </div>
@@ -250,7 +250,7 @@ document.getElementById('pl-stat').innerHTML = ru ? '5.0 ★ • 3 000+ отзы
 document.getElementById('pl-btn').innerText = ru ? 'Профиль ↗' : 'Profile ↗';
 document.getElementById('sec-lbl').innerText = ru ? 'Выберите игру' : 'Choose a game';
 document.getElementById('so2-sub').innerText = ru ? 'Голда, Gold Pass, уровни, бандлы и Dice' : 'Gold, Gold Pass, levels, bundles & Dice';
-document.getElementById('br-sub').innerText = ru ? 'Донат BC (X2), калькулятор и аккаунты' : 'BC Donate (X2), calculator & accounts';
+document.getElementById('br-sub').innerText = ru ? 'Донат BC (X2) и аккаунты' : 'BC Donate (X2) & accounts';
 document.getElementById('back-btn').innerText = ru ? '← Назад к играм' : '← Back to games';
 document.getElementById('m-ttl').innerText = ru ? 'Корзина' : 'Cart';
 document.getElementById('lbl-promo').innerText = ru ? 'Промокод (если есть)' : 'Promo code (optional)';
@@ -343,6 +343,32 @@ g.innerHTML = '';
 if (game === 'br' && cat === 'acc') {
 g.appendChild(el('div', 'empty-box', ru ? 'Объявлений не наблюдается 👀' : 'No listings found 👀'));
 return;
+  if (game === 'br' && cat === 'bc') {
+const cc = el('div', 'calc-card');
+cc.appendChild(el('p', '', ru ? 'Введите нужное количество BC (без учёта X2):' : 'Enter desired BC amount (without X2):'));
+const inp = el('input', 'inp');
+inp.type = 'number';
+inp.placeholder = ru ? 'Например: 750' : 'Example: 750';
+cc.appendChild(inp);
+const res = el('div', 'calc-res');
+const prc = el('span', 'prc', fmt(0));
+const cbtn = el('button', 'add br', ru ? '+ В корзину' : '+ Add');
+inp.oninput = () => {
+const v = Math.max(0, parseInt(inp.value) || 0);
+prc.innerText = fmt(Math.round(v * 1.18)) + ' (X2: ' + (v * 2) + ' BC)';
+};
+cbtn.onclick = () => {
+const v = Math.max(0, parseInt(inp.value) || 0);
+if (v < 10) return;
+add({id:'c_'+v,g:'br',n:v+' BC (в X2 — '+(v*2)+' BC)',p:Math.round(v * 1.18)});
+inp.value = '';
+prc.innerText = fmt(0);
+};
+res.appendChild(prc);
+res.appendChild(cbtn);
+cc.appendChild(res);
+g.appendChild(cc);
+  }
 }
 const list = items.filter(x => x.g === game && (cat === 'all' || x.c === cat));
 list.forEach(i => {
@@ -371,34 +397,6 @@ card.appendChild(pic);
 card.appendChild(body);
 g.appendChild(card);
 });
-if (game === 'br' && cat === 'bc') {
-const cc = el('div', 'calc-card');
-cc.appendChild(el('h3', '', ru ? '🧮 Калькулятор своей суммы BC' : '🧮 Custom BC Calculator'));
-cc.appendChild(el('p', '', ru ? 'Введите нужное количество BC (без учёта X2):' : 'Enter desired BC amount (without X2):'));
-const inp = el('input', 'inp');
-inp.type = 'number';
-inp.placeholder = ru ? 'Например: 750' : 'Example: 750';
-cc.appendChild(inp);
-const res = el('div', 'calc-res');
-const prc = el('span', 'prc', fmt(0));
-const cbtn = el('button', 'add br', ru ? '+ В корзину' : '+ Add');
-inp.oninput = () => {
-const v = Math.max(0, parseInt(inp.value) || 0);
-prc.innerText = fmt(Math.round(v * 1.18)) + ' (X2: ' + (v * 2) + ' BC)';
-};
-cbtn.onclick = () => {
-const v = Math.max(0, parseInt(inp.value) || 0);
-if (v < 10) return;
-add({id:'c_'+v,g:'br',n:v+' BC (в X2 — '+(v*2)+' BC)',p:Math.round(v * 1.18)});
-inp.value = '';
-prc.innerText = fmt(0);
-};
-res.appendChild(prc);
-res.appendChild(cbtn);
-cc.appendChild(res);
-g.appendChild(cc);
-}
-}
 
 function add(item) {
 const ru = modes[mIdx].code === 'ru';
