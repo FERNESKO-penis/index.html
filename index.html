@@ -4,89 +4,142 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>FERNESKO STORE</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:#0d0d0f;color:#fff;padding-bottom:95px}
-.top{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #26262e;position:sticky;top:0;background:rgba(13,13,15,.95);backdrop-filter:blur(10px);z-index:50;gap:8px}
-.logo{font-size:15px;font-weight:800;letter-spacing:.6px;display:flex;align-items:center;gap:5px;white-space:nowrap}
-.logo span.st{color:#e11d48}
-.badge{font-size:9px;font-weight:700;background:rgba(225,29,72,.15);color:#e11d48;padding:2px 6px;border-radius:6px;border:1px solid rgba(225,29,72,.3)}
-.cbtn{background:#16161a;border:1px solid #26262e;color:#fff;padding:7px 12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
-.hero{margin:16px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#1f1218,#16161a);border:1px solid #331822}
-.hero h2{font-size:16px;margin-bottom:4px}
-.hero p{font-size:12px;color:#9ca3af;line-height:1.4}
-.cats{display:flex;gap:8px;padding:0 16px 14px;overflow-x:auto;scrollbar-width:none}
+body{background:#090d16;color:#fff;padding-bottom:95px}
+.top{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;position:sticky;top:0;background:rgba(9,13,22,.95);backdrop-filter:blur(10px);z-index:50;gap:6px}
+.logo{font-size:14px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.logo .st{color:#f59e0b}
+.badge{font-size:9px;font-weight:700;background:rgba(225,29,72,.15);color:#fb7185;padding:2px 5px;border-radius:5px;border:1px solid rgba(225,29,72,.35)}
+.r-acts{display:flex;align-items:center;gap:6px}
+.lbtn{background:#111827;border:1px solid #1e293b;color:#cbd5e1;padding:6px 9px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer}
+.cbtn{background:#111827;border:1px solid #1e293b;color:#fff;padding:6px 11px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}
+.hero{margin:12px 14px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#131c31 0%,#1f121d 100%);border:1px solid #283548}
+.hero h2{font-size:14px;font-weight:800;margin-bottom:4px;color:#fbbf24}
+.hero p{font-size:11.5px;color:#cbd5e1;line-height:1.35}
+.pl-card{margin:0 14px 12px;padding:11px 13px;border-radius:14px;background:#111827;border:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pl-left{display:flex;align-items:center;gap:10px;overflow:hidden}
+.pl-ava{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#e11d48);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;overflow:hidden;border:1px solid #fbbf24}
+.pl-ava img{width:100%;height:100%;object-fit:cover}
+.pl-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-stat{font-size:11px;color:#fbbf24;font-weight:600}
+.pl-btn{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);color:#fbbf24;padding:7px 10px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;flex-shrink:0}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 8px}
+.gbtn{padding:11px 8px;border-radius:13px;border:1px solid #1e293b;background:#111827;color:#94a3b8;font-size:13px;font-weight:800;cursor:pointer;text-align:center}
+.gbtn.on-so2{background:linear-gradient(135deg,#d97706,#f59e0b);color:#090d16;border-color:#fbbf24}
+.gbtn.on-br{background:linear-gradient(135deg,#be123c,#e11d48);color:#fff;border-color:#fb7185}
+.secret-wrap{padding:0 14px 12px}
+.secret-btn{width:100%;padding:10px;border-radius:12px;background:repeating-linear-gradient(45deg,#111827,#111827 10px,#172033 10px,#172033 20px);border:1px dashed #475569;color:#94a3b8;font-size:12px;font-weight:800;letter-spacing:1px;cursor:pointer}
+.cats{display:flex;gap:7px;padding:0 14px 12px;overflow-x:auto;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
-.pill{padding:7px 14px;border-radius:20px;background:#16161a;border:1px solid #26262e;color:#9ca3af;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
-.pill.on{background:#fff;color:#0d0d0f}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
-.card{background:#16161a;border:1px solid #26262e;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
-.pic{height:125px;background:linear-gradient(180deg,#22222a,#16161a);display:flex;align-items:center;justify-content:center;position:relative;font-size:38px;overflow:hidden}
+.pill{padding:6px 12px;border-radius:18px;background:#111827;border:1px solid #1e293b;color:#94a3b8;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.pill.on{background:#fff;color:#090d16;border-color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
+.card{background:#111827;border:1px solid #1e293b;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.pic{height:120px;background:linear-gradient(180deg,#1e293b,#111827);display:flex;align-items:center;justify-content:center;position:relative;font-size:34px;overflow:hidden;cursor:zoom-in}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}
-.tag{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.75);font-size:9px;font-weight:700;padding:3px 6px;border-radius:6px;color:#fbbf24;z-index:2}
-.body{padding:12px;display:flex;flex-direction:column;flex-grow:1;justify-content:space-between}
-.ttl{font-size:13px;font-weight:700;margin-bottom:4px}
-.dsc{font-size:11px;color:#9ca3af;margin-bottom:10px;line-height:1.3}
+.tag{position:absolute;top:7px;left:7px;background:rgba(9,13,22,.8);font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;color:#fbbf24;z-index:2}
+.zoom-ic{position:absolute;bottom:6px;right:6px;background:rgba(9,13,22,.75);font-size:10px;padding:2px 5px;border-radius:5px;color:#cbd5e1}
+.body{padding:10px;display:flex;flex-direction:column;flex-grow:1;justify-content:space-between}
+.ttl{font-size:12.5px;font-weight:700;margin-bottom:8px;line-height:1.25}
 .ft{display:flex;align-items:center;justify-content:space-between;gap:4px}
-.prc{font-size:14px;font-weight:800}
-.add{background:#e11d48;color:#fff;border:none;padding:6px 10px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer}
-.toast{position:fixed;left:16px;right:16px;bottom:18px;background:#1c1c22;border:1px solid #32323e;border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.65);z-index:90;transform:translateY(140%);opacity:0;transition:transform .3s ease,opacity .25s ease}
+.prc{font-size:13.5px;font-weight:800}
+.add{background:#f59e0b;color:#090d16;border:none;padding:6px 9px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer}
+.add.br{background:#e11d48;color:#fff}
+.calc-card{grid-column:1 / -1;background:linear-gradient(135deg,#18111b,#111827);border:1px solid #881337;border-radius:16px;padding:14px}
+.calc-card h3{font-size:14px;font-weight:800;margin-bottom:4px;color:#fb7185}
+.calc-card p{font-size:11px;color:#94a3b8;margin-bottom:10px}
+.calc-row{display:flex;gap:8px;align-items:center}
+.inp{width:100%;background:#090d16;border:1px solid #334155;color:#fff;padding:10px 12px;border-radius:11px;font-size:14px;outline:none}
+.calc-res{margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+.empty-box{grid-column:1 / -1;text-align:center;padding:45px 16px;background:#111827;border:1px dashed #334155;border-radius:16px;color:#94a3b8;font-size:14px;font-weight:700}
+.toast{position:fixed;left:14px;right:14px;bottom:16px;background:#161f33;border:1px solid #334155;border-radius:15px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.7);z-index:90;transform:translateY(140%);opacity:0;transition:transform .3s ease,opacity .25s ease}
 .toast.show{transform:translateY(0);opacity:1}
 .t-info{display:flex;flex-direction:column;overflow:hidden}
 .t-sub{font-size:11px;color:#4ade80;font-weight:700;margin-bottom:2px}
-.t-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t-go{background:#e11d48;color:#fff;border:none;padding:9px 14px;border-radius:11px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
-.bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:none;align-items:flex-end}
+.t-name{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-go{background:#e11d48;color:#fff;border:none;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.bg{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;display:none;align-items:flex-end}
 .bg.open{display:flex}
-.mod{background:#141418;width:100%;border-radius:22px 22px 0 0;border-top:1px solid #26262e;padding:20px 16px 32px;max-height:88vh;overflow-y:auto}
-.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.cls{background:#16161a;border:1px solid #26262e;color:#9ca3af;width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer}
-.ci{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #26262e}
-.qty{display:flex;align-items:center;gap:10px;background:#16161a;padding:4px 8px;border-radius:9px;border:1px solid #26262e}
+.mod{background:#0f172a;width:100%;border-radius:22px 22px 0 0;border-top:1px solid #1e293b;padding:18px 14px 30px;max-height:88vh;overflow-y:auto}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.cls{background:#1e293b;border:none;color:#cbd5e1;width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer}
+.ci{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #1e293b}
+.qty{display:flex;align-items:center;gap:10px;background:#1e293b;padding:4px 8px;border-radius:8px}
 .qb{background:none;border:none;color:#fff;font-size:16px;font-weight:700;width:20px;cursor:pointer}
-.inp-box{margin-top:14px}
-.inp-box label{display:block;font-size:12px;color:#9ca3af;margin-bottom:6px;font-weight:600}
-.inp{width:100%;background:#16161a;border:1px solid #2e2e38;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;outline:none}
-.pay{width:100%;margin-top:14px;padding:14px;border-radius:14px;border:none;background:#e11d48;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.inp-box{margin-top:12px}
+.inp-box label{display:block;font-size:11.5px;color:#94a3b8;margin-bottom:5px;font-weight:600}
+.pay{width:100%;margin-top:14px;padding:13px;border-radius:13px;border:none;background:#e11d48;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .pay:disabled{opacity:.5}
-.ntc{margin-top:12px;padding:10px;border-radius:10px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fcd34d;font-size:11px;text-align:center}
+.ntc{margin-top:10px;padding:9px;border-radius:10px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:#fcd34d;font-size:11px;text-align:center;line-height:1.35}
+.z-bg{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:120;display:none;align-items:center;justify-content:center;padding:16px}
+.z-bg.open{display:flex}
+.z-bg img{max-width:100%;max-height:85vh;border-radius:16px;border:1px solid #334155}
 </style>
 </head>
 <body>
 <div class="top">
 <div class="logo">FERNESKO <span class="st">STORE</span> 🌹 <span class="badge">DEMO</span></div>
+<div class="r-acts">
+<button class="lbtn" id="cur-btn" onclick="cycleCur()">RU · ₽</button>
 <button class="cbtn" onclick="openC()">🛒 <span id="cnt">0</span></button>
 </div>
+</div>
 <div class="hero">
-<h2>Официальная витрина донатов 🎮</h2>
-<p>Пополнение Standoff 2 по ID. Витрина работает в демо-режиме без онлайн-оплаты.</p>
+<h2 id="h-ttl">Быстро, безопасно, надёжно</h2>
+<p id="h-sub">Не веришь? А ты попробуй, а потом говори!</p>
 </div>
-<div class="cats">
-<button class="pill on" onclick="setC('all',this)">Все товары</button>
-<button class="pill" onclick="setC('b',this)">Бандлы 🔥</button>
-<button class="pill" onclick="setC('p',this)">Gold Pass</button>
-<button class="pill" onclick="setC('g',this)">Голда</button>
+<div class="pl-card">
+<div class="pl-left">
+<div class="pl-ava" id="pl-ava">🐹</div>
+<div>
+<div class="pl-name">Legioner Skvish</div>
+<div class="pl-stat" id="pl-stat">5.0 ★ • 3 226 отзывов на Playerok</div>
 </div>
+</div>
+<button class="pl-btn" id="pl-btn" onclick="openPl()">Профиль ↗</button>
+</div>
+<div class="games">
+<button class="gbtn on-so2" id="g-so2" onclick="setGame('so2')">🔥 Standoff 2</button>
+<button class="gbtn" id="g-br" onclick="setGame('br')">🐻 Black Russia</button>
+</div>
+<div class="secret-wrap">
+<button class="secret-btn" onclick="showSecret()">⛓️ TOP SECRET 🔒</button>
+</div>
+<div class="cats" id="cats"></div>
 <div class="grid" id="grid"></div>
 <div class="toast" id="toast">
 <div class="t-info">
-<span class="t-sub">✓ Добавлено в корзину</span>
+<span class="t-sub" id="t-sub">✓ Добавлено в корзину</span>
 <span class="t-name" id="t-name">Товар</span>
 </div>
-<button class="t-go" onclick="openC()">В корзину →</button>
+<button class="t-go" id="t-go" onclick="openC()">В корзину →</button>
+</div>
+<div class="z-bg" id="z-mod" onclick="this.classList.remove('open')">
+<img id="z-img" src="" alt="">
 </div>
 <div class="bg" id="mod" onclick="closeC(event)">
 <div class="mod" onclick="event.stopPropagation()">
-<div class="mh"><h3>Корзина</h3><button class="cls" onclick="closeC()">×</button></div>
+<div class="mh"><h3 id="m-ttl">Корзина</h3><button class="cls" onclick="closeC()">×</button></div>
 <div id="items"></div>
 <div id="foot" style="display:none">
-<div style="display:flex;justify-content:space-between;margin-top:14px;font-size:16px;font-weight:800"><span>Итого:</span><span id="tot">0 ₽</span></div>
-<div class="inp-box">
-<label>Ваш ID в Standoff 2 *</label>
-<input type="text" id="game-id" class="inp" placeholder="Например: 123456789" inputmode="numeric">
+<div style="display:flex;justify-content:space-between;margin-top:12px;font-size:16px;font-weight:800"><span id="m-tot-lbl">Итого:</span><span id="tot">0 ₽</span></div>
+<div id="so2-fields" class="inp-box" style="display:none">
+<label id="lbl-so2">Ваш ID в Standoff 2 *</label>
+<input type="text" id="so2-id" class="inp" placeholder="Например: 123456789" inputmode="numeric">
 </div>
-<div class="ntc">⚠️ Демо-режим: списания с карты не будет, но заявка отправится продавцу.</div>
+<div id="br-fields" style="display:none">
+<div class="inp-box">
+<label id="lbl-br-nick">Ваш Nick_Name в Black Russia *</label>
+<input type="text" id="br-nick" class="inp" placeholder="Например: Ivan_Ivanov">
+</div>
+<div class="inp-box">
+<label id="lbl-br-srv">Сервер в Black Russia *</label>
+<input type="text" id="br-srv" class="inp" placeholder="Например: Orenburg / Red / Black">
+</div>
+</div>
+<div class="ntc" id="m-ntc">⚠️ Нажмите /start в <b>@Fernesko_bot</b>, чтобы получить уведомление о выдаче заказа!</div>
 <button class="pay" id="pay-btn" onclick="pay()">Оплатить заказ (Демо)</button>
 </div>
 </div>
@@ -95,18 +148,51 @@ body{background:#0d0d0f;color:#fff;padding-bottom:95px}
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
-const WORKER_URL = 'https://bitter-scene-b710.imatma02.workers.dev';
+const WORKER_URL = 'https://workers.dev';
+const PLAYEROK_URL = 'https://playerok.com/profile/Legioner-Skvish/products';
 
+// Имена файлов обложек в GitHub: загрузи картинки с этими именами в репозиторий
 const items = [
-{id:1,c:'b',t:'ХИТ',e:'🐹👑',img:'',n:'БАНДЛ GP + 45 LVL + 200 DICE',d:'Полный новогодний набор для прокачки пропуска',p:9999},
-{id:2,c:'p',t:'СЕЗОН',e:'🎫✨',img:'',n:'GOLD PASS',d:'Активация боевого пропуска по ID за 5 минут',p:1190},
-{id:3,c:'g',t:'ТОП',e:'🪙🔥',img:'',n:'3 000 GOLD',d:'Пополнение баланса голды по игровому ID',p:2490},
-{id:4,c:'g',t:'МАКС',e:'💎🚀',img:'',n:'10 000 GOLD',d:'Крупный пакет голды с быстрым зачислением',p:7990},
-{id:5,c:'b',t:'СТАРТ',e:'🎲⚡',img:'',n:'GP + 100 DICE',d:'Базовый комплект для быстрого старта',p:3490},
-{id:6,c:'g',t:'МИНИ',e:'🪙',img:'',n:'500 GOLD',d:'Быстрое пополнение на открытие кейсов',p:490}
+{id:1,g:'so2',c:'gold',t:'ХИТ',e:'🪙',img:'so2_g100.jpg',n:'100 GOLD',p:169},
+{id:2,g:'so2',c:'gold',t:'ВЫГОДА',e:'🪙',img:'so2_g1000.jpg',n:'1000 GOLD',p:1149},
+{id:3,g:'so2',c:'gold',t:'МАКС',e:'🪙',img:'so2_g3000.jpg',n:'3000 GOLD',p:2499},
+{id:4,g:'so2',c:'pass',t:'СЕЗОН',e:'🎫',img:'so2_gp.jpg',n:'GOLD PASS',p:1049},
+{id:5,g:'so2',c:'pass',t:'НАБОР',e:'🎫',img:'so2_gp10.jpg',n:'GP + 10 LVL',p:1649},
+{id:6,g:'so2',c:'pass',t:'ТОП',e:'🎫',img:'so2_gp45.jpg',n:'GP + 45 LVL',p:3999},
+{id:7,g:'so2',c:'bnd',t:'СВЯЗКА',e:'👑',img:'so2_bnd1.jpg',n:'GP + 45 LVL + 200 DICE',p:8499},
+{id:8,g:'so2',c:'bnd',t:'ФУЛЛ',e:'👑',img:'so2_bnd2.jpg',n:'GP + ВСЕ УРОВНИ БП + 200 DICE',p:23990},
+{id:9,g:'so2',c:'lvl',t:'LVL',e:'⬆️',img:'so2_lvl1.jpg',n:'+1 уровень',p:129},
+{id:10,g:'so2',c:'lvl',t:'LVL',e:'⬆️',img:'so2_lvl10.jpg',n:'+10 уровней',p:949},
+{id:11,g:'so2',c:'lvl',t:'LVL',e:'⬆️',img:'so2_lvl20.jpg',n:'+20 уровней',p:1799},
+{id:12,g:'so2',c:'lvl',t:'LVL',e:'⬆️',img:'so2_lvl45.jpg',n:'+45 уровней',p:2999},
+{id:13,g:'so2',c:'dice',t:'DICE',e:'🎲',img:'so2_d10.jpg',n:'10 DICE',p:419},
+{id:14,g:'so2',c:'dice',t:'DICE',e:'🎲',img:'so2_d30.jpg',n:'30 DICE',p:1099},
+{id:15,g:'so2',c:'dice',t:'DICE',e:'🎲',img:'so2_d75.jpg',n:'75 DICE',p:2299},
+{id:16,g:'so2',c:'dice',t:'DICE',e:'🎲',img:'so2_d115.jpg',n:'115 DICE',p:2999},
+{id:17,g:'so2',c:'dice',t:'DICE',e:'🎲',img:'so2_d200.jpg',n:'200 DICE',p:4399},
+{id:21,g:'br',c:'bc',t:'X2: 100',e:'🐻',img:'br.jpg',n:'50 BC (в X2 — 100 BC)',p:59},
+{id:22,g:'br',c:'bc',t:'X2: 200',e:'🐻',img:'br.jpg',n:'100 BC (в X2 — 200 BC)',p:118},
+{id:23,g:'br',c:'bc',t:'X2: 500',e:'🐻',img:'br.jpg',n:'250 BC (в X2 — 500 BC)',p:295},
+{id:24,g:'br',c:'bc',t:'X2: 1000',e:'🐻',img:'br.jpg',n:'500 BC (в X2 — 1000 BC)',p:590},
+{id:25,g:'br',c:'bc',t:'X2: 2000',e:'🐻',img:'br.jpg',n:'1000 BC (в X2 — 2000 BC)',p:1180},
+{id:26,g:'br',c:'bc',t:'X2: 5000',e:'🐻',img:'br.jpg',n:'2500 BC (в X2 — 5000 BC)',p:2950},
+{id:27,g:'br',c:'bc',t:'X2: 10000',e:'🐻',img:'br.jpg',n:'5000 BC (в X2 — 10000 BC)',p:5900},
+{id:28,g:'br',c:'bc',t:'X2: 20000',e:'🐻',img:'br.jpg',n:'10000 BC (в X2 — 20000 BC)',p:11800},
+{id:29,g:'br',c:'bc',t:'X2: 40000',e:'🐻',img:'br.jpg',n:'20000 BC (в X2 — 40000 BC)',p:23600}
 ];
+  const modes = [
+{code:'ru',cur:'₽',rate:1,lbl:'RU · ₽'},
+{code:'en',cur:'$',rate:0.0105,lbl:'EN · $'},
+{code:'en',cur:'€',rate:0.0097,lbl:'EN · €'}
+];
+let mIdx = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code !== 'ru') ? 1 : 0;
+let game = 'so2', cat = 'all', cart = {}, toastTimer = null;
 
-let cart = {}, cat = 'all', toastTimer = null;
+function fmt(rub) {
+const m = modes[mIdx];
+if (m.cur === '₽') return Math.round(rub) + ' ₽';
+return (rub * m.rate).toFixed(2) + ' ' + m.cur;
+}
 
 function el(tag, cls, txt) {
 const d = document.createElement(tag);
@@ -115,62 +201,163 @@ if (txt !== undefined) d.innerText = txt;
 return d;
 }
 
+function applyLang() {
+const ru = modes[mIdx].code === 'ru';
+document.getElementById('cur-btn').innerText = modes[mIdx].lbl;
+document.getElementById('h-ttl').innerText = ru ? 'Быстро, безопасно, надёжно' : 'Fast, safe, reliable';
+document.getElementById('h-sub').innerText = ru ? 'Не веришь? А ты попробуй, а потом говори!' : "Don't believe it? Try it first, then talk!";
+document.getElementById('pl-stat').innerText = ru ? '5.0 ★ • 3 226 отзывов на Playerok' : '5.0 ★ • 3,226 reviews on Playerok';
+document.getElementById('pl-btn').innerText = ru ? 'Профиль ↗' : 'Profile ↗';
+document.getElementById('t-sub').innerText = ru ? '✓ Добавлено в корзину' : '✓ Added to cart';
+document.getElementById('t-go').innerText = ru ? 'В корзину →' : 'To cart →';
+document.getElementById('m-ttl').innerText = ru ? 'Корзина' : 'Cart';
+document.getElementById('m-tot-lbl').innerText = ru ? 'Итого:' : 'Total:';
+document.getElementById('lbl-so2').innerText = ru ? 'Ваш ID в Standoff 2 *' : 'Your Standoff 2 ID *';
+document.getElementById('lbl-br-nick').innerText = ru ? 'Ваш Nick_Name в Black Russia *' : 'Your Black Russia Nick_Name *';
+document.getElementById('lbl-br-srv').innerText = ru ? 'Сервер в Black Russia *' : 'Black Russia Server *';
+document.getElementById('pay-btn').innerText = ru ? 'Оплатить заказ (Демо)' : 'Pay Order (Demo)';
+}
+
+function cycleCur() {
+mIdx = (mIdx + 1) % modes.length;
+applyLang();
+drawCats();
+draw();
+}
+
+function openPl() {
+if (tg && tg.openLink) tg.openLink(PLAYEROK_URL);
+else window.open(PLAYEROK_URL, '_blank');
+}
+
+function showSecret() {
+const ru = modes[mIdx].code === 'ru';
+const msg = ru ? '🤫 Это настолько секретно, что раскрытию не подлежит... пока что' : '🤫 This is so secret that it cannot be revealed... for now';
+const t = document.getElementById('toast');
+document.getElementById('t-sub').innerText = '⛓️ TOP SECRET';
+document.getElementById('t-name').innerText = msg;
+t.classList.add('show');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => { t.classList.remove('show'); applyLang(); }, 3500);
+}
+
+function setGame(g) {
+game = g;
+cat = g === 'so2' ? 'all' : 'bc';
+document.getElementById('g-so2').className = 'gbtn' + (g === 'so2' ? ' on-so2' : '');
+document.getElementById('g-br').className = 'gbtn' + (g === 'br' ? ' on-br' : '');
+drawCats();
+draw();
+}
+
+function drawCats() {
+const ru = modes[mIdx].code === 'ru';
+const box = document.getElementById('cats');
+box.innerHTML = '';
+const list = game === 'so2'
+? [{id:'all',n:ru?'Все':'All'},{id:'gold',n:ru?'Голда':'Gold'},{id:'pass',n:'Gold Pass'},{id:'bnd',n:ru?'Бандлы':'Bundles'},{id:'lvl',n:ru?'Уровни':'Levels'},{id:'dice',n:'Dice'}]
+: [{id:'bc',n:ru?'Донат (BC)':'Donate (BC)'},{id:'acc',n:ru?'Аккаунты':'Accounts'}];
+list.forEach(c => {
+const b = el('button', 'pill' + (cat === c.id ? ' on' : ''), c.n);
+b.onclick = () => { cat = c.id; drawCats(); draw(); };
+box.appendChild(b);
+});
+}
+
+function zoomImg(src) {
+document.getElementById('z-img').src = src;
+document.getElementById('z-mod').classList.add('open');
+}
+
 function draw() {
+const ru = modes[mIdx].code === 'ru';
 const g = document.getElementById('grid');
 g.innerHTML = '';
-(cat === 'all' ? items : items.filter(x => x.c === cat)).forEach(i => {
+if (game === 'br' && cat === 'acc') {
+g.appendChild(el('div', 'empty-box', ru ? 'Объявлений не наблюдается 👀' : 'No listings found 👀'));
+return;
+}
+const list = items.filter(x => x.g === game && (cat === 'all' || x.c === cat));
+list.forEach(i => {
 const card = el('div', 'card');
 const pic = el('div', 'pic');
 pic.appendChild(el('span', 'tag', i.t));
-if (i.img) { const im = el('img'); im.src = i.img; pic.appendChild(im); }
-else { pic.appendChild(document.createTextNode(i.e)); }
+if (i.img) {
+const im = el('img');
+im.src = i.img;
+im.onerror = function() { this.style.display = 'none'; pic.appendChild(document.createTextNode(i.e)); };
+pic.onclick = () => { if (im.complete && im.naturalWidth > 0) zoomImg(i.img); };
+pic.appendChild(im);
+pic.appendChild(el('span', 'zoom-ic', '🔍'));
+} else {
+pic.appendChild(document.createTextNode(i.e));
+}
 const body = el('div', 'body');
-const top = el('div');
-top.appendChild(el('div', 'ttl', i.n));
-top.appendChild(el('div', 'dsc', i.d));
+body.appendChild(el('div', 'ttl', i.n));
 const ft = el('div', 'ft');
-ft.appendChild(el('span', 'prc', i.p + ' ₽'));
-const btn = el('button', 'add', '+ В корзину');
-btn.onclick = () => add(i.id);
+ft.appendChild(el('span', 'prc', fmt(i.p)));
+const btn = el('button', 'add' + (game === 'br' ? ' br' : ''), ru ? '+ В корзину' : '+ Add');
+btn.onclick = () => add(i);
 ft.appendChild(btn);
-body.appendChild(top);
 body.appendChild(ft);
 card.appendChild(pic);
 card.appendChild(body);
 g.appendChild(card);
 });
+if (game === 'br' && cat === 'bc') {
+const cc = el('div', 'calc-card');
+cc.appendChild(el('h3', '', ru ? '🧮 Калькулятор своей суммы BC' : '🧮 Custom BC Calculator'));
+cc.appendChild(el('p', '', ru ? 'Введите нужное количество BC (без учёта X2):' : 'Enter desired BC amount (without X2):'));
+const row = el('div', 'calc-row');
+const inp = el('input', 'inp');
+inp.type = 'number';
+inp.placeholder = ru ? 'Например: 750' : 'Example: 750';
+row.appendChild(inp);
+cc.appendChild(row);
+const res = el('div', 'calc-res');
+const prc = el('span', 'prc', fmt(0));
+const cbtn = el('button', 'add br', ru ? '+ В корзину' : '+ Add');
+inp.oninput = () => {
+const v = Math.max(0, parseInt(inp.value) || 0);
+prc.innerText = fmt(Math.round(v * 1.18)) + ' (X2: ' + (v * 2) + ' BC)';
+};
+cbtn.onclick = () => {
+const v = Math.max(0, parseInt(inp.value) || 0);
+if (v < 10) return;
+const rub = Math.round(v * 1.18);
+add({id:'c_'+v,g:'br',n:v+' BC (в X2 — '+(v*2)+' BC)',p:rub});
+inp.value = '';
+prc.innerText = fmt(0);
+};
+res.appendChild(prc);
+res.appendChild(cbtn);
+cc.appendChild(res);
+g.appendChild(cc);
+}
 }
 
-function setC(c, btn) {
-cat = c;
-document.querySelectorAll('.pill').forEach(b => b.classList.remove('on'));
-btn.classList.add('on');
-draw();
-}
-
-function add(id) {
-cart[id] = (cart[id] || 0) + 1;
+function add(item) {
+if (!cart[item.id]) cart[item.id] = {item: item, q: 0};
+cart[item.id].q += 1;
 upd();
-const prod = items.find(x => x.id === id);
-if (prod) {
+applyLang();
 const t = document.getElementById('toast');
-document.getElementById('t-name').innerText = prod.n;
+document.getElementById('t-name').innerText = item.n;
 t.classList.add('show');
 clearTimeout(toastTimer);
 toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
-}
 if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
 }
 
 function chg(id, d) {
-cart[id] += d;
-if (cart[id] <= 0) delete cart[id];
+cart[id].q += d;
+if (cart[id].q <= 0) delete cart[id];
 upd();
 drawC();
 }
 
 function upd() {
-document.getElementById('cnt').innerText = Object.values(cart).reduce((a, b) => a + b, 0);
+document.getElementById('cnt').innerText = Object.values(cart).reduce((a, b) => a + b.q, 0);
 }
 
 function openC() {
@@ -184,33 +371,36 @@ if (!e || e.target.id === 'mod') document.getElementById('mod').classList.remove
 }
 
 function drawC() {
-const b = document.getElementById('items'), f = document.getElementById('foot'), k = Object.keys(cart);
-if (!k.length) {
-b.innerHTML = '<p style="color:#9ca3af;text-align:center;padding:20px 0">Корзина пуста</p>';
+const ru = modes[mIdx].code === 'ru';
+const b = document.getElementById('items'), f = document.getElementById('foot'), keys = Object.keys(cart);
+if (!keys.length) {
+b.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:20px 0">' + (ru ? 'Корзина пуста' : 'Cart is empty') + '</p>';
 f.style.display = 'none';
 return;
 }
 b.innerHTML = '';
-let s = 0;
-k.forEach(id => {
-const i = items.find(x => x.id == id), q = cart[id];
+let s = 0, hasSo2 = false, hasBr = false;
+keys.forEach(k => {
+const entry = cart[k], i = entry.item, q = entry.q;
 s += i.p * q;
+if (i.g === 'so2') hasSo2 = true;
+if (i.g === 'br') hasBr = true;
 const row = el('div', 'ci');
 const info = el('div');
 const nDiv = el('div', '', i.n);
 nDiv.style.fontWeight = '700';
-nDiv.style.fontSize = '14px';
-const pDiv = el('div', '', (i.p * q) + ' ₽');
-pDiv.style.color = '#9ca3af';
+nDiv.style.fontSize = '13.5px';
+const pDiv = el('div', '', fmt(i.p * q));
+pDiv.style.color = '#94a3b8';
 pDiv.style.fontSize = '12px';
 info.appendChild(nDiv);
 info.appendChild(pDiv);
 const qBox = el('div', 'qty');
 const b1 = el('button', 'qb', '−');
-b1.onclick = () => chg(id, -1);
+b1.onclick = () => chg(k, -1);
 const sp = el('span', '', String(q));
 const b2 = el('button', 'qb', '+');
-b2.onclick = () => chg(id, 1);
+b2.onclick = () => chg(k, 1);
 qBox.appendChild(b1);
 qBox.appendChild(sp);
 qBox.appendChild(b2);
@@ -218,47 +408,61 @@ row.appendChild(info);
 row.appendChild(qBox);
 b.appendChild(row);
 });
-document.getElementById('tot').innerText = s + ' ₽';
+document.getElementById('so2-fields').style.display = hasSo2 ? 'block' : 'none';
+document.getElementById('br-fields').style.display = hasBr ? 'block' : 'none';
+document.getElementById('tot').innerText = fmt(s);
 f.style.display = 'block';
 }
 
 async function pay() {
-const gameId = document.getElementById('game-id').value.trim();
-if (!gameId) {
-if (tg && tg.showAlert) tg.showAlert('Введите ваш ID в Standoff 2!');
-else alert('Введите ваш ID в Standoff 2!');
-return;
-}
+const ru = modes[mIdx].code === 'ru';
+const keys = Object.keys(cart);
+let hasSo2 = false, hasBr = false;
+keys.forEach(k => {
+if (cart[k].item.g === 'so2') hasSo2 = true;
+if (cart[k].item.g === 'br') hasBr = true;
+});
+const so2Id = document.getElementById('so2-id').value.trim();
+const brNick = document.getElementById('br-nick').value.trim();
+const brSrv = document.getElementById('br-srv').value.trim();
+if (hasSo2 && !so2Id) { alert(ru ? 'Введите ID в Standoff 2!' : 'Enter Standoff 2 ID!'); return; }
+if (hasBr && (!brNick || !brSrv)) { alert(ru ? 'Введите Nick_Name и Сервер Black Russia!' : 'Enter Black Russia Nick_Name and Server!'); return; }
+
 const btn = document.getElementById('pay-btn');
 btn.disabled = true;
-btn.innerText = 'Отправка заказа...';
+btn.innerText = ru ? 'Отправка заказа...' : 'Sending order...';
 const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-const userInfo = u ? (u.username ? '@' + u.username + ' (ID: ' + u.id + ')' : u.first_name + ' (ID: ' + u.id + ')') : 'Неизвестный профиль';
+const userInfo = u ? (u.username ? '@' + u.username + ' (ID: ' + u.id + ')' : u.first_name + ' (ID: ' + u.id + ')') : 'Гость';
+let details = [];
+if (hasSo2) details.push('SO2 ID: ' + so2Id);
+if (hasBr) details.push('BR: ' + brNick + ' [' + brSrv + ']');
+
 let listText = '', totalSum = 0;
-Object.keys(cart).forEach(id => {
-const i = items.find(x => x.id == id), q = cart[id];
-totalSum += i.p * q;
-listText += '• ' + i.n + ' × ' + q + ' шт. (' + (i.p * q) + ' ₽)\n';
+keys.forEach(k => {
+const e = cart[k];
+totalSum += e.item.p * e.q;
+listText += '• ' + e.item.n + ' × ' + e.q + ' шт. (' + (e.item.p * e.q) + ' ₽)\n';
 });
 try {
 await fetch(WORKER_URL, {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ user: userInfo, gameId: gameId, items: listText.trim(), total: totalSum })
+body: JSON.stringify({ user: userInfo, gameId: details.join(' | '), items: listText.trim(), total: totalSum })
 });
 cart = {};
 upd();
 closeC();
-if (tg && tg.showAlert) tg.showAlert('✅ Демо-оплата прошла успешно! Заявка отправлена продавцу.');
-else alert('✅ Демо-оплата прошла успешно!');
+alert(ru ? '✅ Заказ отправлен продавцу!' : '✅ Order sent to seller!');
 } catch (err) {
-if (tg && tg.showAlert) tg.showAlert('Ошибка сети. Проверьте соединение.');
-else alert('Ошибка отправки');
+alert('Ошибка сети');
 } finally {
 btn.disabled = false;
-btn.innerText = 'Оплатить заказ (Демо)';
+applyLang();
 }
 }
+
+applyLang();
+drawCats();
 draw();
 </script>
 </body>
