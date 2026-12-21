@@ -520,7 +520,7 @@ let listText = '', totalSum = 0;
 keys.forEach(k => {
 const e = cart[k];
 totalSum += e.item.p * e.q;
-listText += '• ' + e.item.n + ' × ' + e.q + ' шт. (' + (e.item.p * e.q) + ' ₽)\n';
+listText += '- ' + e.q + ' шт • ' + e.item.n.replace('в X2 — ', 'х2 ').replace(' BC)', ')') + '\n';
 });
 totalSum = Math.round(totalSum * (1 - discount));
 
