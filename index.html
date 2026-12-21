@@ -112,11 +112,11 @@ body{background:#090d16;color:#fff;padding-bottom:95px;overflow-x:hidden}
 </div>
 </div>
 <div class="closed-bar" id="closed-bar">🌙 Магазин временно закрыт на перерыв</div>
-<div class="hero">
+<div class="hero" id="hero-box">
 <h2 id="h-ttl">Быстро, безопасно, надёжно</h2>
 <p id="h-sub">Не веришь? А ты попробуй, а потом говори!</p>
 </div>
-<div class="pl-card">
+<div class="pl-card" id="pl-box">
 <div class="pl-left">
 <div class="pl-ava"><img src="AVATARKA.jpeg" alt=""></div>
 <div>
@@ -351,12 +351,20 @@ box.appendChild(card);
 function openGame(g, title) {
 game = g; cat = g === 'so2' ? 'all' : (g === 'br' ? 'bc' : 'all');
 document.getElementById('home-view').style.display = 'none';
+document.getElementById('hero-box').style.display = 'none';
+document.getElementById('pl-box').style.display = 'none';
 document.getElementById('shop-view').style.display = 'block';
 document.getElementById('cur-game-lbl').innerText = title || g;
 drawCats(); draw();
 }
 
-function goHome() { game = ''; document.getElementById('shop-view').style.display = 'none'; document.getElementById('home-view').style.display = 'block'; }
+function goHome() {
+game = '';
+document.getElementById('shop-view').style.display = 'none';
+document.getElementById('home-view').style.display = 'block';
+document.getElementById('hero-box').style.display = 'block';
+document.getElementById('pl-box').style.display = 'flex';
+}
 
 function drawCats() {
 const ru = modes[mIdx].code === 'ru', box = document.getElementById('cats');
