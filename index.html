@@ -189,7 +189,7 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
 const WORKER_URL = 'https://' + 'bitter-scene-b710.imatma02.workers.dev';
-const PLAYEROK_URL = 'https://' + 'https://playerok.com';
+const PLAYEROK_URL = 'https://playerok.com' + 'Legioner-Skvish/products';
 const SUPPORT_URL = 'https://' + 't.me/FeRNesko_Support';
 
 const items = [
@@ -207,7 +207,7 @@ const items = [
 {id:12,g:'so2',c:'lvl',t:'LVL',e:'⬆️',img:'45LVL67.png',n:'+45 уровней',p:2999},
 {id:13,g:'so2',c:'dice',t:'DICE',e:'🎲',img:'10DICE67.png',n:'10 DICE',p:419},
 {id:14,g:'so2',c:'dice',t:'DICE',e:'🎲',img:'30DICE67.png',n:'30 DICE',p:1099},
-{id:15,g:'dice',c:'dice',t:'DICE',e:'🎲',img:'75DICE67.png',n:'75 DICE',p:2299},
+{id:15,g:'so2',c:'dice',t:'DICE',e:'🎲',img:'75DICE67.png',n:'75 DICE',p:2299},
 {id:16,g:'so2',c:'dice',t:'DICE',e:'🎲',img:'115DICE67.png',n:'115 DICE',p:2999},
 {id:17,g:'so2',c:'dice',t:'DICE',e:'🎲',img:'200DICE67.png',n:'200 DICE',p:4399},
 {id:21,g:'br',c:'bc',t:'X2: 100',e:'🐻',img:'BLACKRUSSIA.png',n:'50 BC (в X2 — 100 BC)',p:59},
@@ -485,3 +485,73 @@ b.appendChild(row);
 const finalSum = Math.round(s * (1 - discount));
 document.getElementById('so2-fields').style.display = hasSo2 ? 'block' : 'none';
 document.getElementById('br-fields').style.display = hasBr ? 'block' : 'none';
+document.getElementById('tot').innerText = fmt(finalSum) + (discount > 0 ? ' (-5%)' : '');
+f.style.display = 'block';
+updatePayBtn();
+}
+
+async function pay() {
+if (shopClosed) return;
+const ru = modes[mIdx].code === 'ru';
+const keys = Object.keys(cart);
+let hasSo2 = false, hasBr = false;
+keys.forEach(k => {
+if (cart[k].item.g === 'so2') hasSo2 = true;
+if (cart[k].item.g === 'br') hasBr = true;
+});
+const so2Id = document.getElementById('so2-id').value.trim();
+const brNick = document.getElementById('br-nick').value.trim();
+const brSrv = document.getElementById('br-srv').value.trim();
+if (hasSo2 && !so2Id) { alert(ru ? 'Введите ID в Standoff 2!' : 'Enter Standoff 2 ID!'); return; }
+if (hasBr && (!brNick || !brSrv)) { alert(ru ? 'Введите Nick_Name и Сервер Black Russia!' : 'Enter Black Russia Nick_Name and Server!'); return; }
+
+const btn = document.getElementById('pay-btn');
+btn.disabled = true;
+btn.innerText = ru ? 'Отправка заказа...' : 'Sending order...';
+const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+const userId = u ? u.id : 0;
+const userInfo = u ? (u.username ? '@' + u.username + ' (ID: ' + u.id + ')' : u.first_name + ' (ID: ' + u.id + ')') : 'Гость';
+let details = [];
+if (hasSo2) details.push('SO2 ID: ' + so2Id);
+if (hasBr) details.push('BR: ' + brNick + ' [' + brSrv + ']');
+if (promoCode) details.push('Промокод: ' + promoCode + ' (-5%)');
+
+let listText = '', totalSum = 0;
+keys.forEach(k => {
+const e = cart[k];
+totalSum += e.item.p * e.q;
+listText += '• ' + e.item.n + ' × ' + e.q + ' шт. (' + (e.item.p * e.q) + ' ₽)\n';
+});
+totalSum = Math.round(totalSum * (1 - discount));
+
+try {
+await fetch(WORKER_URL, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ user: userInfo, userId: userId, gameId: details.join(' | '), items: listText.trim(), total: totalSum })
+});
+cart = {};
+upd();
+closeC();
+alert(ru ? '✅ Заказ отправлен продавцу!' : '✅ Order sent to seller!');
+} catch (err) {
+alert('Ошибка сети');
+} finally {
+updatePayBtn();
+}
+}
+
+fetch(WORKER_URL + '?status=1').then(r => r.json()).then(d => {
+if (d && d.closed) {
+shopClosed = true;
+const bar = document.getElementById('closed-bar');
+bar.innerText = '🌙 ' + (d.msg || 'Магазин временно закрыт на перерыв');
+bar.style.display = 'block';
+updatePayBtn();
+}
+}).catch(() => {});
+
+applyLang();
+</script>
+</body>
+</html>
