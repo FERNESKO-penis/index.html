@@ -453,3 +453,21 @@ body: JSON.stringify({ user: userInfo, userId, gameId: details.join(' | '), item
 });
 if (soldAccIds.length) { items = items.filter(x => !soldAccIds.includes(String(x.id))); if (game) draw(); }
 promoCode = ''; discount = 0; cart = {}; upd(); closeC();
+alert(ru ? '✅ Заказ отправлен продавцу!' : '✅ Order sent to seller!');
+} catch (err) { alert('Ошибка сети'); } finally { updatePayBtn(); }
+}
+
+fetch(WORKER_URL + '?data=1').then(r => r.json()).then(d => {
+if (!d) return;
+if (d.closed) { shopClosed = true; const bar = document.getElementById('closed-bar'); bar.innerText = '🌙 ' + (d.msg || 'Магазин временно закрыт на перерыв'); bar.style.display = 'block'; }
+secretOpen = !!d.secretOpen;
+lockedGames = d.lockedGames || [];
+customGames = d.customGames || [];
+if (d.customItems && d.customItems.length) items = [...baseItems, ...d.customItems];
+applyLang();
+}).catch(() => applyLang());
+
+applyLang();
+</script>
+</body>
+</html>
