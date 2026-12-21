@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>FERNESKO STORE</title>
-<script src="https://telegram.org"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#0d0d0f;color:#fff;padding-bottom:95px}
@@ -95,7 +95,7 @@ body{background:#0d0d0f;color:#fff;padding-bottom:95px}
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
-const WORKER_URL = 'https://workers.dev';
+const WORKER_URL = 'https://bitter-scene-b710.imatma02.workers.dev';
 
 const items = [
 {id:1,c:'b',t:'ХИТ',e:'🐹👑',img:'',n:'БАНДЛ GP + 45 LVL + 200 DICE',d:'Полный новогодний набор для прокачки пропуска',p:9999},
