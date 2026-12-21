@@ -7,19 +7,23 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:#090d16;color:#fff;padding-bottom:95px}
-.top{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;position:sticky;top:0;background:rgba(9,13,22,.95);backdrop-filter:blur(10px);z-index:50;gap:6px}
-.logo{font-size:14px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+body{background:#090d16;color:#fff;padding-bottom:95px;overflow-x:hidden}
+#snow-box{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.flake{position:absolute;top:-50px;width:26px;height:26px;object-fit:contain;opacity:.85;animation:fall linear infinite}
+@keyframes fall{0%{transform:translateY(-50px) translateX(0) rotate(0deg)}50%{transform:translateY(50vh) translateX(22px) rotate(180deg)}100%{transform:translateY(105vh) translateX(-12px) rotate(360deg)}}
+.top{padding:11px 13px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;position:sticky;top:0;background:rgba(9,13,22,.92);backdrop-filter:blur(10px);z-index:50;gap:5px}
+.logo{font-size:13.5px;font-weight:800;letter-spacing:.4px;display:flex;align-items:center;gap:4px;white-space:nowrap}
 .logo .st{color:#f59e0b}
 .badge{font-size:9px;font-weight:700;background:rgba(225,29,72,.15);color:#fb7185;padding:2px 5px;border-radius:5px;border:1px solid rgba(225,29,72,.35)}
-.r-acts{display:flex;align-items:center;gap:6px}
-.lbtn{background:#111827;border:1px solid #1e293b;color:#cbd5e1;padding:6px 9px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer}
-.cbtn{background:#111827;border:1px solid #1e293b;color:#fff;padding:6px 11px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}
-.closed-bar{margin:12px 14px 0;padding:12px;border-radius:14px;background:rgba(225,29,72,.15);border:1px solid rgba(225,29,72,.4);color:#fda4af;font-size:12.5px;font-weight:700;text-align:center;display:none}
-.hero{margin:12px 14px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#131c31 0%,#1f121d 100%);border:1px solid #283548}
+.r-acts{display:flex;align-items:center;gap:5px}
+.tg-btn{background:#229ED9;border:none;color:#fff;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.lbtn{background:#111827;border:1px solid #1e293b;color:#cbd5e1;padding:6px 8px;border-radius:9px;font-size:11px;font-weight:700;cursor:pointer}
+.cbtn{background:#111827;border:1px solid #1e293b;color:#fff;padding:6px 10px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer}
+.closed-bar{margin:12px 14px 0;padding:12px;border-radius:14px;background:rgba(225,29,72,.15);border:1px solid rgba(225,29,72,.4);color:#fda4af;font-size:12.5px;font-weight:700;text-align:center;display:none;position:relative;z-index:10}
+.hero{margin:12px 14px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#131c31 0%,#1f121d 100%);border:1px solid #283548;position:relative;z-index:10}
 .hero h2{font-size:14px;font-weight:800;margin-bottom:4px;color:#fbbf24}
 .hero p{font-size:11.5px;color:#cbd5e1;line-height:1.35}
-.pl-card{margin:0 14px 10px;padding:11px 13px;border-radius:14px;background:#111827;border:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pl-card{margin:0 14px 10px;padding:11px 13px;border-radius:14px;background:#111827;border:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:10}
 .pl-left{display:flex;align-items:center;gap:10px;overflow:hidden}
 .pl-ava{width:42px;height:42px;border-radius:12px;background:#1e293b;flex-shrink:0;overflow:hidden;border:1px solid #fbbf24}
 .pl-ava img{width:100%;height:100%;object-fit:cover;display:block}
@@ -28,7 +32,7 @@ body{background:#090d16;color:#fff;padding-bottom:95px}
 .pl-btns{display:flex;gap:6px;flex-shrink:0}
 .pl-btn{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);color:#fbbf24;padding:7px 9px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer}
 .sup-btn{background:#1e293b;border:1px solid #334155;color:#fff;padding:7px 10px;border-radius:10px;font-size:11px;font-weight:800;letter-spacing:.5px;cursor:pointer}
-.home-sec{padding:4px 14px}
+.home-sec{padding:4px 14px;position:relative;z-index:10}
 .sec-lbl{font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
 .game-cards{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px}
 .gcard{padding:15px;border-radius:16px;border:1px solid #1e293b;background:#111827;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
@@ -39,16 +43,17 @@ body{background:#090d16;color:#fff;padding-bottom:95px}
 .gcard-sub{font-size:11.5px;color:#94a3b8}
 .gcard-arr{font-size:17px;font-weight:800;color:#cbd5e1}
 .secret-btn{width:100%;padding:13px;border-radius:14px;background:repeating-linear-gradient(45deg,#111827,#111827 10px,#172033 10px,#172033 20px);border:1px dashed #475569;color:#94a3b8;font-size:12.5px;font-weight:800;letter-spacing:1px;cursor:pointer}
-.back-bar{padding:0 14px 10px;display:flex;align-items:center;justify-content:space-between}
+.back-bar{padding:0 14px 10px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:10}
 .back-btn{background:#111827;border:1px solid #1e293b;color:#cbd5e1;padding:7px 12px;border-radius:11px;font-size:12px;font-weight:700;cursor:pointer}
-.cats{display:flex;gap:7px;padding:0 14px 12px;overflow-x:auto;scrollbar-width:none}
+.cats{display:flex;gap:7px;padding:0 14px 12px;overflow-x:auto;scrollbar-width:none;position:relative;z-index:10}
 .cats::-webkit-scrollbar{display:none}
 .pill{padding:6px 12px;border-radius:18px;background:#111827;border:1px solid #1e293b;color:#94a3b8;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
 .pill.on{background:#fff;color:#090d16;border-color:#fff}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px;position:relative;z-index:10}
 .card{background:#111827;border:1px solid #1e293b;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
 .pic{aspect-ratio:4/3;background:#0b1120;display:flex;align-items:center;justify-content:center;position:relative;font-size:34px;overflow:hidden;cursor:pointer}
 .pic.tall{aspect-ratio:3/4}
+.pic.sq{aspect-ratio:1/1}
 .pic img{width:100%;height:100%;object-fit:contain;display:block}
 .tag{position:absolute;top:7px;left:7px;background:rgba(9,13,22,.85);font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;color:#fbbf24;z-index:2}
 .body{padding:10px;display:flex;flex-direction:column;flex-grow:1;justify-content:space-between}
@@ -90,9 +95,12 @@ body{background:#090d16;color:#fff;padding-bottom:95px}
 </style>
 </head>
 <body>
+<div id="snow-box"></div>
 <div class="top">
-<div class="logo">FERNESKO <span class="st">STORE</span> 🌹 <span class="badge">DEMO</span></div>
+<div class="logo">FERNESKO <span class="st">STORE</span> 🌹 <span class="badge" id="demo-bdg">DEMO</span></div>
 <div class="r-acts">
+<button class="tg-btn" onclick="openTg()" title="Telegram канал"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 3.6c-.3-.3-.8-.4-1.3-.2L2.4 10.6c-.6.2-.9.7-.9 1.2s.4 1 1 1.1l4.7 1.4 1.8 5.6c.2.5.6.8 1.1.8.3 0 .7-.1.9-.4l2.7-2.6 4.8 3.5c.3.2.6.3.9.3.2 0 .4 0 .6-.1.4-.2.7-.6.8-1l3-15.6c.1-.5-.1-1-.4-1.4zM9.8 14.3l8.6-7.6-6.9 8.7-.3 3.2-1.4-4.3z"/></svg></button>
+<button class="lbtn" id="snow-btn" onclick="toggleSnow()" style="display:none">❄️</button>
 <button class="lbtn" id="cur-btn" onclick="cycleCur()">RU · ₽</button>
 <button class="cbtn" onclick="openC()">🛒 <span id="cnt">0</span></button>
 </div>
@@ -187,6 +195,7 @@ const ADMIN_ID = 5099528127;
 const WORKER_URL = 'https://' + 'bitter-scene-b710.imatma02.workers.dev';
 const PLAYEROK_URL = 'https://playerok.com' + 'Legioner-Skvish/products';
 const SUPPORT_URL = 'https://' + 't.me/FeRNesko_Support';
+const TG_URL = 'https://' + 't.me/fernesko';
 
 const baseItems = [
 {id:1,g:'so2',c:'gold',t:'ХИТ',e:'🪙',img:'100GOLD67.png',n:'100 GOLD',p:169},
@@ -221,10 +230,37 @@ const modes = [{code:'ru',cur:'₽',rate:1,lbl:'RU · ₽'},{code:'en',cur:'$',r
 const curUserId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : 0;
 let mIdx = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code !== 'ru') ? 1 : 0;
 let game = '', cat = 'all', cart = {}, toastTimer = null, promoCode = '', discount = 0;
-let shopClosed = false, secretOpen = false, lockedGames = [], customGames = [], items = [...baseItems];
+let shopClosed = false, secretOpen = false, isLive = false, payLink = '', lockedGames = [], customGames = [], customCalcs = {}, items = [...baseItems];
+let snowOn = false, snowImgs = [], userSnowOff = localStorage.getItem('snow_off') === '1';
 
 function fmt(rub) { return modes[mIdx].cur === '₽' ? Math.round(rub) + ' ₽' : (rub * modes[mIdx].rate).toFixed(2) + ' ' + modes[mIdx].cur; }
 function el(tag, cls, txt) { const d = document.createElement(tag); if (cls) d.className = cls; if (txt !== undefined) d.innerText = txt; return d; }
+
+function renderSnow() {
+const box = document.getElementById('snow-box'); box.innerHTML = '';
+const btn = document.getElementById('snow-btn');
+if (!snowOn || !snowImgs.length) { btn.style.display = 'none'; return; }
+btn.style.display = 'inline-block';
+btn.style.opacity = userSnowOff ? '0.45' : '1';
+if (userSnowOff) return;
+for (let i = 0; i < 16; i++) {
+const im = document.createElement('img');
+im.className = 'flake';
+im.src = snowImgs[i % snowImgs.length];
+im.style.left = (Math.random() * 94) + '%';
+const sz = 18 + Math.round(Math.random() * 14);
+im.style.width = sz + 'px'; im.style.height = sz + 'px';
+im.style.animationDuration = (6 + Math.random() * 6).toFixed(1) + 's';
+im.style.animationDelay = (-Math.random() * 8).toFixed(1) + 's';
+box.appendChild(im);
+}
+}
+
+function toggleSnow() {
+userSnowOff = !userSnowOff;
+localStorage.setItem('snow_off', userSnowOff ? '1' : '0');
+renderSnow();
+}
 
 function applyLang() {
 const ru = modes[mIdx].code === 'ru';
@@ -247,12 +283,14 @@ drawHome(); updatePayBtn();
 function updatePayBtn() {
 const ru = modes[mIdx].code === 'ru', btn = document.getElementById('pay-btn');
 btn.disabled = shopClosed;
-btn.innerText = shopClosed ? (ru ? 'Магазин временно закрыт' : 'Store is temporarily closed') : (ru ? 'Оплатить заказ (Демо)' : 'Pay Order (Demo)');
+if (shopClosed) btn.innerText = ru ? 'Магазин временно закрыт' : 'Store is temporarily closed';
+else btn.innerText = isLive ? (ru ? 'Перейти к оплате' : 'Proceed to payment') : (ru ? 'Оплатить заказ (Демо)' : 'Pay Order (Demo)');
 }
 
 function cycleCur() { mIdx = (mIdx + 1) % modes.length; applyLang(); if (game) { drawCats(); draw(); } }
 function openPl() { tg && tg.openLink ? tg.openLink(PLAYEROK_URL) : window.open(PLAYEROK_URL, '_blank'); }
 function openSup() { tg && tg.openTelegramLink ? tg.openTelegramLink(SUPPORT_URL) : window.open(SUPPORT_URL, '_blank'); }
+function openTg() { tg && tg.openTelegramLink ? tg.openTelegramLink(TG_URL) : window.open(TG_URL, '_blank'); }
 
 function openSecret() {
 if (secretOpen || curUserId === ADMIN_ID) { openGame('secret', '⛓️ TOP SECRET'); return; }
@@ -269,11 +307,12 @@ box.innerHTML = '';
 const games = [
 { id: 'so2', cls: 'so2', n: '🔥 Standoff 2', sub: ru ? 'Голда, Gold Pass, уровни, бандлы и Dice' : 'Gold, Gold Pass, levels, bundles & Dice' },
 { id: 'br', cls: 'br', n: '🐻 Black Russia', sub: ru ? 'Донат BC (X2) и аккаунты' : 'BC Donate (X2) & accounts' },
-...customGames.map(g => ({ id: g.id, cls: '', n: g.n, sub: g.sub }))
+...customGames.map(g => ({ id: g.id, cls: '', col: g.col || '', n: g.n, sub: g.sub }))
 ];
 games.forEach(g => {
 const isLocked = lockedGames.includes(g.id);
 const card = el('div', 'gcard ' + g.cls + (isLocked ? ' locked' : ''));
+if (g.col) { card.style.background = 'linear-gradient(135deg,' + g.col + '33,#111827)'; card.style.borderColor = g.col + '88'; }
 const left = el('div');
 left.appendChild(el('div', 'gcard-title', g.n + (isLocked ? ' 🔒' : '')));
 left.appendChild(el('div', 'gcard-sub', isLocked ? (ru ? 'Временно закрыто для заказов' : 'Temporarily closed') : g.sub));
@@ -335,14 +374,25 @@ const res = el('div', 'calc-res'), prc = el('span', 'prc', fmt(0)), cbtn = el('b
 inp.oninput = () => { const v = Math.max(0, parseInt(inp.value) || 0); prc.innerText = fmt(Math.round(v * 1.18)) + ' (X2: ' + (v * 2) + ' BC)'; };
 cbtn.onclick = () => { const v = Math.max(0, parseInt(inp.value) || 0); if (v < 10) return; add({id:'c_'+v,g:'br',n:v+' BC (в X2 — '+(v*2)+' BC)',p:Math.round(v * 1.18)}); inp.value = ''; prc.innerText = fmt(0); };
 res.appendChild(prc); res.appendChild(cbtn); cc.appendChild(res); g.appendChild(cc);
+} else if (customCalcs[game] && cat === 'all') {
+const cfg = customCalcs[game], cc = el('div', 'calc-card');
+cc.appendChild(el('p', '', (ru ? 'Введите нужное количество ' : 'Enter desired ') + cfg.cur + ':'));
+const inp = el('input', 'inp'); inp.type = 'number'; inp.placeholder = '1000';
+cc.appendChild(inp);
+const res = el('div', 'calc-res'), prc = el('span', 'prc', fmt(0)), cbtn = el('button', 'add', ru ? '+ В корзину' : '+ Add');
+inp.oninput = () => { const v = Math.max(0, parseInt(inp.value) || 0); prc.innerText = fmt(Math.round(v * cfg.rate)); };
+cbtn.onclick = () => { const v = Math.max(0, parseInt(inp.value) || 0); if (v < 1) return; add({id:'cc_'+v,g:game,n:v+' '+cfg.cur,p:Math.round(v * cfg.rate)}); inp.value = ''; prc.innerText = fmt(0); };
+res.appendChild(prc); res.appendChild(cbtn); cc.appendChild(res); g.appendChild(cc);
 }
 const list = items.filter(x => x.g === game && (cat === 'all' || x.c === cat));
-if (!list.length && !(game === 'br' && cat === 'bc')) {
+if (!list.length && !(game === 'br' && cat === 'bc') && !(customCalcs[game] && cat === 'all')) {
 g.appendChild(el('div', 'empty-box', ru ? 'Объявлений не наблюдается 👀' : 'No listings found 👀'));
 return;
 }
 list.forEach(i => {
-const card = el('div', 'card'), pic = el('div', 'pic' + (game === 'secret' ? ' tall' : ''));
+const card = el('div', 'card');
+const fCls = i.fmt === 'tall' ? ' tall' : (i.fmt === 'sq' ? ' sq' : (game === 'secret' && !i.fmt ? ' tall' : ''));
+const pic = el('div', 'pic' + fCls);
 pic.appendChild(el('span', 'tag', i.t));
 if (i.img) { const im = el('img'); im.src = i.img; im.onerror = function() { this.style.display = 'none'; pic.appendChild(document.createTextNode(i.e)); }; pic.appendChild(im); }
 else { pic.appendChild(document.createTextNode(i.e)); }
@@ -418,11 +468,12 @@ f.style.display = 'block'; updatePayBtn();
 async function pay() {
 if (shopClosed) return;
 const ru = modes[mIdx].code === 'ru', keys = Object.keys(cart);
-let hasSo2 = false, hasBr = false, hasOther = false, soldAccIds = [];
+let hasSo2 = false, hasBr = false, hasOther = false, soldAccIds = [], hasCode = false;
 keys.forEach(k => {
 const it = cart[k].item;
 if (it.g === 'so2') hasSo2 = true; else if (it.g === 'br') hasBr = true; else hasOther = true;
 if (it.isAcc) soldAccIds.push(String(it.id));
+if (it.isCode) hasCode = true;
 });
 const so2Id = document.getElementById('so2-id').value.trim(), brNick = document.getElementById('br-nick').value.trim(), brSrv = document.getElementById('br-srv').value.trim(), genId = document.getElementById('gen-id').value.trim();
 if (hasSo2 && !so2Id) { alert(ru ? 'Введите ID в Standoff 2!' : 'Enter Standoff 2 ID!'); return; }
@@ -449,21 +500,24 @@ totalSum = Math.round(totalSum * (1 - discount));
 try {
 await fetch(WORKER_URL, {
 method: 'POST', headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ user: userInfo, userId, gameId: details.join(' | '), items: listText.trim(), total: totalSum, soldAccIds, usedPromo: promoCode })
+body: JSON.stringify({ user: userInfo, userId, gameId: details.join(' | '), items: listText.trim(), total: totalSum, soldAccIds, usedPromo: promoCode, hasCode })
 });
 if (soldAccIds.length) { items = items.filter(x => !soldAccIds.includes(String(x.id))); if (game) draw(); }
 promoCode = ''; discount = 0; cart = {}; upd(); closeC();
-alert(ru ? '✅ Заказ отправлен продавцу!' : '✅ Order sent to seller!');
+if (isLive && payLink) { tg && tg.openLink ? tg.openLink(payLink) : window.open(payLink, '_blank'); }
+else alert(ru ? '✅ Заказ отправлен продавцу!' : '✅ Order sent to seller!');
 } catch (err) { alert('Ошибка сети'); } finally { updatePayBtn(); }
 }
 
 fetch(WORKER_URL + '?data=1').then(r => r.json()).then(d => {
 if (!d) return;
 if (d.closed) { shopClosed = true; const bar = document.getElementById('closed-bar'); bar.innerText = '🌙 ' + (d.msg || 'Магазин временно закрыт на перерыв'); bar.style.display = 'block'; }
-secretOpen = !!d.secretOpen;
-lockedGames = d.lockedGames || [];
-customGames = d.customGames || [];
-if (d.customItems && d.customItems.length) items = [...baseItems, ...d.customItems];
+secretOpen = !!d.secretOpen; isLive = !!d.isLive; payLink = d.payLink || '';
+if (isLive) document.getElementById('demo-bdg').style.display = 'none';
+lockedGames = d.lockedGames || []; customGames = d.customGames || []; customCalcs = d.customCalcs || {};
+snowOn = !!d.snowOn; snowImgs = d.snowImgs || []; renderSnow();
+const ov = d.priceOverrides || {};
+items = [...baseItems, ...(d.customItems || [])].map(x => ov[x.id] ? { ...x, p: ov[x.id] } : x);
 applyLang();
 }).catch(() => applyLang());
 
