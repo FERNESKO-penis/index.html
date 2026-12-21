@@ -343,7 +343,8 @@ g.innerHTML = '';
 if (game === 'br' && cat === 'acc') {
 g.appendChild(el('div', 'empty-box', ru ? 'Объявлений не наблюдается 👀' : 'No listings found 👀'));
 return;
-  if (game === 'br' && cat === 'bc') {
+}
+if (game === 'br' && cat === 'bc') {
 const cc = el('div', 'calc-card');
 cc.appendChild(el('p', '', ru ? 'Введите нужное количество BC (без учёта X2):' : 'Enter desired BC amount (without X2):'));
 const inp = el('input', 'inp');
@@ -368,7 +369,6 @@ res.appendChild(prc);
 res.appendChild(cbtn);
 cc.appendChild(res);
 g.appendChild(cc);
-  }
 }
 const list = items.filter(x => x.g === game && (cat === 'all' || x.c === cat));
 list.forEach(i => {
@@ -397,6 +397,7 @@ card.appendChild(pic);
 card.appendChild(body);
 g.appendChild(card);
 });
+}
 
 function add(item) {
 const ru = modes[mIdx].code === 'ru';
