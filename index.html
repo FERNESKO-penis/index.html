@@ -106,7 +106,7 @@ body{background:#090d16;color:#fff;padding-bottom:95px}
 <div class="pl-ava"><img src="AVATARKA.jpeg" alt=""></div>
 <div>
 <div class="pl-name">Legioner Skvish</div>
-<div class="pl-stat" id="pl-stat">5.0 ★ • 3 200+ отзывов на Playerok</div>
+<div class="pl-stat" id="pl-stat">5.0 ★ • 3 000+ отзывов<br>на Playerok</div>
 </div>
 </div>
 <div class="pl-btns">
@@ -246,7 +246,7 @@ const ru = modes[mIdx].code === 'ru';
 document.getElementById('cur-btn').innerText = modes[mIdx].lbl;
 document.getElementById('h-ttl').innerText = ru ? 'Быстро, безопасно, надёжно' : 'Fast, safe, reliable';
 document.getElementById('h-sub').innerText = ru ? 'Не веришь? А ты попробуй, а потом говори!' : "Don't believe it? Try it first, then talk!";
-document.getElementById('pl-stat').innerText = ru ? '5.0 ★ • 3 200+ отзывов на Playerok' : '5.0 ★ • 3,200+ reviews on Playerok';
+document.getElementById('pl-stat').innerHTML = ru ? '5.0 ★ • 3 000+ отзывов<br>на Playerok' : '5.0 ★ • 3,000+ reviews<br>on Playerok';
 document.getElementById('pl-btn').innerText = ru ? 'Профиль ↗' : 'Profile ↗';
 document.getElementById('sec-lbl').innerText = ru ? 'Выберите игру' : 'Choose a game';
 document.getElementById('so2-sub').innerText = ru ? 'Голда, Gold Pass, уровни, бандлы и Dice' : 'Gold, Gold Pass, levels, bundles & Dice';
