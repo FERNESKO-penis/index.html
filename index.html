@@ -263,9 +263,6 @@ for (let j = 0; j < d.length; j += 4) if (d[j + 3] > 60) { r += d[j]; g += d[j +
 if (c) drift.style.setProperty('--dc', Math.round(r / c) + ',' + Math.round(g / c) + ',' + Math.round(b / c));
 } catch (e) {}
 };
-driftTimer = setInterval(() => {
-if (driftLvl < 1) { driftLvl = Math.min(1, driftLvl + 0.04); drift.style.opacity = driftLvl.toFixed(2); }
-}, 2000);
 for (let i = 0; i < 16; i++) {
 const im = document.createElement('img');
 im.className = 'flake';
@@ -275,9 +272,12 @@ const sz = 18 + Math.round(Math.random() * 14);
 im.style.width = sz + 'px'; im.style.height = sz + 'px';
 im.style.animationDuration = (16 + Math.random() * 10).toFixed(1) + 's';
 im.style.animationDelay = (-Math.random() * 8).toFixed(1) + 's';
+im.onanimationiteration = () => {
+if (driftLvl < 1) { driftLvl = Math.min(1, driftLvl + 0.025); drift.style.opacity = driftLvl.toFixed(2); }
+};
 (i < 3 ? front : back).appendChild(im);
 }
-}
+
 
 function toggleSnow() {
 userSnowOff = !userSnowOff;
