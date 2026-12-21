@@ -10,8 +10,8 @@
 body{background:#090d16;color:#fff;padding-bottom:95px;overflow-x:hidden}
 #snow-box{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
 #snow-front{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
-  #snow-drift{position:fixed;left:0;right:0;bottom:0;height:85px;pointer-events:none;z-index:4;background:linear-gradient(to top,rgba(125,211,252,.22),transparent);opacity:0;transition:opacity 1.5s ease;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px}
-#snow-drift span{font-size:20px;font-weight:900;letter-spacing:6px;color:rgba(186,230,253,.45);text-shadow:0 0 18px rgba(56,189,248,.6)}
+#snow-drift{position:fixed;left:0;right:0;bottom:0;height:85px;pointer-events:none;z-index:4;background:linear-gradient(to top,rgba(var(--dc,125,211,252),.24),transparent);opacity:0;transition:opacity 1.5s ease;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px}
+#snow-drift span{font-size:20px;font-weight:900;letter-spacing:6px;color:rgba(var(--dc,186,230,253),.65);text-shadow:0 0 18px rgba(var(--dc,56,189,248),.75)}
 .flake{position:absolute;top:-50px;width:26px;height:26px;object-fit:contain;opacity:.85;animation:fall linear infinite}
 @keyframes fall{0%{transform:translateY(-50px) translateX(0) rotate(0deg)}50%{transform:translateY(50vh) translateX(22px) rotate(180deg)}100%{transform:translateY(105vh) translateX(-12px) rotate(360deg)}}
 .top{padding:11px 13px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;position:sticky;top:0;background:rgba(9,13,22,.92);backdrop-filter:blur(10px);z-index:50;gap:5px}
@@ -252,6 +252,17 @@ if (!snowOn || !snowImgs.length) { btn.style.display = 'none'; drift.style.opaci
 btn.style.display = 'inline-block';
 btn.style.opacity = userSnowOff ? '0.45' : '1';
 if (userSnowOff) { driftLvl = 0; drift.style.opacity = '0'; return; }
+  const probe = new Image(); probe.crossOrigin = 'anonymous'; probe.src = snowImgs[0];
+probe.onload = () => {
+try {
+const cv = document.createElement('canvas'); cv.width = 16; cv.height = 16;
+const ctx = cv.getContext('2d'); ctx.drawImage(probe, 0, 0, 16, 16);
+const d = ctx.getImageData(0, 0, 16, 16).data;
+let r = 0, g = 0, b = 0, c = 0;
+for (let j = 0; j < d.length; j += 4) if (d[j + 3] > 60) { r += d[j]; g += d[j + 1]; b += d[j + 2]; c++; }
+if (c) drift.style.setProperty('--dc', Math.round(r / c) + ',' + Math.round(g / c) + ',' + Math.round(b / c));
+} catch (e) {}
+};
 driftTimer = setInterval(() => {
 if (driftLvl < 1) { driftLvl = Math.min(1, driftLvl + 0.04); drift.style.opacity = driftLvl.toFixed(2); }
 }, 2000);
