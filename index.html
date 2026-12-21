@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>FERNESKO STORE</title>
+<script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#0d0d0f;color:#fff;padding-bottom:95px}
@@ -11,7 +12,7 @@ body{background:#0d0d0f;color:#fff;padding-bottom:95px}
 .logo{font-size:15px;font-weight:800;letter-spacing:.6px;display:flex;align-items:center;gap:5px;white-space:nowrap}
 .logo span.st{color:#e11d48}
 .badge{font-size:9px;font-weight:700;background:rgba(225,29,72,.15);color:#e11d48;padding:2px 6px;border-radius:6px;border:1px solid rgba(225,29,72,.3)}
-.cbtn{background:#16161a;border:1px solid #26262e;color:#fff;padding:7px 12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.cbtn{background:#16161a;border:1px solid #26262e;color:#fff;padding:7px 12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .hero{margin:16px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#1f1218,#16161a);border:1px solid #331822}
 .hero h2{font-size:16px;margin-bottom:4px}
 .hero p{font-size:12px;color:#9ca3af;line-height:1.4}
@@ -30,8 +31,7 @@ body{background:#0d0d0f;color:#fff;padding-bottom:95px}
 .ft{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .prc{font-size:14px;font-weight:800}
 .add{background:#e11d48;color:#fff;border:none;padding:6px 10px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer}
-.add:active{transform:scale(.95)}
-.toast{position:fixed;left:16px;right:16px;bottom:18px;background:#1c1c22;border:1px solid #32323e;border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.65);z-index:90;transform:translateY(140%);opacity:0;transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .25s ease}
+.toast{position:fixed;left:16px;right:16px;bottom:18px;background:#1c1c22;border:1px solid #32323e;border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.65);z-index:90;transform:translateY(140%);opacity:0;transition:transform .3s ease,opacity .25s ease}
 .toast.show{transform:translateY(0);opacity:1}
 .t-info{display:flex;flex-direction:column;overflow:hidden}
 .t-sub{font-size:11px;color:#4ade80;font-weight:700;margin-bottom:2px}
@@ -39,14 +39,18 @@ body{background:#0d0d0f;color:#fff;padding-bottom:95px}
 .t-go{background:#e11d48;color:#fff;border:none;padding:9px 14px;border-radius:11px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
 .bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:none;align-items:flex-end}
 .bg.open{display:flex}
-.mod{background:#141418;width:100%;border-radius:22px 22px 0 0;border-top:1px solid #26262e;padding:20px 16px 32px;max-height:85vh;overflow-y:auto}
+.mod{background:#141418;width:100%;border-radius:22px 22px 0 0;border-top:1px solid #26262e;padding:20px 16px 32px;max-height:88vh;overflow-y:auto}
 .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .cls{background:#16161a;border:1px solid #26262e;color:#9ca3af;width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer}
 .ci{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #26262e}
 .qty{display:flex;align-items:center;gap:10px;background:#16161a;padding:4px 8px;border-radius:9px;border:1px solid #26262e}
 .qb{background:none;border:none;color:#fff;font-size:16px;font-weight:700;width:20px;cursor:pointer}
-.pay{width:100%;margin-top:16px;padding:14px;border-radius:14px;border:none;background:#e11d48;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
-.ntc{margin-top:12px;padding:10px;border-radius:10px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fcd34d;font-size:12px;text-align:center}
+.inp-box{margin-top:14px}
+.inp-box label{display:block;font-size:12px;color:#9ca3af;margin-bottom:6px;font-weight:600}
+.inp{width:100%;background:#16161a;border:1px solid #2e2e38;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;outline:none}
+.pay{width:100%;margin-top:14px;padding:14px;border-radius:14px;border:none;background:#e11d48;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.pay:disabled{opacity:.5}
+.ntc{margin-top:12px;padding:10px;border-radius:10px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fcd34d;font-size:11px;text-align:center}
 </style>
 </head>
 <body>
@@ -78,14 +82,20 @@ body{background:#0d0d0f;color:#fff;padding-bottom:95px}
 <div id="items"></div>
 <div id="foot" style="display:none">
 <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:16px;font-weight:800"><span>Итого:</span><span id="tot">0 ₽</span></div>
-<div class="ntc">⚠️ Оплата отключена (Demo-режим). Для заказа напишите <b>@FeRNesko_Support</b></div>
-<button class="pay" onclick="pay()">Оформить заказ (Демо)</button>
+<div class="inp-box">
+<label>Ваш ID в Standoff 2 *</label>
+<input type="text" id="game-id" class="inp" placeholder="Например: 123456789" inputmode="numeric">
+</div>
+<div class="ntc">⚠️ Демо-режим: списания с карты не будет, но заявка отправится продавцу.</div>
+<button class="pay" id="pay-btn" onclick="pay()">Оплатить заказ (Демо)</button>
 </div>
 </div>
 </div>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
+
+const WORKER_URL = 'https://workers.dev';
 
 const items = [
 {id:1,c:'b',t:'ХИТ',e:'🐹👑',img:'',n:'БАНДЛ GP + 45 LVL + 200 DICE',d:'Полный новогодний набор для прокачки пропуска',p:9999},
@@ -98,46 +108,30 @@ const items = [
 
 let cart = {}, cat = 'all', toastTimer = null;
 
+function el(tag, cls, txt) {
+const d = document.createElement(tag);
+if (cls) d.className = cls;
+if (txt !== undefined) d.innerText = txt;
+return d;
+}
+
 function draw() {
 const g = document.getElementById('grid');
 g.innerHTML = '';
 (cat === 'all' ? items : items.filter(x => x.c === cat)).forEach(i => {
-const card = document.createElement('div');
-card.className = 'card';
-const pic = document.createElement('div');
-pic.className = 'pic';
-const tag = document.createElement('span');
-tag.className = 'tag';
-tag.innerText = i.t;
-pic.appendChild(tag);
-if (i.img) {
-const img = document.createElement('img');
-img.src = i.img;
-pic.appendChild(img);
-} else {
-pic.appendChild(document.createTextNode(i.e));
-}
-const body = document.createElement('div');
-body.className = 'body';
-const top = document.createElement('div');
-const ttl = document.createElement('div');
-ttl.className = 'ttl';
-ttl.innerText = i.n;
-const dsc = document.createElement('div');
-dsc.className = 'dsc';
-dsc.innerText = i.d;
-top.appendChild(ttl);
-top.appendChild(dsc);
-const ft = document.createElement('div');
-ft.className = 'ft';
-const prc = document.createElement('span');
-prc.className = 'prc';
-prc.innerText = i.p + ' ₽';
-const btn = document.createElement('button');
-btn.className = 'add';
-btn.innerText = '+ В корзину';
+const card = el('div', 'card');
+const pic = el('div', 'pic');
+pic.appendChild(el('span', 'tag', i.t));
+if (i.img) { const im = el('img'); im.src = i.img; pic.appendChild(im); }
+else { pic.appendChild(document.createTextNode(i.e)); }
+const body = el('div', 'body');
+const top = el('div');
+top.appendChild(el('div', 'ttl', i.n));
+top.appendChild(el('div', 'dsc', i.d));
+const ft = el('div', 'ft');
+ft.appendChild(el('span', 'prc', i.p + ' ₽'));
+const btn = el('button', 'add', '+ В корзину');
 btn.onclick = () => add(i.id);
-ft.appendChild(prc);
 ft.appendChild(btn);
 body.appendChild(top);
 body.appendChild(ft);
@@ -147,10 +141,10 @@ g.appendChild(card);
 });
 }
 
-function setC(c, el) {
+function setC(c, btn) {
 cat = c;
 document.querySelectorAll('.pill').forEach(b => b.classList.remove('on'));
-el.classList.add('on');
+btn.classList.add('on');
 draw();
 }
 
@@ -158,16 +152,14 @@ function add(id) {
 cart[id] = (cart[id] || 0) + 1;
 upd();
 const prod = items.find(x => x.id === id);
-if (prod) showToast(prod.n);
-if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-}
-
-function showToast(name) {
+if (prod) {
 const t = document.getElementById('toast');
-document.getElementById('t-name').innerText = name;
+document.getElementById('t-name').innerText = prod.n;
 t.classList.add('show');
 clearTimeout(toastTimer);
 toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
 }
 
 function chg(id, d) {
@@ -203,11 +195,71 @@ let s = 0;
 k.forEach(id => {
 const i = items.find(x => x.id == id), q = cart[id];
 s += i.p * q;
-const row = document.createElement('div');
-row.className = 'ci';
-const info = document.createElement('div');
-const nameDiv = document.createElement('div');
-nameDiv.style.fontWeight = '700';
+const row = el('div', 'ci');
+const info = el('div');
+const nDiv = el('div', '', i.n);
+nDiv.style.fontWeight = '700';
+nDiv.style.fontSize = '14px';
+const pDiv = el('div', '', (i.p * q) + ' ₽');
+pDiv.style.color = '#9ca3af';
+pDiv.style.fontSize = '12px';
+info.appendChild(nDiv);
+info.appendChild(pDiv);
+const qBox = el('div', 'qty');
+const b1 = el('button', 'qb', '−');
+b1.onclick = () => chg(id, -1);
+const sp = el('span', '', String(q));
+const b2 = el('button', 'qb', '+');
+b2.onclick = () => chg(id, 1);
+qBox.appendChild(b1);
+qBox.appendChild(sp);
+qBox.appendChild(b2);
+row.appendChild(info);
+row.appendChild(qBox);
+b.appendChild(row);
+});
+document.getElementById('tot').innerText = s + ' ₽';
+f.style.display = 'block';
+}
+
+async function pay() {
+const gameId = document.getElementById('game-id').value.trim();
+if (!gameId) {
+if (tg && tg.showAlert) tg.showAlert('Введите ваш ID в Standoff 2!');
+else alert('Введите ваш ID в Standoff 2!');
+return;
+}
+const btn = document.getElementById('pay-btn');
+btn.disabled = true;
+btn.innerText = 'Отправка заказа...';
+const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+const userInfo = u ? (u.username ? '@' + u.username + ' (ID: ' + u.id + ')' : u.first_name + ' (ID: ' + u.id + ')') : 'Неизвестный профиль';
+let listText = '', totalSum = 0;
+Object.keys(cart).forEach(id => {
+const i = items.find(x => x.id == id), q = cart[id];
+totalSum += i.p * q;
+listText += '• ' + i.n + ' × ' + q + ' шт. (' + (i.p * q) + ' ₽)\n';
+});
+try {
+await fetch(WORKER_URL, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ user: userInfo, gameId: gameId, items: listText.trim(), total: totalSum })
+});
+cart = {};
+upd();
+closeC();
+if (tg && tg.showAlert) tg.showAlert('✅ Демо-оплата прошла успешно! Заявка отправлена продавцу.');
+else alert('✅ Демо-оплата прошла успешно!');
+} catch (err) {
+if (tg && tg.showAlert) tg.showAlert('Ошибка сети. Проверьте соединение.');
+else alert('Ошибка отправки');
+} finally {
+btn.disabled = false;
+btn.innerText = 'Оплатить заказ (Демо)';
+}
+}
+draw();
 </script>
 </body>
-</html> 
+</html>
