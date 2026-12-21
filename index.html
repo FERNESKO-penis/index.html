@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>FERNESKO STORE</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#090d16;color:#fff;padding-bottom:95px}
@@ -23,20 +23,21 @@ body{background:#090d16;color:#fff;padding-bottom:95px}
 .pl-left{display:flex;align-items:center;gap:10px;overflow:hidden}
 .pl-ava{width:42px;height:42px;border-radius:12px;background:#1e293b;flex-shrink:0;overflow:hidden;border:1px solid #fbbf24}
 .pl-ava img{width:100%;height:100%;object-fit:cover;display:block}
-.pl-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pl-stat{font-size:11px;color:#fbbf24;font-weight:600}
+.pl-name{font-size:13px;font-weight:800}
+.pl-stat{font-size:11px;color:#fbbf24;font-weight:600;line-height:1.25}
 .pl-btns{display:flex;gap:6px;flex-shrink:0}
 .pl-btn{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);color:#fbbf24;padding:7px 9px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer}
-.sup-btn{background:#1e293b;border:1px solid #334155;color:#cbd5e1;padding:7px 9px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer}
+.sup-btn{background:#1e293b;border:1px solid #334155;color:#fff;padding:7px 10px;border-radius:10px;font-size:11px;font-weight:800;letter-spacing:.5px;cursor:pointer}
 .home-sec{padding:4px 14px}
 .sec-lbl{font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
 .game-cards{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px}
-.gcard{padding:16px;border-radius:16px;border:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.gcard{padding:15px;border-radius:16px;border:1px solid #1e293b;background:#111827;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
 .gcard.so2{background:linear-gradient(135deg,#271a0c,#111827);border-color:rgba(245,158,11,.4)}
 .gcard.br{background:linear-gradient(135deg,#260d16,#111827);border-color:rgba(225,29,72,.4)}
-.gcard-title{font-size:16px;font-weight:800;margin-bottom:3px}
+.gcard.locked{opacity:.55;border-color:#334155}
+.gcard-title{font-size:15.5px;font-weight:800;margin-bottom:3px}
 .gcard-sub{font-size:11.5px;color:#94a3b8}
-.gcard-arr{font-size:18px;font-weight:800;color:#cbd5e1}
+.gcard-arr{font-size:17px;font-weight:800;color:#cbd5e1}
 .secret-btn{width:100%;padding:13px;border-radius:14px;background:repeating-linear-gradient(45deg,#111827,#111827 10px,#172033 10px,#172033 20px);border:1px dashed #475569;color:#94a3b8;font-size:12.5px;font-weight:800;letter-spacing:1px;cursor:pointer}
 .back-bar{padding:0 14px 10px;display:flex;align-items:center;justify-content:space-between}
 .back-btn{background:#111827;border:1px solid #1e293b;color:#cbd5e1;padding:7px 12px;border-radius:11px;font-size:12px;font-weight:700;cursor:pointer}
@@ -46,19 +47,20 @@ body{background:#090d16;color:#fff;padding-bottom:95px}
 .pill.on{background:#fff;color:#090d16;border-color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
 .card{background:#111827;border:1px solid #1e293b;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
-.pic{aspect-ratio:4/3;background:#0b1120;display:flex;align-items:center;justify-content:center;position:relative;font-size:34px;overflow:hidden;cursor:zoom-in}
+.pic{aspect-ratio:4/3;background:#0b1120;display:flex;align-items:center;justify-content:center;position:relative;font-size:34px;overflow:hidden;cursor:pointer}
+.pic.tall{aspect-ratio:3/4}
 .pic img{width:100%;height:100%;object-fit:contain;display:block}
 .tag{position:absolute;top:7px;left:7px;background:rgba(9,13,22,.85);font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;color:#fbbf24;z-index:2}
-.zoom-ic{position:absolute;bottom:6px;right:6px;background:rgba(9,13,22,.75);font-size:10px;padding:2px 5px;border-radius:5px;color:#cbd5e1}
 .body{padding:10px;display:flex;flex-direction:column;flex-grow:1;justify-content:space-between}
-.ttl{font-size:12.5px;font-weight:700;margin-bottom:8px;line-height:1.25}
+.ttl-row{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:8px;cursor:pointer}
+.ttl{font-size:12.5px;font-weight:700;line-height:1.25}
+.lock-ic{font-size:13px;flex-shrink:0}
 .ft{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .prc{font-size:13.5px;font-weight:800}
 .add{background:#f59e0b;color:#090d16;border:none;padding:6px 9px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer}
 .add.br{background:#e11d48;color:#fff}
 .calc-card{grid-column:1 / -1;background:linear-gradient(135deg,#18111b,#111827);border:1px solid #881337;border-radius:16px;padding:14px}
-.calc-card h3{font-size:14px;font-weight:800;margin-bottom:4px;color:#fb7185}
-.calc-card p{font-size:11px;color:#94a3b8;margin-bottom:10px}
+.calc-card p{font-size:11.5px;color:#cbd5e1;margin-bottom:10px;font-weight:600}
 .inp{width:100%;background:#090d16;border:1px solid #334155;color:#fff;padding:10px 12px;border-radius:11px;font-size:14px;outline:none}
 .calc-res{margin-top:10px;display:flex;justify-content:space-between;align-items:center}
 .empty-box{grid-column:1 / -1;text-align:center;padding:45px 16px;background:#111827;border:1px dashed #334155;border-radius:16px;color:#94a3b8;font-size:14px;font-weight:700}
@@ -68,7 +70,7 @@ body{background:#090d16;color:#fff;padding-bottom:95px}
 .t-sub{font-size:11px;color:#4ade80;font-weight:700;margin-bottom:2px}
 .t-name{font-size:12px;font-weight:700;line-height:1.3}
 .t-go{background:#e11d48;color:#fff;border:none;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;flex-shrink:0}
-.bg{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;display:none;align-items:flex-end}
+.bg{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:100;display:none;align-items:flex-end}
 .bg.open{display:flex}
 .mod{background:#0f172a;width:100%;border-radius:22px 22px 0 0;border-top:1px solid #1e293b;padding:18px 14px 30px;max-height:88vh;overflow-y:auto}
 .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
@@ -83,9 +85,8 @@ body{background:#090d16;color:#fff;padding-bottom:95px}
 .pay{width:100%;margin-top:14px;padding:13px;border-radius:13px;border:none;background:#e11d48;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .pay:disabled{opacity:.5}
 .ntc{margin-top:10px;padding:9px;border-radius:10px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:#fcd34d;font-size:11px;text-align:center;line-height:1.35}
-.z-bg{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:120;display:none;align-items:center;justify-content:center;padding:16px}
-.z-bg.open{display:flex}
-.z-bg img{max-width:100%;max-height:85vh;border-radius:16px;border:1px solid #334155}
+.det-img{width:100%;max-height:280px;object-fit:contain;border-radius:14px;background:#090d16;margin-bottom:12px}
+.det-desc{font-size:13px;color:#cbd5e1;line-height:1.45;white-space:pre-line;background:#111827;padding:12px;border-radius:12px;border:1px solid #1e293b;margin-top:8px}
 </style>
 </head>
 <body>
@@ -110,29 +111,14 @@ body{background:#090d16;color:#fff;padding-bottom:95px}
 </div>
 </div>
 <div class="pl-btns">
-<button class="sup-btn" onclick="openSup()">🆘</button>
+<button class="sup-btn" onclick="openSup()">SOS</button>
 <button class="pl-btn" id="pl-btn" onclick="openPl()">Профиль ↗</button>
 </div>
 </div>
 <div id="home-view" class="home-sec">
 <div class="sec-lbl" id="sec-lbl">Выберите игру</div>
-<div class="game-cards">
-<div class="gcard so2" onclick="openGame('so2')">
-<div>
-<div class="gcard-title">🔥 Standoff 2</div>
-<div class="gcard-sub" id="so2-sub">Голда, Gold Pass, уровни, бандлы и Dice</div>
-</div>
-<div class="gcard-arr">→</div>
-</div>
-<div class="gcard br" onclick="openGame('br')">
-<div>
-<div class="gcard-title">🐻 Black Russia</div>
-<div class="gcard-sub" id="br-sub">Донат BC (X2) и аккаунты</div>
-</div>
-<div class="gcard-arr">→</div>
-</div>
-</div>
-<button class="secret-btn" onclick="showSecret()">⛓️ TOP SECRET 🔒</button>
+<div class="game-cards" id="game-cards"></div>
+<button class="secret-btn" onclick="openSecret()">⛓️ TOP SECRET 🔒</button>
 </div>
 <div id="shop-view" style="display:none">
 <div class="back-bar">
@@ -149,8 +135,13 @@ body{background:#090d16;color:#fff;padding-bottom:95px}
 </div>
 <button class="t-go" id="t-go" onclick="openC()">В корзину →</button>
 </div>
-<div class="z-bg" id="z-mod" onclick="this.classList.remove('open')">
-<img id="z-img" src="" alt="">
+<div class="bg" id="det-mod" onclick="if(event.target.id==='det-mod')this.classList.remove('open')">
+<div class="mod">
+<div class="mh"><h3 id="det-ttl">Товар</h3><button class="cls" onclick="document.getElementById('det-mod').classList.remove('open')">×</button></div>
+<img id="det-img" class="det-img" src="" alt="" style="display:none">
+<div id="det-desc" class="det-desc" style="display:none"></div>
+<button class="pay" id="det-add">Добавить в корзину</button>
+</div>
 </div>
 <div class="bg" id="mod" onclick="closeC(event)">
 <div class="mod" onclick="event.stopPropagation()">
@@ -161,7 +152,7 @@ body{background:#090d16;color:#fff;padding-bottom:95px}
 <label id="lbl-promo">Промокод (если есть)</label>
 <div class="promo-row">
 <input type="text" id="promo-inp" class="inp" placeholder="FERNESKO">
-<button class="pbtn" onclick="applyPromo()">OK</button>
+<button class="pbtn" id="pbtn" onclick="applyPromo()">OK</button>
 </div>
 </div>
 <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:16px;font-weight:800"><span id="m-tot-lbl">Итого:</span><span id="tot">0 ₽</span></div>
@@ -169,7 +160,7 @@ body{background:#090d16;color:#fff;padding-bottom:95px}
 <label id="lbl-so2">Ваш ID в Standoff 2 *</label>
 <input type="text" id="so2-id" class="inp" placeholder="Например: 123456789" inputmode="numeric">
 </div>
-<div id="br-fields" style="display:none">
+<div id="br-fields" class="inp-box" style="display:none">
 <div class="inp-box">
 <label id="lbl-br-nick">Ваш Nick_Name в Black Russia *</label>
 <input type="text" id="br-nick" class="inp" placeholder="Например: Ivan_Ivanov">
@@ -178,6 +169,10 @@ body{background:#090d16;color:#fff;padding-bottom:95px}
 <label id="lbl-br-srv">Сервер в Black Russia *</label>
 <input type="text" id="br-srv" class="inp" placeholder="Например: Orenburg / Red / Black">
 </div>
+</div>
+<div id="gen-fields" class="inp-box" style="display:none">
+<label>Ваш игровой ID или Nick_Name *</label>
+<input type="text" id="gen-id" class="inp" placeholder="Введите данные для выдачи">
 </div>
 <div class="ntc" id="m-ntc">⚠️ Нажмите /start в <b>@Fernesko_bot</b>, чтобы получить уведомление о выдаче заказа!</div>
 <button class="pay" id="pay-btn" onclick="pay()">Оплатить заказ (Демо)</button>
@@ -188,11 +183,12 @@ body{background:#090d16;color:#fff;padding-bottom:95px}
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
+const ADMIN_ID = 5099528127;
 const WORKER_URL = 'https://' + 'bitter-scene-b710.imatma02.workers.dev';
 const PLAYEROK_URL = 'https://playerok.com' + 'Legioner-Skvish/products';
 const SUPPORT_URL = 'https://' + 't.me/FeRNesko_Support';
 
-const items = [
+const baseItems = [
 {id:1,g:'so2',c:'gold',t:'ХИТ',e:'🪙',img:'100GOLD67.png',n:'100 GOLD',p:169},
 {id:2,g:'so2',c:'gold',t:'ВЫГОДА',e:'🪙',img:'1000GOLD67.png',n:'1000 GOLD',p:1149},
 {id:3,g:'so2',c:'gold',t:'МАКС',e:'🪙',img:'3000GOLD67.png',n:'3000 GOLD',p:2499},
@@ -218,29 +214,17 @@ const items = [
 {id:26,g:'br',c:'bc',t:'X2: 5000',e:'🐻',img:'BLACKRUSSIA.png',n:'2500 BC (в X2 — 5000 BC)',p:2950},
 {id:27,g:'br',c:'bc',t:'X2: 10000',e:'🐻',img:'BLACKRUSSIA.png',n:'5000 BC (в X2 — 10000 BC)',p:5900},
 {id:28,g:'br',c:'bc',t:'X2: 20000',e:'🐻',img:'BLACKRUSSIA.png',n:'10000 BC (в X2 — 20000 BC)',p:11800},
-  {id:30,g:'br',c:'bc',t:'X2: 30000',e:'🐻',img:'BLACKRUSSIA.png',n:'15000 BC (в X2 — 30000 BC)',p:17700},
+{id:30,g:'br',c:'bc',t:'X2: 30000',e:'🐻',img:'BLACKRUSSIA.png',n:'15000 BC (в X2 — 30000 BC)',p:17700},
 {id:29,g:'br',c:'bc',t:'X2: 40000',e:'🐻',img:'BLACKRUSSIA.png',n:'20000 BC (в X2 — 40000 BC)',p:23600}
 ];
-const modes = [
-{code:'ru',cur:'₽',rate:1,lbl:'RU · ₽'},
-{code:'en',cur:'$',rate:0.0105,lbl:'EN · $'},
-{code:'en',cur:'€',rate:0.0097,lbl:'EN · €'}
-];
+const modes = [{code:'ru',cur:'₽',rate:1,lbl:'RU · ₽'},{code:'en',cur:'$',rate:0.0105,lbl:'EN · $'},{code:'en',cur:'€',rate:0.0097,lbl:'EN · €'}];
+const curUserId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : 0;
 let mIdx = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code !== 'ru') ? 1 : 0;
-let game = '', cat = 'all', cart = {}, toastTimer = null, promoCode = '', discount = 0, shopClosed = false;
+let game = '', cat = 'all', cart = {}, toastTimer = null, promoCode = '', discount = 0;
+let shopClosed = false, secretOpen = false, lockedGames = [], customGames = [], items = [...baseItems];
 
-function fmt(rub) {
-const m = modes[mIdx];
-if (m.cur === '₽') return Math.round(rub) + ' ₽';
-return (rub * m.rate).toFixed(2) + ' ' + m.cur;
-}
-
-function el(tag, cls, txt) {
-const d = document.createElement(tag);
-if (cls) d.className = cls;
-if (txt !== undefined) d.innerText = txt;
-return d;
-}
+function fmt(rub) { return modes[mIdx].cur === '₽' ? Math.round(rub) + ' ₽' : (rub * modes[mIdx].rate).toFixed(2) + ' ' + modes[mIdx].cur; }
+function el(tag, cls, txt) { const d = document.createElement(tag); if (cls) d.className = cls; if (txt !== undefined) d.innerText = txt; return d; }
 
 function applyLang() {
 const ru = modes[mIdx].code === 'ru';
@@ -250,8 +234,6 @@ document.getElementById('h-sub').innerText = ru ? 'Не веришь? А ты п
 document.getElementById('pl-stat').innerHTML = ru ? '5.0 ★ • 3 000+ отзывов<br>на Playerok' : '5.0 ★ • 3,000+ reviews<br>on Playerok';
 document.getElementById('pl-btn').innerText = ru ? 'Профиль ↗' : 'Profile ↗';
 document.getElementById('sec-lbl').innerText = ru ? 'Выберите игру' : 'Choose a game';
-document.getElementById('so2-sub').innerText = ru ? 'Голда, Gold Pass, уровни, бандлы и Dice' : 'Gold, Gold Pass, levels, bundles & Dice';
-document.getElementById('br-sub').innerText = ru ? 'Донат BC (X2) и аккаунты' : 'BC Donate (X2) & accounts';
 document.getElementById('back-btn').innerText = ru ? '← Назад к играм' : '← Back to games';
 document.getElementById('m-ttl').innerText = ru ? 'Корзина' : 'Cart';
 document.getElementById('lbl-promo').innerText = ru ? 'Промокод (если есть)' : 'Promo code (optional)';
@@ -259,72 +241,69 @@ document.getElementById('m-tot-lbl').innerText = ru ? 'Итого:' : 'Total:';
 document.getElementById('lbl-so2').innerText = ru ? 'Ваш ID в Standoff 2 *' : 'Your Standoff 2 ID *';
 document.getElementById('lbl-br-nick').innerText = ru ? 'Ваш Nick_Name в Black Russia *' : 'Your Black Russia Nick_Name *';
 document.getElementById('lbl-br-srv').innerText = ru ? 'Сервер в Black Russia *' : 'Black Russia Server *';
-updatePayBtn();
+drawHome(); updatePayBtn();
 }
 
 function updatePayBtn() {
-const ru = modes[mIdx].code === 'ru';
-const btn = document.getElementById('pay-btn');
-if (shopClosed) {
-btn.disabled = true;
-btn.innerText = ru ? 'Магазин временно закрыт' : 'Store is temporarily closed';
-} else {
-btn.disabled = false;
-btn.innerText = ru ? 'Оплатить заказ (Демо)' : 'Pay Order (Demo)';
-}
+const ru = modes[mIdx].code === 'ru', btn = document.getElementById('pay-btn');
+btn.disabled = shopClosed;
+btn.innerText = shopClosed ? (ru ? 'Магазин временно закрыт' : 'Store is temporarily closed') : (ru ? 'Оплатить заказ (Демо)' : 'Pay Order (Demo)');
 }
 
-function cycleCur() {
-mIdx = (mIdx + 1) % modes.length;
-applyLang();
-if (game) { drawCats(); draw(); }
-}
+function cycleCur() { mIdx = (mIdx + 1) % modes.length; applyLang(); if (game) { drawCats(); draw(); } }
+function openPl() { tg && tg.openLink ? tg.openLink(PLAYEROK_URL) : window.open(PLAYEROK_URL, '_blank'); }
+function openSup() { tg && tg.openTelegramLink ? tg.openTelegramLink(SUPPORT_URL) : window.open(SUPPORT_URL, '_blank'); }
 
-function openPl() {
-if (tg && tg.openLink) tg.openLink(PLAYEROK_URL);
-else window.open(PLAYEROK_URL, '_blank');
-}
-
-function openSup() {
-if (tg && tg.openTelegramLink) tg.openTelegramLink(SUPPORT_URL);
-else window.open(SUPPORT_URL, '_blank');
-}
-
-function showSecret() {
-const ru = modes[mIdx].code === 'ru';
-const msg = ru ? '🤫 Это настолько секретно, что раскрытию не подлежит... пока что' : '🤫 This is so secret that it cannot be revealed... for now';
-const t = document.getElementById('toast');
+function openSecret() {
+if (secretOpen || curUserId === ADMIN_ID) { openGame('secret', '⛓️ TOP SECRET'); return; }
+const ru = modes[mIdx].code === 'ru', t = document.getElementById('toast');
 document.getElementById('t-sub').innerText = '⛓️ TOP SECRET';
-document.getElementById('t-name').innerText = msg;
+document.getElementById('t-name').innerText = ru ? '🤫 Это настолько секретно, что раскрытию не подлежит... пока что' : '🤫 This is so secret that it cannot be revealed... for now';
 document.getElementById('t-go').style.display = 'none';
-t.classList.add('show');
-clearTimeout(toastTimer);
-toastTimer = setTimeout(() => t.classList.remove('show'), 3800);
+t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3800);
 }
 
-function openGame(g) {
-game = g;
-cat = g === 'so2' ? 'all' : 'bc';
+function drawHome() {
+const ru = modes[mIdx].code === 'ru', box = document.getElementById('game-cards');
+box.innerHTML = '';
+const games = [
+{ id: 'so2', cls: 'so2', n: '🔥 Standoff 2', sub: ru ? 'Голда, Gold Pass, уровни, бандлы и Dice' : 'Gold, Gold Pass, levels, bundles & Dice' },
+{ id: 'br', cls: 'br', n: '🐻 Black Russia', sub: ru ? 'Донат BC (X2) и аккаунты' : 'BC Donate (X2) & accounts' },
+...customGames.map(g => ({ id: g.id, cls: '', n: g.n, sub: g.sub }))
+];
+games.forEach(g => {
+const isLocked = lockedGames.includes(g.id);
+const card = el('div', 'gcard ' + g.cls + (isLocked ? ' locked' : ''));
+const left = el('div');
+left.appendChild(el('div', 'gcard-title', g.n + (isLocked ? ' 🔒' : '')));
+left.appendChild(el('div', 'gcard-sub', isLocked ? (ru ? 'Временно закрыто для заказов' : 'Temporarily closed') : g.sub));
+card.appendChild(left);
+card.appendChild(el('div', 'gcard-arr', isLocked ? '🔒' : '→'));
+card.onclick = () => {
+if (isLocked && curUserId !== ADMIN_ID) { alert(ru ? 'Раздел временно закрыт!' : 'Section temporarily closed!'); return; }
+openGame(g.id, g.n);
+};
+box.appendChild(card);
+});
+}
+function openGame(g, title) {
+game = g; cat = g === 'so2' ? 'all' : (g === 'br' ? 'bc' : 'all');
 document.getElementById('home-view').style.display = 'none';
 document.getElementById('shop-view').style.display = 'block';
-document.getElementById('cur-game-lbl').innerText = g === 'so2' ? '🔥 Standoff 2' : '🐻 Black Russia';
-drawCats();
-draw();
+document.getElementById('cur-game-lbl').innerText = title || g;
+drawCats(); draw();
 }
 
-function goHome() {
-game = '';
-document.getElementById('shop-view').style.display = 'none';
-document.getElementById('home-view').style.display = 'block';
-}
+function goHome() { game = ''; document.getElementById('shop-view').style.display = 'none'; document.getElementById('home-view').style.display = 'block'; }
 
 function drawCats() {
-const ru = modes[mIdx].code === 'ru';
-const box = document.getElementById('cats');
+const ru = modes[mIdx].code === 'ru', box = document.getElementById('cats');
 box.innerHTML = '';
-const list = game === 'so2'
-? [{id:'all',n:ru?'Все':'All'},{id:'gold',n:ru?'Голда':'Gold'},{id:'pass',n:'Gold Pass'},{id:'bnd',n:ru?'Бандлы':'Bundles'},{id:'lvl',n:ru?'Уровни':'Levels'},{id:'dice',n:'Dice'}]
-: [{id:'bc',n:ru?'Донат (BC)':'Donate (BC)'},{id:'acc',n:ru?'Аккаунты':'Accounts'}];
+let list = [];
+if (game === 'so2') list = [{id:'all',n:ru?'Все':'All'},{id:'gold',n:ru?'Голда':'Gold'},{id:'pass',n:'Gold Pass'},{id:'bnd',n:ru?'Бандлы':'Bundles'},{id:'lvl',n:ru?'Уровни':'Levels'},{id:'dice',n:'Dice'},{id:'acc',n:ru?'Аккаунты':'Accounts'}];
+else if (game === 'br') list = [{id:'bc',n:ru?'Донат (BC)':'Donate (BC)'},{id:'acc',n:ru?'Аккаунты':'Accounts'}];
+else if (game === 'secret') list = [{id:'all',n:ru?'Коллекция':'Collection'}];
+else { const cg = customGames.find(x => x.id === game); list = [{id:'all',n:ru?'Все':'All'}, ...(cg && cg.cats ? cg.cats : [])]; }
 list.forEach(c => {
 const b = el('button', 'pill' + (cat === c.id ? ' on' : ''), c.n);
 b.onclick = () => { cat = c.id; drawCats(); draw(); };
@@ -332,226 +311,145 @@ box.appendChild(b);
 });
 }
 
-function zoomImg(src) {
-document.getElementById('z-img').src = src;
-document.getElementById('z-mod').classList.add('open');
+function openDetails(i) {
+const ru = modes[mIdx].code === 'ru';
+document.getElementById('det-ttl').innerText = i.n + ' — ' + fmt(i.p);
+const im = document.getElementById('det-img'), dc = document.getElementById('det-desc');
+if (i.img) { im.src = i.img; im.style.display = 'block'; } else { im.style.display = 'none'; }
+if (i.d) { dc.innerText = i.d; dc.style.display = 'block'; } else { dc.style.display = 'none'; }
+const btn = document.getElementById('det-add');
+btn.innerText = ru ? '+ В корзину (' + fmt(i.p) + ')' : '+ Add to cart (' + fmt(i.p) + ')';
+btn.onclick = () => { add(i); document.getElementById('det-mod').classList.remove('open'); };
+document.getElementById('det-mod').classList.add('open');
 }
 
 function draw() {
-const ru = modes[mIdx].code === 'ru';
-const g = document.getElementById('grid');
+const ru = modes[mIdx].code === 'ru', g = document.getElementById('grid');
 g.innerHTML = '';
-if (game === 'br' && cat === 'acc') {
-g.appendChild(el('div', 'empty-box', ru ? 'Объявлений не наблюдается 👀' : 'No listings found 👀'));
-return;
-}
 if (game === 'br' && cat === 'bc') {
 const cc = el('div', 'calc-card');
 cc.appendChild(el('p', '', ru ? 'Введите нужное количество BC (без учёта X2):' : 'Enter desired BC amount (without X2):'));
-const inp = el('input', 'inp');
-inp.type = 'number';
-inp.placeholder = ru ? 'Например: 750' : 'Example: 750';
+const inp = el('input', 'inp'); inp.type = 'number'; inp.placeholder = ru ? 'Например: 750' : 'Example: 750';
 cc.appendChild(inp);
-const res = el('div', 'calc-res');
-const prc = el('span', 'prc', fmt(0));
-const cbtn = el('button', 'add br', ru ? '+ В корзину' : '+ Add');
-inp.oninput = () => {
-const v = Math.max(0, parseInt(inp.value) || 0);
-prc.innerText = fmt(Math.round(v * 1.18)) + ' (X2: ' + (v * 2) + ' BC)';
-};
-cbtn.onclick = () => {
-const v = Math.max(0, parseInt(inp.value) || 0);
-if (v < 10) return;
-add({id:'c_'+v,g:'br',n:v+' BC (в X2 — '+(v*2)+' BC)',p:Math.round(v * 1.18)});
-inp.value = '';
-prc.innerText = fmt(0);
-};
-res.appendChild(prc);
-res.appendChild(cbtn);
-cc.appendChild(res);
-g.appendChild(cc);
+const res = el('div', 'calc-res'), prc = el('span', 'prc', fmt(0)), cbtn = el('button', 'add br', ru ? '+ В корзину' : '+ Add');
+inp.oninput = () => { const v = Math.max(0, parseInt(inp.value) || 0); prc.innerText = fmt(Math.round(v * 1.18)) + ' (X2: ' + (v * 2) + ' BC)'; };
+cbtn.onclick = () => { const v = Math.max(0, parseInt(inp.value) || 0); if (v < 10) return; add({id:'c_'+v,g:'br',n:v+' BC (в X2 — '+(v*2)+' BC)',p:Math.round(v * 1.18)}); inp.value = ''; prc.innerText = fmt(0); };
+res.appendChild(prc); res.appendChild(cbtn); cc.appendChild(res); g.appendChild(cc);
 }
 const list = items.filter(x => x.g === game && (cat === 'all' || x.c === cat));
-list.forEach(i => {
-const card = el('div', 'card');
-const pic = el('div', 'pic');
-pic.appendChild(el('span', 'tag', i.t));
-if (i.img) {
-const im = el('img');
-im.src = i.img;
-im.onerror = function() { this.style.display = 'none'; pic.appendChild(document.createTextNode(i.e)); };
-pic.onclick = () => { if (im.complete && im.naturalWidth > 0) zoomImg(i.img); };
-pic.appendChild(im);
-pic.appendChild(el('span', 'zoom-ic', '🔍'));
-} else {
-pic.appendChild(document.createTextNode(i.e));
+if (!list.length && !(game === 'br' && cat === 'bc')) {
+g.appendChild(el('div', 'empty-box', ru ? 'Объявлений не наблюдается 👀' : 'No listings found 👀'));
+return;
 }
-const body = el('div', 'body');
-body.appendChild(el('div', 'ttl', i.n));
+list.forEach(i => {
+const card = el('div', 'card'), pic = el('div', 'pic' + (game === 'secret' ? ' tall' : ''));
+pic.appendChild(el('span', 'tag', i.t));
+if (i.img) { const im = el('img'); im.src = i.img; im.onerror = function() { this.style.display = 'none'; pic.appendChild(document.createTextNode(i.e)); }; pic.appendChild(im); }
+else { pic.appendChild(document.createTextNode(i.e)); }
+pic.onclick = () => openDetails(i);
+const body = el('div', 'body'), trow = el('div', 'ttl-row');
+trow.appendChild(el('div', 'ttl', i.n));
+if (i.isAcc || i.c === 'acc') trow.appendChild(el('span', 'lock-ic', '🔐'));
+trow.onclick = () => openDetails(i);
+body.appendChild(trow);
 const ft = el('div', 'ft');
 ft.appendChild(el('span', 'prc', fmt(i.p)));
 const btn = el('button', 'add' + (game === 'br' ? ' br' : ''), ru ? '+ В корзину' : '+ Add');
 btn.onclick = () => add(i);
-ft.appendChild(btn);
-body.appendChild(ft);
-card.appendChild(pic);
-card.appendChild(body);
-g.appendChild(card);
+ft.appendChild(btn); body.appendChild(ft); card.appendChild(pic); card.appendChild(body); g.appendChild(card);
 });
 }
 
 function add(item) {
 const ru = modes[mIdx].code === 'ru';
 if (!cart[item.id]) cart[item.id] = {item: item, q: 0};
-cart[item.id].q += 1;
-upd();
+cart[item.id].q += 1; upd();
 const t = document.getElementById('toast');
 document.getElementById('t-sub').innerText = ru ? '✓ Добавлено в корзину' : '✓ Added to cart';
 document.getElementById('t-name').innerText = item.n;
 document.getElementById('t-go').innerText = ru ? 'В корзину →' : 'To cart →';
 document.getElementById('t-go').style.display = 'block';
-t.classList.add('show');
-clearTimeout(toastTimer);
-toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
 if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
 }
 
-function chg(id, d) {
-cart[id].q += d;
-if (cart[id].q <= 0) delete cart[id];
-upd();
-drawC();
-}
+function chg(id, d) { cart[id].q += d; if (cart[id].q <= 0) delete cart[id]; upd(); drawC(); }
+function upd() { document.getElementById('cnt').innerText = Object.values(cart).reduce((a, b) => a + b.q, 0); }
+function openC() { document.getElementById('toast').classList.remove('show'); drawC(); document.getElementById('mod').classList.add('open'); }
+function closeC(e) { if (!e || e.target.id === 'mod') document.getElementById('mod').classList.remove('open'); }
 
-function upd() {
-document.getElementById('cnt').innerText = Object.values(cart).reduce((a, b) => a + b.q, 0);
-}
-
-function openC() {
-document.getElementById('toast').classList.remove('show');
-drawC();
-document.getElementById('mod').classList.add('open');
-}
-
-function closeC(e) {
-if (!e || e.target.id === 'mod') document.getElementById('mod').classList.remove('open');
-}
-
-function applyPromo() {
+async function applyPromo() {
 const val = document.getElementById('promo-inp').value.trim().toUpperCase();
-if (val === 'FERNESKO') { promoCode = 'FERNESKO'; discount = 0.05; alert('✅ Промокод FERNESKO (-5%) применён!'); }
-else { promoCode = ''; discount = 0; alert('❌ Промокод не найден'); }
-drawC();
+if (!val) return;
+const btn = document.getElementById('pbtn'); btn.innerText = '...';
+try {
+const r = await fetch(WORKER_URL + '?promo=' + encodeURIComponent(val) + '&uid=' + curUserId);
+const d = await r.json();
+if (d.ok) { promoCode = val; discount = d.pct / 100; alert('✅ Промокод ' + val + ' (-' + d.pct + '%) применён!'); }
+else { promoCode = ''; discount = 0; alert('❌ ' + (d.err || 'Промокод недействителен')); }
+} catch (e) { alert('Ошибка проверки промокода'); }
+btn.innerText = 'OK'; drawC();
 }
 
 function drawC() {
-const ru = modes[mIdx].code === 'ru';
-const b = document.getElementById('items'), f = document.getElementById('foot'), keys = Object.keys(cart);
-if (!keys.length) {
-b.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:20px 0">' + (ru ? 'Корзина пуста' : 'Cart is empty') + '</p>';
-f.style.display = 'none';
-return;
-}
-b.innerHTML = '';
-let s = 0, hasSo2 = false, hasBr = false;
+const ru = modes[mIdx].code === 'ru', b = document.getElementById('items'), f = document.getElementById('foot'), keys = Object.keys(cart);
+if (!keys.length) { b.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:20px 0">' + (ru ? 'Корзина пуста' : 'Cart is empty') + '</p>'; f.style.display = 'none'; return; }
+b.innerHTML = ''; let s = 0, hasSo2 = false, hasBr = false, hasOther = false;
 keys.forEach(k => {
-const entry = cart[k], i = entry.item, q = entry.q;
-s += i.p * q;
-if (i.g === 'so2') hasSo2 = true;
-if (i.g === 'br') hasBr = true;
-const row = el('div', 'ci');
-const info = el('div');
-const nDiv = el('div', '', i.n);
-nDiv.style.fontWeight = '700';
-nDiv.style.fontSize = '13.5px';
-const pDiv = el('div', '', fmt(i.p * q));
-pDiv.style.color = '#94a3b8';
-pDiv.style.fontSize = '12px';
-info.appendChild(nDiv);
-info.appendChild(pDiv);
-const qBox = el('div', 'qty');
-const b1 = el('button', 'qb', '−');
-b1.onclick = () => chg(k, -1);
-const sp = el('span', '', String(q));
-const b2 = el('button', 'qb', '+');
-b2.onclick = () => chg(k, 1);
-qBox.appendChild(b1);
-qBox.appendChild(sp);
-qBox.appendChild(b2);
-row.appendChild(info);
-row.appendChild(qBox);
-b.appendChild(row);
+const entry = cart[k], i = entry.item, q = entry.q; s += i.p * q;
+if (i.g === 'so2') hasSo2 = true; else if (i.g === 'br') hasBr = true; else hasOther = true;
+const row = el('div', 'ci'), info = el('div');
+const nDiv = el('div', '', i.n); nDiv.style.fontWeight = '700'; nDiv.style.fontSize = '13.5px';
+const pDiv = el('div', '', fmt(i.p * q)); pDiv.style.color = '#94a3b8'; pDiv.style.fontSize = '12px';
+info.appendChild(nDiv); info.appendChild(pDiv);
+const qBox = el('div', 'qty'), b1 = el('button', 'qb', '−'), sp = el('span', '', String(q)), b2 = el('button', 'qb', '+');
+b1.onclick = () => chg(k, -1); b2.onclick = () => chg(k, 1);
+qBox.appendChild(b1); qBox.appendChild(sp); qBox.appendChild(b2);
+row.appendChild(info); row.appendChild(qBox); b.appendChild(row);
 });
 const finalSum = Math.round(s * (1 - discount));
 document.getElementById('so2-fields').style.display = hasSo2 ? 'block' : 'none';
 document.getElementById('br-fields').style.display = hasBr ? 'block' : 'none';
-document.getElementById('tot').innerText = fmt(finalSum) + (discount > 0 ? ' (-5%)' : '');
-f.style.display = 'block';
-updatePayBtn();
+document.getElementById('gen-fields').style.display = hasOther ? 'block' : 'none';
+document.getElementById('tot').innerText = fmt(finalSum) + (discount > 0 ? ' (-' + Math.round(discount * 100) + '%)' : '');
+f.style.display = 'block'; updatePayBtn();
 }
 
 async function pay() {
 if (shopClosed) return;
-const ru = modes[mIdx].code === 'ru';
-const keys = Object.keys(cart);
-let hasSo2 = false, hasBr = false;
+const ru = modes[mIdx].code === 'ru', keys = Object.keys(cart);
+let hasSo2 = false, hasBr = false, hasOther = false, soldAccIds = [];
 keys.forEach(k => {
-if (cart[k].item.g === 'so2') hasSo2 = true;
-if (cart[k].item.g === 'br') hasBr = true;
+const it = cart[k].item;
+if (it.g === 'so2') hasSo2 = true; else if (it.g === 'br') hasBr = true; else hasOther = true;
+if (it.isAcc) soldAccIds.push(String(it.id));
 });
-const so2Id = document.getElementById('so2-id').value.trim();
-const brNick = document.getElementById('br-nick').value.trim();
-const brSrv = document.getElementById('br-srv').value.trim();
+const so2Id = document.getElementById('so2-id').value.trim(), brNick = document.getElementById('br-nick').value.trim(), brSrv = document.getElementById('br-srv').value.trim(), genId = document.getElementById('gen-id').value.trim();
 if (hasSo2 && !so2Id) { alert(ru ? 'Введите ID в Standoff 2!' : 'Enter Standoff 2 ID!'); return; }
 if (hasBr && (!brNick || !brSrv)) { alert(ru ? 'Введите Nick_Name и Сервер Black Russia!' : 'Enter Black Russia Nick_Name and Server!'); return; }
+if (hasOther && !genId) { alert(ru ? 'Введите данные для выдачи!' : 'Enter delivery details!'); return; }
 
-const btn = document.getElementById('pay-btn');
-btn.disabled = true;
-btn.innerText = ru ? 'Отправка заказа...' : 'Sending order...';
+const btn = document.getElementById('pay-btn'); btn.disabled = true; btn.innerText = ru ? 'Отправка заказа...' : 'Sending order...';
 const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
 const userId = u ? u.id : 0;
 const userInfo = u ? (u.username ? '@' + u.username + ' (ID: ' + u.id + ')' : u.first_name + ' (ID: ' + u.id + ')') : 'Гость';
 let details = [];
 if (hasSo2) details.push('SO2 ID: ' + so2Id);
 if (hasBr) details.push('BR: ' + brNick + ' [' + brSrv + ']');
-if (promoCode) details.push('Промокод: ' + promoCode + ' (-5%)');
+if (hasOther) details.push('Данные: ' + genId);
+if (promoCode) details.push('Промокод: ' + promoCode + ' (-' + Math.round(discount * 100) + '%)');
 
 let listText = '', totalSum = 0;
 keys.forEach(k => {
-const e = cart[k];
-totalSum += e.item.p * e.q;
+const e = cart[k]; totalSum += e.item.p * e.q;
 listText += '- ' + e.q + ' шт • ' + e.item.n.replace('в X2 — ', 'х2 ').replace(' BC)', ')') + '\n';
 });
 totalSum = Math.round(totalSum * (1 - discount));
 
 try {
 await fetch(WORKER_URL, {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ user: userInfo, userId: userId, gameId: details.join(' | '), items: listText.trim(), total: totalSum })
+method: 'POST', headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ user: userInfo, userId, gameId: details.join(' | '), items: listText.trim(), total: totalSum, soldAccIds, usedPromo: promoCode })
 });
-cart = {};
-upd();
-closeC();
-alert(ru ? '✅ Заказ отправлен продавцу!' : '✅ Order sent to seller!');
-} catch (err) {
-alert('Ошибка сети');
-} finally {
-updatePayBtn();
-}
-}
-
-fetch(WORKER_URL + '?status=1').then(r => r.json()).then(d => {
-if (d && d.closed) {
-shopClosed = true;
-const bar = document.getElementById('closed-bar');
-bar.innerText = '🌙 ' + (d.msg || 'Магазин временно закрыт на перерыв');
-bar.style.display = 'block';
-updatePayBtn();
-}
-}).catch(() => {});
-
-applyLang();
-</script>
-</body>
-</html>
+if (soldAccIds.length) { items = items.filter(x => !soldAccIds.includes(String(x.id))); if (game) draw(); }
+promoCode = ''; discount = 0; cart = {}; upd(); closeC();
