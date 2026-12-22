@@ -730,8 +730,6 @@ async function drawProfile() {
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn2" onclick="buyCos('bg','gold')">Золото</button><button class="btn2" onclick="buyCos('bg','cyber')">Киберпанк</button><button class="btn2" onclick="buyCos('bg','sunset')">Закат</button><button class="btn2" onclick="buyCos('bg','tokyo')">Токио</button></div></div>
     <div class="calc"><b>🐹 Скин питомца (${p.hasSkin ? 'Куплено' : '400 🌻'})</b>
       <div style="display:flex;gap:6px;margin-top:6px"><button class="btn2" onclick="buyCos('skin','🤖')">🤖 Киборг</button><button class="btn2" onclick="buyCos('skin','😎')">😎 Босс</button><button class="btn2" onclick="buyCos('skin','🥷')">🥷 Ниндзя</button><button class="btn2" onclick="buyCos('skin','👑')">👑 Король</button></div></div>
-    <div class="calc"><b>🐹 Скин питомца (${p.hasSkin ? 'Куплено' : '400 🌻'})</b>
-      <div style="display:flex;gap:6px;margin-top:6px"><button class="btn2" onclick="buyCos('skin','🤖')">🤖 Киборг</button><button class="btn2" onclick="buyCos('skin','😎')">😎 Босс</button><button class="btn2" onclick="buyCos('skin','🥷')">🥷 Ниндзя</button><button class="btn2" onclick="buyCos('skin','👑')">👑 Король</button></div></div>
     <div class="calc"><b>📝 Описание профиля (${p.hasBio ? 'Куплено' : '100 🌻'})</b>
       <div class="calc-r"><input id="bio-inp" value="${p.bio || ''}" placeholder="О себе (до 80 симв.)"><button class="add" style="width:auto;padding:0 12px;font-size:12px" onclick="buyCos('bio',document.getElementById('bio-inp').value)">OK</button></div></div>`;
   }
@@ -742,7 +740,7 @@ async function drawProfile() {
     box.innerHTML = '<div class="calc"><b>➕ Добавить друга по нику</b><div class="calc-r"><input id="fr-inp" placeholder="Ник друга"><button class="add" onclick="addFriend()">+</button></div></div>' + (frHtml || '<p style="color:#64748b;text-align:center;font-size:12px">Список друзей пока пуст</p>');
   }
   if (profTab === 'ref') {
-    const link = 'https://t.me_' + p.nick;
+    const link = 'https://t.me' + 'Fernesko_bot?start=ref_' + p.nick;
     const cfg = STATE.refCfg || { seeds: 500, pct: 5 };
     const codesHtml = (p.codes || []).map(c => '<div class="pl-card"><div><b>' + c.code + ' (-' + c.pct + '%)</b><div class="pl-s">' + c.reason + ' • ' + c.date + '</div></div><button class="pl-b" onclick="navigator.clipboard.writeText(\'' + c.code + '\');toast(\'✓ Код скопирован!\')">Копировать</button></div>').join('');
     const refsHtml = (p.refs || []).map(x => '<div class="pl-card"><b>' + x.nick + '</b><span class="pill">' + (x.bought ? '✅ Купил' : '⏳ Зарегался') + '</span></div>').join('');
