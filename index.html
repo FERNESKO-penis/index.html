@@ -235,7 +235,7 @@ html,body{height:100%;background:#0a0e17;color:#f8fafc;overflow:hidden}
 </div>
 
 <script>
-const API = 'https://workers.dev';
+const API = 'https://bitter-scene-b710.' + 'imatma02.workers.dev';
 const ADMIN_ID = '5099528127';
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
@@ -277,14 +277,20 @@ function setAuthMode(m) {
 }
 
 async function doAuth() {
-  const nick = document.getElementById('auth-nick').value.trim();
-  const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'auth', mode: authMode, uid: tgUser.id, nick, ref: refFromLink }) });
-  const d = await res.json();
-  if (!d.ok) { document.getElementById('auth-err').innerText = d.err; return; }
-  STATE.profile = d.profile;
-  localStorage.setItem('f_nick', d.profile.nick);
-  document.getElementById('auth-modal').classList.remove('open');
-  syncUI();
+  const errEl = document.getElementById('auth-err');
+  errEl.innerText = '⏳ Проверка...';
+  try {
+    const nick = document.getElementById('auth-nick').value.trim();
+    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'auth', mode: authMode, uid: tgUser.id, nick, ref: refFromLink }) });
+    const d = await res.json();
+    if (!d.ok) { errEl.innerText = d.err; return; }
+    STATE.profile = d.profile;
+    localStorage.setItem('f_nick', d.profile.nick);
+    document.getElementById('auth-modal').classList.remove('open');
+    syncUI();
+  } catch (e) {
+    errEl.innerText = 'Ошибка связи с сервером (проверьте интернет/VPN)';
+  }
 }
 
 function logout() {
