@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>FERNESKO STORE</title>
-<head>: <script>document.write('<scr'+'ipt src="https://'+'telegram.org/js/telegram-web-app.js"></scr'+'ipt>');</script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#0a0e17;color:#f8fafc;overflow:hidden}
@@ -393,37 +393,54 @@ async function init() {
 function openAuthModal() {
   const m = document.getElementById('auth-modal');
   m.classList.add('open');
-  document.getElementById('auth-body').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <h3 style="font-size:16px;font-weight:900">👋 Регистрация в FERNESKO</h3>
-      <button class="btn2" style="padding:4px 9px" onclick="document.getElementById('auth-modal').classList.remove('open')">✕</button>
-    </div>
-    <p style="font-size:12px;color:#cbd5e1;line-height:1.35;margin-bottom:8px">
-      Выбери уникальный никнейм. <b style="color:#fbbf24">Ник ставится один раз и навсегда</b> без возможности смены. Профиль жёстко привязан к вашему Telegram — при потере аккаунта ТГ восстановить профиль невозможно.
-    </p>
-    <input class="inp" id="auth-nick" placeholder="Ваш никнейм (3-16 символов)" maxlength="16">
-    <input class="inp" id="auth-ref" placeholder="Ник пригласившего друга (необязательно)">
-    <div style="font-size:11px;color:#94a3b8;margin-bottom:6px">Выбери стартового питомца:</div>
-    <div style="display:flex;gap:6px;margin-bottom:10px">
-      <label class="pill" style="flex:1;justify-content:center;cursor:pointer"><input type="radio" name="apet" value="hamster" checked> 🐹 Хомяк</label>
-      <label class="pill" style="flex:1;justify-content:center;cursor:pointer"><input type="radio" name="apet" value="cat"> 🐱 Кот</label>
-      <label class="pill" style="flex:1;justify-content:center;cursor:pointer"><input type="radio" name="apet" value="fox"> 🦊 Лиса</label>
-    </div>
-    <button class="buy" onclick="doAuth()">Создать профиль навсегда</button>
-  `;
+  document.getElementById('auth-body').innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+    '<h3 style="font-size:16px;font-weight:900">👋 Вход / Регистрация</h3>' +
+    '<button class="btn2" style="padding:4px 9px" onclick="document.getElementById(\'auth-modal\').classList.remove(\'open\')">✕</button></div>' +
+    '<p style="font-size:12px;color:#cbd5e1;line-height:1.35;margin-bottom:8px">Ник ставится <b style="color:#fbbf24">один раз и навсегда</b>. Профиль жёстко привязан к вашему Telegram ID.</p>' +
+    '<input class="inp" id="auth-nick" placeholder="Ваш никнейм (3-16 символов)" maxlength="16">' +
+    '<input class="inp" id="auth-ref" placeholder="Ник пригласившего друга (необязательно)">' +
+    '<div style="font-size:11px;color:#94a3b8;margin-bottom:6px">Стартовый питомец:</div>' +
+    '<div style="display:flex;gap:6px;margin-bottom:10px">' +
+    '<label class="pill" style="flex:1;justify-content:center;cursor:pointer"><input type="radio" name="apet" value="hamster" checked> 🐹 Хомяк</label>' +
+    '<label class="pill" style="flex:1;justify-content:center;cursor:pointer"><input type="radio" name="apet" value="cat"> 🐱 Кот</label>' +
+    '<label class="pill" style="flex:1;justify-content:center;cursor:pointer"><input type="radio" name="apet" value="dog"> 🐶 Собачка</label></div>' +
+    '<button class="buy" id="auth-btn" onclick="doAuth()">Создать профиль навсегда</button>' +
+    '<button class="btn2" style="width:100%;margin-top:8px" onclick="doLoginExisting()">🔑 Войти в существующий аккаунт</button>';
+}
+
+async function doLoginExisting() {
+  const nick = document.getElementById('auth-nick').value.trim();
+  if (!nick) return toast('⚠️ Введите ваш ник для проверки привязки к ТГ');
+  const d = await apiPost({ action: 'auth', nick, loginOnly: true });
+  if (!d.ok) return toast('❌ ' + (d.err || 'Аккаунт не привязан к вашему Telegram'));
+  STATE.profile = d.profile;
+  document.getElementById('auth-modal').classList.remove('open');
+  syncUI();
+  toast('✅ С возвращением, ' + d.profile.nick + '!');
 }
 
 async function doAuth() {
+  const btn = document.getElementById('auth-btn');
   const nick = document.getElementById('auth-nick').value.trim();
   const ref = document.getElementById('auth-ref').value.trim();
   const petEl = document.querySelector('input[name="apet"]:checked');
   const petId = petEl ? petEl.value : 'hamster';
-  const d = await apiPost({ action: 'auth', nick, ref, petId });
-  if (!d.ok) return toast('❌ ' + d.err);
-  STATE.profile = d.profile;
-  document.getElementById('auth-modal').classList.remove('open');
-  syncUI();
-  toast('✅ Профиль ' + d.profile.nick + ' создан!');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Создаём...'; }
+  try {
+    const d = await apiPost({ action: 'auth', nick, ref, petId });
+    if (!d.ok) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Создать профиль навсегда'; }
+      return toast('❌ ' + (d.err || 'Ошибка регистрации'));
+    }
+    STATE.profile = d.profile;
+    document.getElementById('auth-modal').classList.remove('open');
+    syncUI();
+    toast('✅ Профиль ' + d.profile.nick + ' создан!');
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = 'Создать профиль навсегда'; }
+    toast('❌ Ошибка сети, попробуйте ещё раз');
+  }
 }
 
 function syncUI() {
@@ -853,7 +870,7 @@ function renderPetStageHtml(p, clickable) {
   const cat = STATE.petCatalog || new Array();
   const getImg = id => { const x = cat.find(i => i.id === id); return x && x.img ? imgSrc(x.img) : ''; };
 
-  const baseEmoji = pet.petId === 'cat' ? '🐱' : (pet.petId === 'fox' ? '🦊' : '🐹');
+    const baseEmoji = pet.petId === 'cat' ? '🐱' : (pet.petId === 'dog' ? '🐶' : '🐹');
   const petCustom = getImg(pet.petId);
   const layers = [
     getImg(eq.room) ? '<img class="pet-layer" style="z-index:1;object-fit:cover" src="' + getImg(eq.room) + '">' : '',
