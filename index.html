@@ -3,95 +3,107 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>FERNESKO STORE</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#0a0e17;color:#f8fafc;overflow:hidden}
+html,body{height:100%;background:#111114;color:#f4f4f6;overflow:hidden}
+button,.gcard,.dbtn,.sec-btn,.cat,.tab,.pl-b,.cbtn,.fp-day{transition:transform .16s cubic-bezier(.34,1.56,.64,1),opacity .2s,background .2s,border-color .2s}
+button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active,.pl-b:active,.cbtn:active,.fp-day:active{transform:scale(.94)}
+@keyframes fadeSlide{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+.view-anim{animation:fadeSlide .24s ease-out}
 .app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;position:relative;z-index:2}
-.hdr{flex-shrink:0;background:rgba(10,14,23,.95);backdrop-filter:blur(10px);padding:11px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;z-index:20}
-.logo{font-size:16px;font-weight:900;letter-spacing:.4px;display:flex;align-items:center;gap:6px}.logo span{color:#38bdf8}
-.badge{font-size:10px;background:#ef4444;color:#fff;padding:2px 6px;border-radius:6px;font-weight:800}
-.hbtns{display:flex;align-items:center;gap:6px}
-.cbtn{background:#1e293b;border:1px solid #334155;color:#fff;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;position:relative;white-space:nowrap}
-.tg-ico{background:#0284c7;border-color:#38bdf8;padding:6px 9px}
-.dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;background:#ef4444;border-radius:50%;border:2px solid #0a0e17}
+.hdr{flex-shrink:0;background:rgba(17,17,20,.95);backdrop-filter:blur(10px);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #26262c;z-index:20;gap:6px}
+.logo{font-size:15px;font-weight:900;letter-spacing:.3px;display:flex;align-items:center;gap:5px;white-space:nowrap}.logo span{color:#38bdf8}
+.badge{font-size:9px;background:rgba(161,161,170,.14);border:1px solid rgba(161,161,170,.32);color:#a1a1aa;padding:1px 5px;border-radius:5px;font-weight:800;letter-spacing:.3px}
+.hbtns{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.cbtn{background:#1c1c21;border:1px solid #2e2e36;color:#fff;padding:6px 9px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;position:relative;white-space:nowrap}
+.tg-ico{background:#0284c7;border-color:#38bdf8;padding:6px 8px}
+.dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;background:#ef4444;border-radius:50%;border:2px solid #111114}
 #snow-box,#snow-front{position:fixed;inset:0;pointer-events:none;overflow:hidden}#snow-box{z-index:1}#snow-front{z-index:40}
 .flake{position:absolute;top:-50px;opacity:.92;animation:fall linear infinite}
 @keyframes fall{0%{transform:translateY(-40px) rotate(0deg)}100%{transform:translateY(108vh) rotate(360deg)}}
-#snow-drift{position:fixed;bottom:7px;left:0;right:0;text-align:center;font-size:17px;font-weight:900;letter-spacing:6px;color:rgba(220,235,255,.75);text-shadow:0 0 14px rgba(186,230,253,.7);pointer-events:none;z-index:4;opacity:0;transition:opacity 1.5s ease}
-#snow-pile{position:fixed;left:0;right:0;bottom:0;height:0px;pointer-events:none;z-index:3;transition:height 1.5s ease,background 1.5s ease;background:linear-gradient(180deg,rgba(241,245,249,0),rgba(226,232,240,.28) 55%,rgba(248,250,252,.65))}
+#snow-pile{position:fixed;left:0;right:0;bottom:0;height:36px;pointer-events:none;z-index:3;opacity:0;transition:opacity 1s linear;background:linear-gradient(180deg,transparent,rgba(226,232,240,.32) 55%,rgba(248,250,252,.65))}
+#snow-drift{position:fixed;bottom:7px;left:0;right:0;text-align:center;font-size:17px;font-weight:900;letter-spacing:6px;color:rgba(220,235,255,.85);text-shadow:0 0 14px rgba(186,230,253,.7);pointer-events:none;z-index:4;opacity:0;transition:opacity 1s linear}
 .main{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px 14px 38px}
 .scroll{flex:1;overflow-y:auto;padding-bottom:12px}
-.hero{flex-shrink:0;background:linear-gradient(135deg,#221a20,#171622);border:1px solid #3f2d36;border-radius:16px;padding:14px 16px;margin-bottom:10px}
-.hero h1{font-size:16px;color:#fbbf24;margin-bottom:3px}.hero p{font-size:12px;color:#94a3b8}
-.pl-card{flex-shrink:0;background:#151828;border:1px solid #2b293d;border-radius:14px;padding:11px 13px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.pl-t{font-size:13px;font-weight:800}.pl-s{font-size:11px;color:#94a3b8;margin-top:2px;line-height:1.25}.pl-s b{color:#fbbf24}
+.hero{flex-shrink:0;background:linear-gradient(135deg,#201b1e,#17171c);border:1px solid #352c32;border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.hero h1{font-size:16px;color:#fbbf24;margin-bottom:3px}.hero p{font-size:12px;color:#a1a1aa}
+.pl-card{flex-shrink:0;background:#18181d;border:1px solid #292932;border-radius:14px;padding:11px 13px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pl-t{font-size:13px;font-weight:800}.pl-s{font-size:11px;color:#a1a1aa;margin-top:2px;line-height:1.25}.pl-s b{color:#fbbf24}
 .pl-btns{display:flex;gap:6px;flex-shrink:0}
-.pl-b{background:#1e293b;border:1px solid #334155;padding:7px 10px;border-radius:9px;font-size:11px;font-weight:800;color:#fff;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center}
+.pl-b{background:#222229;border:1px solid #32323d;padding:7px 10px;border-radius:9px;font-size:11px;font-weight:800;color:#fff;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;cursor:pointer}
 .pl-b.pl-h{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.45);color:#fbbf24}
 .sos-b{background:rgba(239,68,68,.15);border-color:#ef4444;color:#fca5a5}
-.sec-lbl{font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:.6px;margin-bottom:8px;text-transform:uppercase}
+.sec-lbl{font-size:12px;font-weight:800;color:#a1a1aa;letter-spacing:.6px;margin-bottom:8px;text-transform:uppercase}
 .glist{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
-.gcard{flex-shrink:0;border-radius:15px;padding:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border:1px solid rgba(255,255,255,.12)}
-.gcard h3{font-size:16px;font-weight:800}.gcard p{font-size:11px;opacity:.85;margin-top:2px}
+.gcard{flex-shrink:0;border-radius:15px;padding:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border:1px solid rgba(255,255,255,.1)}
+.gcard h3{font-size:15px;font-weight:800}.gcard p{font-size:11px;opacity:.85;margin-top:2px}
 .bot-dock{flex-shrink:0;margin-top:auto;padding-top:8px;padding-bottom:6px;display:flex;flex-direction:column;gap:8px;position:relative;z-index:10}
-.sec-btn{background:repeating-linear-gradient(-45deg,#111827,#111827 8px,#0d131f 8px,#0d131f 16px);border:1px solid #2b293d;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-.dock3{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:7px}
-.dbtn{background:#151828;border:1px solid #2b293d;border-radius:13px;padding:8px 4px;text-align:center;cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center}
-.dbtn b{display:flex;align-items:center;justify-content:center;gap:3px;font-size:12px}.dbtn span{font-size:10px;color:#94a3b8;margin-top:1px;line-height:1.15}
+.sec-btn{background:repeating-linear-gradient(-45deg,#16161b,#16161b 8px,#121216 8px,#121216 16px);border:1px solid #292932;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.dock3{display:grid;grid-template-columns:1fr 1.38fr 1fr;gap:7px}
+.dbtn{background:#18181d;border:1px solid #292932;border-radius:13px;padding:8px 4px;text-align:center;cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.dbtn b{display:flex;align-items:center;justify-content:center;gap:3px;font-size:12px}.dbtn span{font-size:10px;color:#a1a1aa;margin-top:1px;line-height:1.15}
 .game-pill{background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;font-size:9px;font-weight:900;padding:1px 5px;border-radius:5px;letter-spacing:.4px}
-.top-bar{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px}
-.back-b{background:#151828;border:1px solid #2b293d;color:#38bdf8;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .top-bar{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px}
+.back-b{background:#18181d;border:1px solid #292932;color:#38bdf8;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
 .rev-pill{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.45);color:#fbbf24;padding:6px 10px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 .cats{flex-shrink:0;display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
-.cat{background:#151828;border:1px solid #2b293d;color:#94a3b8;padding:6px 12px;border-radius:18px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.cat{background:#18181d;border:1px solid #292932;color:#a1a1aa;padding:6px 12px;border-radius:18px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
 .cat.on{background:#38bdf8;border-color:#38bdf8;color:#0f172a}
-.calc{background:#151828;border:1px solid #2b293d;border-radius:14px;padding:12px;margin-bottom:10px}
+.calc{background:#18181d;border:1px solid #292932;border-radius:14px;padding:12px;margin-bottom:10px}
 .calc-r{display:flex;gap:8px;align-items:center;margin-top:6px}
-.calc input,.calc select{background:#0a0e17;border:1px solid #334155;color:#fff;padding:9px;border-radius:10px;font-size:14px;font-weight:700}
+.calc input,.calc select{background:#111114;border:1px solid #32323d;color:#fff;padding:9px;border-radius:10px;font-size:14px;font-weight:700}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.card{background:#151828;border:1px solid #2b293d;border-radius:14px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
-.stk{position:absolute;top:7px;right:7px;background:rgba(15,23,42,.88);border:1px solid #334155;color:#38bdf8;font-size:10px;font-weight:800;padding:2px 6px;border-radius:7px;z-index:2}
-.cimg{width:100%;aspect-ratio:4/3;border-radius:9px;object-fit:cover;margin-bottom:6px;background:#1e293b}
+.card{background:#18181d;border:1px solid #292932;border-radius:14px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.stk{position:absolute;top:7px;right:7px;background:rgba(17,17,20,.88);border:1px solid #32323d;color:#38bdf8;font-size:10px;font-weight:800;padding:2px 6px;border-radius:7px;z-index:2}
+.cimg{width:100%;aspect-ratio:4/3;border-radius:9px;object-fit:cover;margin-bottom:6px;background:#222229}
 .cimg.tall{aspect-ratio:3/4}.cimg.sq{aspect-ratio:1/1}
-.emoji-box{width:100%;aspect-ratio:4/3;border-radius:9px;background:#1e293b;display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:6px}
+.emoji-box{width:100%;aspect-ratio:4/3;border-radius:9px;background:#222229;display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:6px}
 .title{font-size:12px;font-weight:700;line-height:1.25;margin-bottom:6px}
 .bot{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
 .price{font-size:13px;font-weight:800;color:#fbbf24}
 .add{background:#38bdf8;color:#0f172a;border:none;width:28px;height:28px;border-radius:8px;font-size:17px;font-weight:900;cursor:pointer}
-.rev-card{background:#151828;border:1px solid #2b293d;border-radius:14px;padding:12px;margin-bottom:9px}
-.rev-txt{font-size:13px;line-height:1.35;margin:6px 0;color:#e2e8f0;word-break:break-word}
+.rev-card{background:#18181d;border:1px solid #292932;border-radius:14px;padding:12px;margin-bottom:9px}
+.rev-txt{font-size:13px;line-height:1.35;margin:6px 0;color:#e4e4e7;word-break:break-word}
 .rev-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px}
-.pill{border:1px solid #334155;background:#0f172a;padding:3px 7px;border-radius:7px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.84);z-index:30;display:none;align-items:flex-end;justify-content:center}
+.pill{border:1px solid #32323d;background:#111114;padding:3px 7px;border-radius:7px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.84);z-index:30;display:none;align-items:flex-end;justify-content:center;animation:fadeSlide .2s ease-out}
 .modal.open{display:flex}.modal.center{align-items:center;padding:14px}
-.sheet{background:#151828;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px 16px 26px;border:1px solid #2b293d;max-height:88dvh;overflow-y:auto}
+.sheet{background:#18181d;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px 16px 26px;border:1px solid #292932;max-height:88dvh;overflow-y:auto}
 .modal.center .sheet{border-radius:20px}
-.inp{width:100%;background:#0a0e17;border:1px solid #334155;color:#fff;padding:11px;border-radius:10px;margin:6px 0 10px;font-size:14px}
+.inp{width:100%;background:#111114;border:1px solid #32323d;color:#fff;padding:11px;border-radius:10px;margin:6px 0 10px;font-size:14px}
 .buy{width:100%;background:#22c55e;color:#052e16;border:none;padding:12px;border-radius:12px;font-size:14px;font-weight:900;cursor:pointer;margin-top:6px}
-.btn2{background:#1e293b;color:#fff;border:1px solid #334155;padding:9px 11px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
-.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid #38bdf8;color:#fff;padding:9px 14px;border-radius:12px;font-size:12px;font-weight:700;z-index:50;display:none;white-space:nowrap}
-.ava{width:46px;height:46px;border-radius:50%;background:#1e293b;display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex-shrink:0}
+.btn2{background:#222229;color:#fff;border:1px solid #32323d;padding:9px 11px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
+.btn-red-soft{background:rgba(239,68,68,.15);border:1px solid #ef4444;color:#fca5a5;padding:11px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;text-align:center}
+.btn-grn-soft{background:rgba(34,197,94,.16);border:1px solid #22c55e;color:#86efac;padding:11px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;display:block}
+@keyframes toastBounce{0%{opacity:0;transform:translate(-50%,26px) scale(.9)}65%{opacity:1;transform:translate(-50%,-5px) scale(1.02)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:#1c1c22;border:1px solid #38bdf8;color:#fff;padding:10px 15px;border-radius:13px;font-size:12px;font-weight:700;z-index:60;display:none;max-width:92%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.6);animation:toastBounce .34s cubic-bezier(.34,1.56,.64,1)}
+.ava{width:46px;height:46px;border-radius:50%;background:#222229;display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex-shrink:0}
 .ava img{width:100%;height:100%;object-fit:cover}
 .fr-gold{box-shadow:0 0 0 2px #facc15,0 0 12px #facc15}.fr-fire{box-shadow:0 0 0 2px #f97316,0 0 12px #f97316}.fr-neon{box-shadow:0 0 0 2px #38bdf8,0 0 12px #38bdf8}.fr-royal{box-shadow:0 0 0 2px #a855f7,0 0 12px #a855f7}
 .gr-gold{background:linear-gradient(90deg,#fde047,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .gr-fire{background:linear-gradient(90deg,#fb923c,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .gr-neon{background:linear-gradient(90deg,#38bdf8,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.bg-gold{background:linear-gradient(135deg,#422006,#151828);border-color:#ca8a04}
+.bg-gold{background:linear-gradient(135deg,#422006,#18181d);border-color:#ca8a04}
 .bg-cyber{background:linear-gradient(135deg,#1e1b4b,#311042);border-color:#8b5cf6}
 .bg-sunset{background:linear-gradient(135deg,#431407,#3f0f1e);border-color:#ea580c}
-.bg-tokyo{background:linear-gradient(135deg,#082f49,#151828);border-color:#0284c7}
-.pbar{height:7px;background:#0a0e17;border-radius:6px;overflow:hidden;margin-top:3px}.pfill{height:100%;background:#22c55e;transition:width .2s}
+.bg-tokyo{background:linear-gradient(135deg,#082f49,#18181d);border-color:#0284c7}
 .tabs{display:flex;gap:5px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-.tab{flex:1;background:#151828;border:1px solid #2b293d;color:#94a3b8;padding:8px 6px;border-radius:10px;font-size:11px;font-weight:800;text-align:center;cursor:pointer;white-space:nowrap}.tab.on{background:#38bdf8;border-color:#38bdf8;color:#0f172a}
-.pet-stage{position:relative;width:190px;height:190px;margin:8px auto;border-radius:1me/x;background:#0a0e17;border:1px solid #2b293d;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:transform .12s}
-.pet-stage:active{transform:scale(.93)}
+.tab{flex:1;background:#18181d;border:1px solid #292932;color:#a1a1aa;padding:8px 6px;border-radius:10px;font-size:11px;font-weight:800;text-align:center;cursor:pointer;white-space:nowrap}.tab.on{background:#38bdf8;border-color:#38bdf8;color:#0f172a}
+.full-card{flex:1;display:flex;flex-direction:column;justify-content:space-between;background:#18181d;border:1px solid #292932;border-radius:16px;padding:12px;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.pet-stage{position:relative;flex:1;width:100%;min-height:220px;margin:6px auto;border-radius:16px;background:rgba(17,17,20,.65);border:1px solid #292932;overflow:hidden;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center}
+.tap-bounce{transition:transform .12s cubic-bezier(.34,1.56,.64,1)}.tap-bounce:active{transform:scale(.88)}
 .pet-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.pet-dim{position:absolute;inset:0;background:rgba(5,8,15,.88);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:15;font-size:13px;font-weight:800;color:#38bdf8}
-.wheel-wrap{position:relative;width:220px;height:220px;margin:10px auto}
-.wheel{width:100%;height:100%;border-radius:50%;border:4px solid #38bdf8;transition:transform 4s cubic-bezier(.17,.67,.12,.99);overflow:hidden;position:relative;background:#1e293b}
-.ptr{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:22px;z-index:5;filter:drop-shadow(0 2px 4px #000)}
-.pcard{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:48px;height:66px;border-radius:8px;background:#f8fafc;color:#0f172a;font-weight:900;font-size:13px;border:2px solid #cbd5e1;margin:2px;cursor:pointer;user-select:none}
+.pet-dim{position:absolute;inset:0;background:rgba(10,10,12,.88);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:15;font-size:13px;font-weight:800;color:#38bdf8}
+.fp-track{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.fp-track::-webkit-scrollbar{display:none}
+.fp-day{flex-shrink:0;width:78px;background:#111114;border:1px solid #2e2e36;border-radius:11px;padding:6px;text-align:center;cursor:pointer}
+.cs-strip-wrap{position:relative;width:100%;height:96px;overflow:hidden;border-radius:14px;background:#111114;border:1px solid #292932;margin:10px 0}
+.cs-ptr{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#facc15;box-shadow:0 0 8px #facc15;z-index:5}
+.cs-track{display:flex;align-items:center;height:100%;gap:6px;padding-left:50%;transition:transform 4.4s cubic-bezier(.12,.82,.18,1)}
+.cs-item{flex-shrink:0;width:82px;height:80px;border-radius:10px;background:#1c1c22;border:1px solid #32323d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;font-size:10px;font-weight:800;text-align:center}
+.card-table{flex:1;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle,#1c2e24,#111815);border:2px solid #263d30;border-radius:16px;padding:10px;background-size:cover;background-position:center}
+@keyframes cardFly{0%{opacity:0;transform:translateY(28px) scale(.85)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.pcard{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:48px;height:66px;border-radius:8px;background:#f8fafc;color:#0f172a;font-weight:900;font-size:13px;border:2px solid #cbd5e1;margin:2px;cursor:pointer;user-select:none;animation:cardFly .22s ease-out}
 .pcard.red{color:#dc2626}
 .cur-ico{width:14px;height:14px;object-fit:contain;vertical-align:-2px;display:inline-block}
 .onl-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -100,56 +112,56 @@ html,body{height:100%;background:#0a0e17;color:#f8fafc;overflow:hidden}
 <body>
 <div id="snow-box"></div>
 <div id="snow-front"></div>
-<div id="snow-drift">FERNESKO</div>
 <div id="snow-pile"></div>
+<div id="snow-drift">FERNESKO</div>
 <div class="toast" id="toast"></div>
 
 <div class="app">
   <div class="hdr">
-    <div class="logo">FERNESKO <span>STORE</span> 🥀 <span class="badge" id="demo-badge">DEMO</span></div>
+    <div class="logo">FERNESKO <span>STORE</span> 🌹 <span class="badge" id="demo-badge">DEMO</span></div>
     <div class="hbtns">
-      <a class="cbtn tg-ico" href="https://t.me/fernesko" target="_blank" style="text-decoration:none" title="Telegram">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M21.5 3.5L2.5 10.8c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 11.3-7.1c.5-.3 1-.1.6.2l-9.2 8.3-.3 5c.5 0 .7-.2 1-.5l2.4-2.3 5 3.7c.9.5 1.6.2 1.8-.9l3.2-15.1c.3-1.3-.5-1.9-1.5-1.7z"/></svg>
+      <a class="cbtn tg-ico" href="https://t.me" target="_blank" style="text-decoration:none" title="Telegram">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M21.5 3.5L2.5 10.8c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 11.3-7.1c.5-.3 1-.1.6.2l-9.2 8.3-.3 5c.5 0 .7-.2 1-.5l2.4-2.3 5 3.7c.9.5 1.6.2 1.8-.9l3.2-15.1c.3-1.3-.5-1.9-1.5-1.7z"/></svg>
       </a>
       <button class="cbtn" id="snow-btn" style="display:none" onclick="toggleSnow()">❄️</button>
-      <span class="cbtn" style="font-size:11px;color:#94a3b8;cursor:default">RU · ₽</span>
+      <button class="cbtn" id="lang-btn" style="font-size:11px;color:#d4d4d8" onclick="toggleLang()">RU · ₽</button>
       <button class="cbtn" onclick="openCart()">🛒 <span id="cnt">0</span></button>
     </div>
   </div>
 
   <div class="main">
-    <div id="home-view" style="display:flex;flex-direction:column;height:100%;overflow:hidden">
-      <div class="hero" id="hero-box">
-        <h1>Быстро, безопасно, надёжно</h1>
-        <p>Не веришь? А ты попробуй, а потом говори!</p>
+    <div id="home-view" class="view-anim" style="display:flex;flex-direction:column;height:100%;overflow:hidden">
+      <div class="hero">
+        <h1 id="t-hero-h">Быстро, безопасно, надёжно</h1>
+        <p id="t-hero-p">Не веришь? А ты попробуй, а потом говори!</p>
       </div>
-      <div class="pl-card" id="pl-box">
+      <div class="pl-card">
         <div style="display:flex;align-items:center;gap:10px;min-width:0">
-          <img src="AVATARKA.jpeg" style="width:40px;height:40px;border-radius:11px;background:#1e293b;border:1px solid #334155;object-fit:cover;flex-shrink:0">
+          <img src="AVATARKA.jpeg" style="width:40px;height:40px;border-radius:11px;background:#222229;border:1px solid #32323d;object-fit:cover;flex-shrink:0">
           <div style="min-width:0">
             <div class="pl-t">Legioner Skvish</div>
             <div class="pl-s"><b>5.0 ★ • 3 000+ отзывов</b><br>на Playerok</div>
           </div>
         </div>
         <div class="pl-btns">
-          <a class="pl-b sos-b" href="https://t.me/fernesko" target="_blank">SOS</a>
-          <a class="pl-b pl-h" href="https://playerok.com/profile/Legioner-Skvish/products" target="_blank">Профиль ↗</a>
+          <button class="pl-b sos-b" onclick="openSosModal()">SOS</button>
+          <a class="pl-b pl-h" href="https://playerok.com" target="_blank">Профиль ↗</a>
         </div>
       </div>
 
-      <div class="sec-lbl">ВЫБЕРИТЕ ИГРУ</div>
+      <div class="sec-lbl" id="t-sel-game">ВЫБЕРИТЕ ИГРУ</div>
       <div class="glist" id="games"></div>
 
       <div class="bot-dock">
         <div class="sec-btn" onclick="openSecret()">
-          <div><div style="font-size:14px;font-weight:900">⛓️ TOP SECRET</div><div style="font-size:11px;color:#64748b" id="sec-sub">Закрыто для обычных пользователей</div></div>
+          <div><div style="font-size:14px;font-weight:900">⛓️ TOP SECRET</div><div style="font-size:11px;color:#71717a" id="sec-sub">Закрыто для обычных пользователей</div></div>
           <div style="font-size:18px" id="sec-ico">🔒</div>
         </div>
         <div class="dock3">
-          <div class="dbtn" onclick="openReviews()"><b id="rev-avg">⭐ 5.0</b><span>Отзывы</span></div>
-          <div class="dbtn" style="border-color:rgba(245,158,11,.45);background:linear-gradient(135deg,#1d192b,#151828)" onclick="openArcade()">
-            <b>🎮 Игры <span class="game-pill">GAME</span></b>
-            <span style="font-size:9px;color:#fbbf24">То, чего нет в других магазинах!</span>
+          <div class="dbtn" onclick="openReviews()"><b id="rev-avg">⭐ 5.0</b><span id="t-rev">Отзывы</span></div>
+          <div class="dbtn" style="border-color:rgba(245,158,11,.45);background:linear-gradient(135deg,#201b24,#18181d)" onclick="openArcade()">
+            <b>🎮 <span id="t-games">Игры</span> <span class="game-pill">GAME</span></b>
+            <span style="font-size:9px;color:#fbbf24" id="t-games-sub">То, чего нет в других магазинах!</span>
           </div>
           <div class="dbtn" onclick="openProfile()">
             <div class="dot" id="chat-dot" style="display:none"></div>
@@ -159,7 +171,7 @@ html,body{height:100%;background:#0a0e17;color:#f8fafc;overflow:hidden}
       </div>
     </div>
 
-    <div id="cat-view" style="display:none;flex-direction:column;height:100%;overflow:hidden">
+    <div id="cat-view" class="view-anim" style="display:none;flex-direction:column;height:100%;overflow:hidden">
       <div class="top-bar">
         <button class="back-b" onclick="goHome()">← Назад</button>
         <div id="cat-title" style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
@@ -172,7 +184,7 @@ html,body{height:100%;background:#0a0e17;color:#f8fafc;overflow:hidden}
       </div>
     </div>
 
-    <div id="rev-view" style="display:none;flex-direction:column;height:100%;overflow:hidden">
+    <div id="rev-view" class="view-anim" style="display:none;flex-direction:column;height:100%;overflow:hidden">
       <div class="top-bar">
         <button class="back-b" onclick="goBackFromRev()">← Назад</button>
         <div style="font-size:15px;font-weight:800">⭐ Отзывы покупателей</div>
@@ -182,10 +194,10 @@ html,body{height:100%;background:#0a0e17;color:#f8fafc;overflow:hidden}
       <div class="scroll" id="rev-list" style="margin-top:6px"></div>
     </div>
 
-    <div id="arc-view" style="display:none;flex-direction:column;height:100%;overflow:hidden">
+    <div id="arc-view" class="view-anim" style="display:none;flex-direction:column;height:100%;overflow:hidden">
       <div class="top-bar">
         <button class="back-b" onclick="goHome()">← Назад</button>
-        <div style="font-size:14px;font-weight:900">🎮 ИГРОВОЙ ХАБ <span id="onl-badge" style="font-size:10px;color:#22c55e;margin-left:4px">● 1</span></div>
+        <div style="font-size:13px;font-weight:900">🎮 ХАБ <span id="onl-badge" style="font-size:10px;color:#22c55e;margin-left:3px">● 1</span></div>
         <div style="display:flex;align-items:center;gap:4px">
           <div id="arc-bal" style="font-size:13px;font-weight:800;color:#facc15">🌻 0</div>
           <button class="add" id="seed-plus-btn" style="width:22px;height:22px;font-size:14px;border-radius:6px" onclick="openSeedShop()">+</button>
@@ -194,15 +206,15 @@ html,body{height:100%;background:#0a0e17;color:#f8fafc;overflow:hidden}
       <div class="tabs">
         <div class="tab on" onclick="setArcTab('pet',this)">🐾 Питомец</div>
         <div class="tab" onclick="setArcTab('tap',this)">👆 Тапалка</div>
-        <div class="tab" onclick="setArcTab('pvp',this)">⚔️ 1v1 / 2v2</div>
+        <div class="tab" onclick="setArcTab('pvp',this)">⚔️ Столы</div>
         <div class="tab" onclick="setArcTab('cases',this)">📦 Кейсы</div>
         <div class="tab" onclick="setArcTab('crash',this)">🚀 Ракета</div>
         <div class="tab" onclick="setArcTab('top',this)">🏆 Топ</div>
       </div>
-      <div class="scroll" id="arc-body"></div>
+      <div id="arc-body" style="flex:1;display:flex;flex-direction:column;overflow-y:auto"></div>
     </div>
 
-    <div id="prof-view" style="display:none;flex-direction:column;height:100%;overflow:hidden">
+    <div id="prof-view" class="view-anim" style="display:none;flex-direction:column;height:100%;overflow:hidden">
       <div class="top-bar">
         <button class="back-b" onclick="goHome()">← Назад</button>
         <div style="font-size:15px;font-weight:900">👤 Личный кабинет</div>
@@ -213,18 +225,27 @@ html,body{height:100%;background:#0a0e17;color:#f8fafc;overflow:hidden}
         <div class="tab" onclick="setProfTab('wardrobe',this)">🧥 Гардероб</div>
         <div class="tab" onclick="setProfTab('market',this)">🏪 Рынок</div>
         <div class="tab" onclick="setProfTab('shop',this)">🎨 Стиль</div>
-        <div class="tab" onclick="setProfTab('friends',this)">👥 Друзья</div>
         <div class="tab" onclick="setProfTab('refs',this)">🤝 Рефы</div>
         <div class="tab" onclick="setProfTab('orders',this)">📦 Заказы</div>
       </div>
       <div class="scroll" id="prof-body"></div>
+    </div>
+
+    <div id="chat-view" class="view-anim" style="display:none;flex-direction:column;height:100%;overflow:hidden">
+      <div class="top-bar">
+        <button class="back-b" onclick="closeChatPage()">← В профиль</button>
+        <div id="chat-peer-title" style="font-size:15px;font-weight:900">💬 Чат</div>
+        <div style="width:64px"></div>
+      </div>
+      <div id="chat-page-body" style="flex:1;display:flex;flex-direction:column;overflow:hidden"></div>
     </div>
   </div>
 </div>
 
 <div class="modal" id="cart-modal" onclick="if(event.target===this)closeCart()"><div class="sheet" id="cart-body"></div></div>
 <div class="modal center" id="auth-modal"><div class="sheet" id="auth-body"></div></div>
-<div class="modal" id="friend-modal" onclick="if(event.target===this)this.classList.remove('open')"><div class="sheet" id="friend-body"></div></div>
+<div class="modal center" id="info-modal" onclick="if(event.target===this)this.classList.remove('open')"><div class="sheet" id="info-body"></div></div>
+<div class="modal center" id="img-modal" onclick="this.classList.remove('open')"><img id="img-full" style="max-width:94%;max-height:86dvh;border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.85)"></div>
 <div class="modal center" id="ban-modal"><div class="sheet" id="ban-body"></div></div>
 <script>
 const API = 'https://' + 'bitter-scene-b710.imatma02.workers.dev';
@@ -243,23 +264,26 @@ function getInitData() {
 const STATE = {
   closed: false, msg: '', secretOpen: false, snowOn: false, snowUserOff: false,
   isLive: false, arcadeOn: false, testArcade: false, transfersOn: false, seedShopOn: true,
-  payLink: '', curIcon: '', ymWallet: '', onlineCount: 1, modInfo: null,
+  diceOn: false, payLink: '', curIcon: '', rocketIcon: '',
+  bgPet: '', bgTap: '', bgCards: '', bgCrash: '',
+  fpassColor: '#f59e0b', fpassDays: new Array(), dailyTasks: new Array(),
+  ymWallet: '', onlineCount: 1, modInfo: null, lang: 'ru',
   refCfg: { seeds: 500, pct: 5 }, snowImgs: new Array(), lockedGames: new Array(),
   hiddenGames: new Array(), hiddenCats: new Array(), customGames: new Array(),
   customItems: new Array(), priceOverrides: {}, customCalcs: {},
   reviews: new Array(), wheel: new Array(), cases: new Array(), titles: new Array(),
   petCols: new Array(), petCatalog: new Array(), petFoods: new Array(), market: new Array(),
   top10: new Array(), raffle: null, profile: null,
-  cart: {}, promo: null, game: 'so2', cat: 'all', revGame: 'all', revBack: 'home',
-  arcTab: 'pet', profTab: 'main', calcVal: 100, steamCur: 'RUB', petRoom: 'hall', tapPetMode: true,
-  pvpRoomId: '', pvpTimer: null
+  cart: {}, promo: null, game: 'stars', cat: 'all', revGame: 'all', revBack: 'home',
+  arcTab: 'pet', profTab: 'main', calcVal: 100, steamCur: 'RUB', starsTab: 'st',
+  petRoom: 'hall', tapPetMode: true, pvpRoomId: '', pvpTimer: null
 };
 
 const BASE_GAMES = [
-  { id: 'so2', n: '🔥 Standoff 2', d: 'Голда, Gold Pass, уровни и Dice', bg: 'linear-gradient(135deg,#2a1f16,#141824)', bd: '#523b24', cats: [{ id: 'gold', n: 'Голда' }, { id: 'pass', n: 'Gold Pass' }, { id: 'lvl', n: 'Уровни / Dice' }] },
-  { id: 'br', n: '🐻 Black Russia', d: 'Донат Black Coins (X2)', bg: 'linear-gradient(135deg,#26151c,#141824)', bd: '#4d2332', cats: [{ id: 'bc', n: 'Black Coins' }] },
-  { id: 'steam', n: '🎮 Steam Пополнение', d: 'Автопополнение по логину (₽, ₸, ₴, $)', bg: 'linear-gradient(135deg,#132338,#141824)', bd: '#23456e', cats: new Array() },
-  { id: 'stars', n: '⭐ Telegram Stars & Premium', d: 'Звёзды и подписка на любой аккаунт', bg: 'linear-gradient(135deg,#2b2312,#141824)', bd: '#5c491d', cats: [{ id: 'st', n: 'Звёзды' }, { id: 'pr', n: 'Premium' }] }
+  { id: 'stars', n: '⭐ Telegram Stars & Premium', d: 'Звёзды и подписка на любой аккаунт', bg: 'linear-gradient(135deg,#2a2314,#18181d)', bd: '#57461f', cats: new Array() },
+  { id: 'steam', n: '🎮 Steam Пополнение', d: 'Автопополнение по логину (₽, ₸, ₴, $)', bg: 'linear-gradient(135deg,#152436,#18181d)', bd: '#264469', cats: new Array() },
+  { id: 'so2', n: '🔥 Standoff 2', d: 'Голда, Gold Pass, уровни и Dice', bg: 'linear-gradient(135deg,#291e16,#18181d)', bd: '#4f3924', cats: [{ id: 'gold', n: 'Голда' }, { id: 'pass', n: 'Gold Pass' }, { id: 'lvl', n: 'Уровни / Dice' }] },
+  { id: 'br', n: '🐻 Black Russia', d: 'Донат Black Coins (X2)', bg: 'linear-gradient(135deg,#26161c,#18181d)', bd: '#4a2331', cats: [{ id: 'bc', n: 'Black Coins' }] }
 ];
 
 const BASE_ITEMS = [
@@ -281,10 +305,6 @@ const BASE_ITEMS = [
   { id: 'so2_200d', g: 'so2', c: 'lvl', n: '200 Dice (Кубики)', p: 4690, img: '200DICE67.png' },
   { id: 'br_500', g: 'br', c: 'bc', n: '500 Black Coins (1000 в X2)', p: 490, img: 'BLACKRUSSIA.png' },
   { id: 'br_1000', g: 'br', c: 'bc', n: '1000 Black Coins (2000 в X2)', p: 950, img: 'BLACKRUSSIA.png' },
-  { id: 'st_50', g: 'stars', c: 'st', n: '50 Telegram Stars', p: 85, e: '⭐' },
-  { id: 'st_100', g: 'stars', c: 'st', n: '100 Telegram Stars', p: 169, e: '⭐' },
-  { id: 'st_250', g: 'stars', c: 'st', n: '250 Telegram Stars', p: 419, e: '🌟' },
-  { id: 'st_500', g: 'stars', c: 'st', n: '500 Telegram Stars', p: 829, e: '🌟' },
   { id: 'pr_3m', g: 'stars', c: 'pr', n: 'Telegram Premium 3 мес.', p: 1190, e: '👑' },
   { id: 'pr_6m', g: 'stars', c: 'pr', n: 'Telegram Premium 6 мес.', p: 1690, e: '👑' },
   { id: 'pr_12m', g: 'stars', c: 'pr', n: 'Telegram Premium 12 мес.', p: 2990, e: '💎' }
@@ -292,14 +312,18 @@ const BASE_ITEMS = [
 
 function toast(t) {
   const el = document.getElementById('toast');
-  el.textContent = t; el.style.display = 'block';
-  clearTimeout(window._tt); window._tt = setTimeout(() => el.style.display = 'none', 2600);
+  el.textContent = t;
+  el.style.display = 'none';
+  void el.offsetWidth;
+  el.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => el.style.display = 'none', 5000);
 }
 
 function imgSrc(v) {
   if (!v) return '';
   if (v.startsWith('?img=')) return API + '/' + v;
-  if (v.startsWith('http') || v.endsWith('.png') || v.endsWith('.jpg') || v.endsWith('.jpeg')) return v;
+  if (v.startsWith('data:image') || v.startsWith('http') || v.endsWith('.png') || v.endsWith('.jpg') || v.endsWith('.jpeg')) return v;
   return API + '/?img=' + encodeURIComponent(v);
 }
 
@@ -308,33 +332,102 @@ function curHtml(sz = 14) {
   return '🌻';
 }
 
-async function apiPost(payload) {
-  const u = getTgUser();
-  const init = getInitData();
-  const r = await fetch(API, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Tg-Init': init },
-    body: JSON.stringify({ ...payload, uid: u.id, initData: init })
-  });
-  const d = await r.json();
-  if (d && d.banned) showBanModal(d.ban);
-  return d;
+function isParentLocked() {
+  return Boolean(localStorage.getItem('f_parent_pin'));
 }
 
-function showBanModal(ban) {
-  const m = document.getElementById('ban-modal');
-  m.classList.add('open');
-  const left = ban && ban.until > 0 ? 'До: ' + new Date(ban.until).toLocaleString('ru-RU') : 'Навсегда';
-  document.getElementById('ban-body').innerHTML = `
-    <div style="text-align:center">
-      <div style="font-size:42px;margin-bottom:8px">⛔</div>
-      <h3 style="font-size:18px;font-weight:900;color:#ef4444">Доступ ограничен</h3>
-      <p style="font-size:13px;color:#cbd5e1;margin:8px 0">Причина: <b>${(ban && ban.reason) || 'Нарушение правил'}</b></p>
-      <div class="pill" style="margin-bottom:12px">${left}</div>
-      <a class="buy" href="https://t.me/fernesko_support" target="_blank" style="display:block;text-decoration:none;background:#1e293b;color:#fff;border:1px solid #334155">Написать в поддержку</a>
-    </div>`;
+function checkParentLock() {
+  if (!isParentLocked()) return true;
+  toast('🔒 Включён родительский контроль! Разблокируйте в Профиле.');
+  return false;
 }
-function isPrivileged() {
+
+function openSosModal() {
+  const m = document.getElementById('info-modal');
+  m.classList.add('open');
+  document.getElementById('info-body').innerHTML =
+    '<div style="text-align:center">' +
+    '<div style="font-size:34px;margin-bottom:6px">🆘</div>' +
+    '<h3 style="font-size:16px;font-weight:900;margin-bottom:8px">Служба поддержки и баг-репорт</h3>' +
+    '<p style="font-size:12px;color:#d4d4d8;line-height:1.45;margin-bottom:10px">Наш специалист всегда на связи и готов помочь с любым вопросом по заказам. Если вы заметили ошибку или баг интерфейса — сразу напишите в поддержку, мы исправим её к новому сезону!</p>' +
+    '<div class="pill" style="margin-bottom:14px;color:#38bdf8;font-size:13px">@fernesko_support</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+    '<button class="btn-red-soft" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">← Назад</button>' +
+    '<a class="btn-grn-soft" href="https://' + 't.me/fernesko_support" target="_blank">Перейти →</a></div></div>';
+}
+
+function openSafetyModal() {
+  const m = document.getElementById('info-modal');
+  m.classList.add('open');
+  document.getElementById('info-body').innerHTML =
+    '<h3 style="font-size:16px;font-weight:900;margin-bottom:8px">📖 Справочник и безопасность</h3>' +
+    '<div style="font-size:12px;color:#d4d4d8;line-height:1.5;display:flex;flex-direction:column;gap:8px;margin-bottom:12px">' +
+    '<div>🎮 <b>Развлекательный характер:</b> все мини-игры, кейсы, питомец и внутриигровая валюта созданы исключительно для развлечения и бонусов внутри сервиса.</div>' +
+    '<div>🔒 <b>Конфиденциальность переписок:</b> в личных чатах участвуете только вы и ваш собеседник. Сообщения нигде не архивируются, а при достижении лимита в <b>30 сообщений</b> старые автоматически удаляются с каждым новым.</div>' +
+    '<div>🛡️ <b>Родительский контроль:</b> вы можете защитить покупки, корзину и переводы 4-значным PIN-кодом, чтобы ребёнок мог безопасно играть с питомцем.</div></div>' +
+    '<button class="btn2" style="width:100%" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">Понятно</button>';
+}
+
+function openParentModal() {
+  const m = document.getElementById('info-modal');
+  m.classList.add('open');
+  const hasPin = isParentLocked();
+  document.getElementById('info-body').innerHTML = hasPin
+    ? '<h3 style="font-size:16px;font-weight:900;margin-bottom:6px">🔐 Родительский контроль АКТИВЕН</h3>' +
+      '<p style="font-size:12px;color:#a1a1aa;margin-bottom:10px">Покупки за рубли, корзина, переводы и рынок заблокированы. Введите 4-значный PIN-код, чтобы снять защиту:</p>' +
+      '<input type="password" inputmode="numeric" maxlength="4" class="inp" id="pctrl-inp" placeholder="••••">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+      '<button class="btn2" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">Отмена</button>' +
+      '<button class="buy" style="margin:0" onclick="unlockParentPin()">Разблокировать</button></div>'
+    : '<h3 style="font-size:16px;font-weight:900;margin-bottom:6px">🛡️ Настройка родительского контроля</h3>' +
+      '<p style="font-size:12px;color:#fca5a5;line-height:1.35;margin-bottom:10px">⚠️ <b>Важно:</b> обязательно запомните ваш 4-значный PIN-код! Без него восстановить доступ к оплате и корзине будет невозможно.</p>' +
+      '<input type="password" inputmode="numeric" maxlength="4" class="inp" id="pctrl-inp" placeholder="Придумайте 4 цифры">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+      '<button class="btn2" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">Отмена</button>' +
+      '<button class="buy" style="margin:0" onclick="setParentPin()">Включить защиту</button></div>';
+}
+
+function setParentPin() {
+  const val = (document.getElementById('pctrl-inp').value || '').replace(/\D/g, '');
+  if (val.length !== 4) return toast('⚠️ Введите ровно 4 цифры!');
+  localStorage.setItem('f_parent_pin', val);
+  document.getElementById('info-modal').classList.remove('open');
+  drawProfile();
+  toast('🔒 Родительский контроль включён!');
+}
+
+function unlockParentPin() {
+  const val = (document.getElementById('pctrl-inp').value || '').trim();
+  if (val !== localStorage.getItem('f_parent_pin')) return toast('❌ Неверный PIN-код!');
+  localStorage.removeItem('f_parent_pin');
+document.getElementById('info-modal').classList.remove('open');
+drawProfile();
+toast('🔓 Родительский контроль снят!');
+}
+async function apiPost(payload) {
+const u = getTgUser();
+const init = getInitData();
+const r = await fetch(API, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json', 'X-Tg-Init': init },
+body: JSON.stringify({ ...payload, uid: u.id, initData: init })
+});
+const d = await r.json();
+if (d && d.banned) showBanModal(d.ban);
+return d;
+}
+function showBanModal(ban) {
+const m = document.getElementById('ban-modal');
+m.classList.add('open');
+const left = ban && ban.until > 0 ? 'До: ' + new Date(ban.until).toLocaleString('ru-RU') : 'Навсегда';
+document.getElementById('ban-body').innerHTML =
+'⛔' +
+'Доступ ограничен' +
+'Причина: ' + ((ban && ban.reason) || 'Нарушение правил') + '' +
+'' + left + '' +
+'Написать в поддержку';
+}
+  function isPrivileged() {
   return Boolean(STATE.modInfo);
 }
 
@@ -344,8 +437,8 @@ function allGames() {
     if (cg.id !== 'secret') {
       list.push({
         id: cg.id, n: cg.n, d: cg.d || '',
-        bg: cg.bg || 'linear-gradient(135deg,#1e293b,#0f172a)',
-        bd: cg.bd || '#334155', cats: cg.cats || new Array()
+        bg: cg.bg || 'linear-gradient(135deg,#222229,#18181d)',
+        bd: cg.bd || '#32323d', cats: cg.cats || new Array()
       });
     }
   }
@@ -365,6 +458,25 @@ function allItems() {
     });
   }
   return out;
+}
+
+function fmtMoney(rub) {
+  if (STATE.lang === 'en') return '$' + Math.max(1, Math.round(rub / 92));
+  return rub + ' ₽';
+}
+
+function toggleLang() {
+  STATE.lang = STATE.lang === 'ru' ? 'en' : 'ru';
+  document.getElementById('lang-btn').textContent = STATE.lang === 'ru' ? 'RU · ₽' : 'EN · $';
+  document.getElementById('t-hero-h').textContent = STATE.lang === 'ru' ? 'Быстро, безопасно, надёжно' : 'Fast, safe, reliable';
+  document.getElementById('t-hero-p').textContent = STATE.lang === 'ru' ? 'Не веришь? А ты попробуй, а потом говори!' : 'Don’t believe it? Try it first, then judge!';
+  document.getElementById('t-sel-game').textContent = STATE.lang === 'ru' ? 'ВЫБЕРИТЕ ИГРУ' : 'CHOOSE A GAME';
+  document.getElementById('t-rev').textContent = STATE.lang === 'ru' ? 'Отзывы' : 'Reviews';
+  document.getElementById('t-games').textContent = STATE.lang === 'ru' ? 'Игры' : 'Games';
+  document.getElementById('t-games-sub').textContent = STATE.lang === 'ru' ? 'То, чего нет в других магазинах!' : 'Features no other store has!';
+  drawGames();
+  if (document.getElementById('cat-view').style.display === 'flex') drawItems();
+  toast(STATE.lang === 'ru' ? '🇷🇺 Язык: Русский (₽)' : '🇺🇸 Language: English ($)');
 }
 
 async function init() {
@@ -397,10 +509,10 @@ function openAuthModal() {
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
     '<h3 style="font-size:16px;font-weight:900">👋 Вход / Регистрация</h3>' +
     '<button class="btn2" style="padding:4px 9px" onclick="document.getElementById(\'auth-modal\').classList.remove(\'open\')">✕</button></div>' +
-    '<p style="font-size:12px;color:#cbd5e1;line-height:1.35;margin-bottom:8px">Ник ставится <b style="color:#fbbf24">один раз и навсегда</b>. Профиль жёстко привязан к вашему Telegram ID.</p>' +
+    '<p style="font-size:12px;color:#d4d4d8;line-height:1.35;margin-bottom:8px">Ник ставится <b style="color:#fbbf24">один раз и навсегда</b>. Профиль жёстко привязан к вашему Telegram ID.</p>' +
     '<input class="inp" id="auth-nick" placeholder="Ваш никнейм (3-16 символов)" maxlength="16">' +
     '<input class="inp" id="auth-ref" placeholder="Ник пригласившего друга (необязательно)">' +
-    '<div style="font-size:11px;color:#94a3b8;margin-bottom:6px">Стартовый питомец:</div>' +
+    '<div style="font-size:11px;color:#a1a1aa;margin-bottom:6px">Стартовый питомец:</div>' +
     '<div style="display:flex;gap:5px;margin-bottom:10px">' +
     '<label class="pill" style="flex:1;justify-content:center;cursor:pointer;white-space:nowrap;font-size:11px;padding:6px 4px"><input type="radio" name="apet" value="hamster" checked> 🐹 Хомяк</label>' +
     '<label class="pill" style="flex:1;justify-content:center;cursor:pointer;white-space:nowrap;font-size:11px;padding:6px 4px"><input type="radio" name="apet" value="cat"> 🐱 Кот</label>' +
@@ -501,11 +613,11 @@ function detectPngColors(urls) {
         for (let i = 0; i < d.length; i += 4) {
           if (d[i + 3] > 80) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
         }
-        if (n > 0) res('rgba(' + Math.round(r / n) + ',' + Math.round(g / n) + ',' + Math.round(b / n) + ',0.55)');
-        else res('rgba(226,232,240,0.55)');
-      } catch (e) { res('rgba(226,232,240,0.55)'); }
+        if (n > 0) res('rgba(' + Math.round(r / n) + ',' + Math.round(g / n) + ',' + Math.round(b / n) + ',0.62)');
+        else res('rgba(226,232,240,0.62)');
+      } catch (e) { res('rgba(226,232,240,0.62)'); }
     };
-    img.onerror = () => res('rgba(226,232,240,0.55)');
+    img.onerror = () => res('rgba(226,232,240,0.62)');
     img.src = imgSrc(u);
   })));
 }
@@ -518,7 +630,7 @@ async function renderSnow() {
   const show = STATE.snowOn && !STATE.snowUserOff;
   if (!show) {
     snowProg = 0;
-    pile.style.height = '0px';
+    pile.style.opacity = '0';
     drift.style.opacity = '0';
     return;
   }
@@ -528,20 +640,21 @@ async function renderSnow() {
     const cols = await detectPngColors(imgs);
     if (cols.length === 1) {
       pile.style.background = 'linear-gradient(180deg,transparent,' + cols[0] + ')';
-      drift.style.color = cols[0].replace('0.55', '0.85');
+      drift.style.color = cols.at(0).replace('0.62', '0.92');
     } else {
       pile.style.background = 'linear-gradient(90deg,' + cols.join(',') + ')';
+      drift.style.color = cols.at(0).replace('0.62', '0.92');
     }
   } else {
-    pile.style.background = 'linear-gradient(180deg,rgba(241,245,249,0),rgba(226,232,240,.28) 55%,rgba(248,250,252,.65))';
-    drift.style.color = 'rgba(220,235,255,.75)';
+    pile.style.background = 'linear-gradient(180deg,transparent,rgba(226,232,240,.32) 55%,rgba(248,250,252,.65))';
+    drift.style.color = 'rgba(220,235,255,.85)';
   }
 
   for (let i = 0; i < 24; i++) {
     const el = document.createElement(imgs.length ? 'img' : 'div');
     el.className = 'flake';
     if (imgs.length) {
-      el.src = imgSrc(imgs[i % imgs.length]);
+      el.src = imgSrc(imgs.at(i % imgs.length));
       el.style.width = (14 + (i % 4) * 4) + 'px';
     } else {
       el.textContent = '❄️';
@@ -554,18 +667,18 @@ async function renderSnow() {
     (i % 3 === 0 ? b2 : b1).appendChild(el);
   }
 
-  // Плавное накопление сугроба и проявление ника за 120 секунд (2 минуты)
   snowProg = 0;
   snowGrowTimer = setInterval(() => {
-    snowProg = Math.min(1, snowProg + (1 / 120));
-    pile.style.height = Math.round(snowProg * 36) + 'px';
-    drift.style.opacity = (snowProg * 0.58).toFixed(2);
+    snowProg = Math.min(1, snowProg + (1 / 240));
+    pile.style.opacity = snowProg.toFixed(2);
+    drift.style.opacity = (snowProg * 0.85).toFixed(2);
     if (snowProg >= 1) clearInterval(snowGrowTimer);
   }, 1000);
 }
 function showView(id) {
-  ['home-view', 'cat-view', 'rev-view', 'arc-view', 'prof-view'].forEach(v => {
-    document.getElementById(v).style.display = v === id ? 'flex' : 'none';
+  ['home-view', 'cat-view', 'rev-view', 'arc-view', 'prof-view', 'chat-view'].forEach(v => {
+    const el = document.getElementById(v);
+    if (el) el.style.display = v === id ? 'flex' : 'none';
   });
 }
 
@@ -579,7 +692,7 @@ function drawGames() {
   const box = document.getElementById('games');
   box.innerHTML = allGames().map(g =>
     '<div class="gcard" style="background:' + g.bg + ';border-color:' + g.bd + '" onclick="openGame(\'' + g.id + '\')">' +
-    '<div><h3>' + g.n + '</h3><p>' + g.d + '</p></div><div style="font-size:16px;color:#94a3b8">→</div></div>'
+    '<div><h3>' + g.n + '</h3><p>' + g.d + '</p></div><div style="font-size:16px;color:#a1a1aa">→</div></div>'
   ).join('');
 }
 
@@ -594,7 +707,7 @@ function openGame(gid) {
   STATE.game = gid;
   STATE.cat = 'all';
   const g = gid === 'secret'
-    ? { id: 'secret', n: '⛓️ TOP SECRET', cats: new Array() }
+    ? { id: 'secret', n: '⛓️ TOP SECRET · БРЕНД FERNESKO', cats: new Array() }
     : (allGames().find(x => x.id === gid) || { id: gid, n: gid, cats: new Array() });
   document.getElementById('cat-title').textContent = g.n;
   showView('cat-view');
@@ -621,6 +734,32 @@ function setCat(cid) {
 function drawItems() {
   const gid = STATE.game;
   const cb = document.getElementById('calc-box');
+  const box = document.getElementById('items');
+
+  if (gid === 'stars') {
+    const mode = STATE.starsTab || 'st';
+    const val = Math.max(50, STATE.calcVal || 100);
+    const rub = Math.max(85, Math.ceil(val * 1.68));
+    cb.innerHTML = '<div class="calc">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">' +
+      '<button class="btn2" style="' + (mode === 'st' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.starsTab=\'st\';drawItems()">⭐ Звёзды (своё кол-во)</button>' +
+      '<button class="btn2" style="' + (mode === 'pr' ? 'border-color:#fbbf24;color:#fbbf24' : '') + '" onclick="STATE.starsTab=\'pr\';drawItems()">👑 Telegram Premium</button></div>' +
+      (mode === 'st'
+        ? '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>Количество звёзд (от 50):</span><span style="color:#38bdf8;font-size:15px">' + fmtMoney(rub) + '</span></div>' +
+          '<div class="calc-r"><input type="number" style="flex:1" value="' + val + '" min="50" onchange="STATE.calcVal=Math.max(50,parseInt(this.value)||100);drawItems()"><span style="font-weight:900;color:#fbbf24">⭐</span></div>' +
+          '<input class="inp" id="st-user" placeholder="Введите @username получателя" style="margin-top:8px">' +
+          '<button class="buy" onclick="buyStarsDirect(' + rub + ',' + val + ')">💳 Оплатить ' + fmtMoney(rub) + ' и получить ' + val + ' ⭐</button>'
+        : '<div style="font-size:12px;color:#a1a1aa">Выберите подходящий срок подписки Telegram Premium ниже:</div>') +
+      '</div>';
+
+    if (mode === 'st') { box.innerHTML = ''; return; }
+    const prList = allItems().filter(x => x.g === 'stars' && x.c === 'pr');
+    box.innerHTML = prList.map(it =>
+      '<div class="card"><div class="emoji-box">' + (it.e || '👑') + '</div><div class="title">' + it.n + '</div>' +
+      '<div class="bot"><div class="price">' + fmtMoney(it.p) + '</div><button class="add" onclick="addCart(\'' + it.id + '\')">+</button></div></div>'
+    ).join('');
+    return;
+  }
 
   if (gid === 'steam') {
     const rates = {
@@ -639,38 +778,66 @@ function drawItems() {
     ).join('');
 
     cb.innerHTML = '<div class="calc">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800"><span>🎮 Пополнение Steam по логину</span><span style="color:#38bdf8;font-size:15px">' + rub + ' ₽</span></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800"><span>🎮 Пополнение Steam по логину</span><span style="color:#38bdf8;font-size:15px">' + fmtMoney(rub) + '</span></div>' +
       '<div style="display:flex;gap:5px;margin-top:8px;overflow-x:auto">' + tabsHtml + '</div>' +
       '<div class="calc-r"><input type="number" style="flex:1" value="' + val + '" min="1" onchange="STATE.calcVal=Math.max(1,parseInt(this.value)||100);drawItems()"><span style="font-weight:900;color:#fbbf24">' + rObj.sym + '</span></div>' +
       '<input class="inp" id="st-login" placeholder="Введите ЛОГИН входа в Steam (не ник!)" style="margin-top:8px">' +
       '<div style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);border-radius:10px;padding:8px;font-size:11px;color:#fca5a5;line-height:1.3;margin-bottom:8px">⚠️ <b>Внимание!</b> Указывайте именно <b>логин аккаунта Steam</b>, а не никнейм профиля. При ошибке в логине средства уйдут другому человеку — <b>возврат средств невозможен!</b></div>' +
-      '<button class="buy" onclick="buySteamDirect(' + rub + ',\'' + val + ' ' + rObj.sym + '\')">💳 Оплатить ' + rub + ' ₽ и пополнить</button></div>';
-    document.getElementById('items').innerHTML = '';
+      '<button class="buy" onclick="buySteamDirect(' + rub + ',\'' + val + ' ' + rObj.sym + '\')">💳 Оплатить ' + fmtMoney(rub) + ' и пополнить</button></div>';
+    box.innerHTML = '';
     return;
   }
 
-  const calc = (STATE.customCalcs || {})[gid];
-  if (calc && calc.rate) {
-    const val = STATE.calcVal || calc.min || 100;
-    const rub = Math.ceil(val * calc.rate);
-    cb.innerHTML = '<div class="calc"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>🧮 Калькулятор (' + (calc.unit || 'валюты') + ')</span><span style="color:#38bdf8">' + rub + ' ₽</span></div><div class="calc-r"><input type="number" style="flex:1" value="' + val + '" min="' + (calc.min || 1) + '" onchange="STATE.calcVal=Math.max(' + (calc.min || 1) + ',parseInt(this.value)||0);drawItems()"><button class="buy" style="width:auto;margin:0;padding:9px 14px" onclick="addCalc(\'' + gid + '\')">+ В корзину</button></div></div>';
+  if (gid === 'br') {
+    const bc = Math.max(50, STATE.calcVal || 500);
+    const rub = Math.max(50, Math.ceil(bc * 0.98));
+    cb.innerHTML = '<div class="calc">' +
+      '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>🐻 Калькулятор Black Coins (в X2 ×2)</span><span style="color:#38bdf8">' + fmtMoney(rub) + '</span></div>' +
+      '<div class="calc-r"><input type="number" style="flex:1" value="' + bc + '" min="50" onchange="STATE.calcVal=Math.max(50,parseInt(this.value)||500);drawItems()">' +
+      '<button class="buy" style="width:auto;margin:0;padding:9px 14px" onclick="addBrCalc(' + bc + ',' + rub + ')">+ В корзину</button></div></div>';
   } else {
-    cb.innerHTML = '';
+    const calc = (STATE.customCalcs || {})[gid];
+    if (calc && calc.rate) {
+      const val = STATE.calcVal || calc.min || 100;
+      const rub = Math.ceil(val * calc.rate);
+      cb.innerHTML = '<div class="calc"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>🧮 Калькулятор (' + (calc.unit || 'валюты') + ')</span><span style="color:#38bdf8">' + fmtMoney(rub) + '</span></div><div class="calc-r"><input type="number" style="flex:1" value="' + val + '" min="' + (calc.min || 1) + '" onchange="STATE.calcVal=Math.max(' + (calc.min || 1) + ',parseInt(this.value)||0);drawItems()"><button class="buy" style="width:auto;margin:0;padding:9px 14px" onclick="addCalc(\'' + gid + '\')">+ В корзину</button></div></div>';
+    } else cb.innerHTML = '';
   }
 
   const list = allItems().filter(x => x.g === gid && (STATE.cat === 'all' || x.c === STATE.cat));
-  const box = document.getElementById('items');
   if (!list.length) {
-    box.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:30px 10px;font-size:13px">В этом разделе пока нет товаров</div>';
+    box.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#71717a;padding:30px 10px;font-size:13px">В этом разделе пока нет товаров</div>';
     return;
   }
   box.innerHTML = list.map(it => {
     const st = it.stock === undefined || it.stock === null || it.stock === -1 ? '∞' : it.stock + ' шт';
     const media = it.img ? '<img class="cimg ' + (it.ratio || '') + '" src="' + imgSrc(it.img) + '">' : '<div class="emoji-box">' + (it.e || '🎁') + '</div>';
-    return '<div class="card"><div class="stk">' + st + '</div>' + media + '<div class="title">' + it.n + '</div><div class="bot"><div class="price">' + it.p + ' ₽</div><button class="add" onclick="addCart(\'' + it.id + '\')">+</button></div></div>';
+    const sizeSel = gid === 'secret'
+      ? '<select id="sz_' + it.id + '" style="background:#111114;border:1px solid #32323d;color:#fff;border-radius:7px;padding:3px 5px;font-size:11px;margin-bottom:6px"><option value="S">Размер: S</option><option value="M" selected>Размер: M</option><option value="L">Размер: L</option><option value="XL">Размер: XL</option></select>'
+      : '';
+    return '<div class="card"><div class="stk">' + st + '</div>' + media + '<div class="title">' + it.n + '</div>' + sizeSel +
+      '<div class="bot"><div class="price">' + fmtMoney(it.p) + '</div><button class="add" onclick="addCart(\'' + it.id + '\')">+</button></div></div>';
   }).join('');
 }
+async function buyStarsDirect(rub, starsCnt) {
+  if (!checkParentLock()) return;
+  if (!STATE.profile) return openAuthModal();
+  const user = document.getElementById('st-user').value.trim();
+  if (user.length < 3) return toast('⚠️ Введите корректный @username получателя!');
+  const d = await apiPost({
+    action: 'create_bill', billType: 'stars', val: starsCnt, info: user, total: rub,
+    adminMsg: '⭐ Telegram Stars: ' + starsCnt + ' шт.\nПолучатель: ' + user + '\nСумма: ' + rub + ' ₽'
+  });
+  if (!d.ok) return toast('❌ ' + (d.err || 'Ошибка создания счёта'));
+  if (d.payUrl) {
+    if (tg && tg.openLink) tg.openLink(d.payUrl);
+    else window.open(d.payUrl, '_blank');
+    toast('💳 Переходим к оплате счёта #' + d.ordId);
+  } else toast('⚠️ Платёжная ссылка ещё не настроена');
+}
+
 async function buySteamDirect(rub, nominal) {
+  if (!checkParentLock()) return;
   if (!STATE.profile) return openAuthModal();
   const login = document.getElementById('st-login').value.trim();
   if (login.length < 3) return toast('⚠️ Введите корректный логин Steam!');
@@ -686,7 +853,16 @@ async function buySteamDirect(rub, nominal) {
   } else toast('⚠️ Платёжная ссылка ещё не настроена');
 }
 
+function addBrCalc(bc, rub) {
+  if (!checkParentLock()) return;
+  const key = 'brcalc_' + bc + '_' + rub;
+  STATE.cart[key] = (STATE.cart[key] || 0) + 1;
+  syncCart();
+  toast('✅ ' + bc + ' BC добавлено в корзину!');
+}
+
 function addCalc(gid) {
+  if (!checkParentLock()) return;
   const calc = (STATE.customCalcs || {})[gid];
   if (!calc) return;
   const val = STATE.calcVal || calc.min || 100;
@@ -697,15 +873,22 @@ function addCalc(gid) {
 }
 
 function addCart(id) {
+  if (!checkParentLock()) return;
   const it = allItems().find(x => x.id === id);
   if (!it) return;
-  const cur = STATE.cart[id] || 0;
+  let key = id;
+  if (it.g === 'secret') {
+    const szEl = document.getElementById('sz_' + id);
+    const sz = szEl ? szEl.value : 'M';
+    key = id + '__SZ_' + sz;
+  }
+  const cur = STATE.cart[key] || 0;
   if (it.stock !== undefined && it.stock !== null && it.stock >= 0 && cur >= it.stock) {
     return toast('⚠️ Больше нет в наличии');
   }
-  STATE.cart[id] = cur + 1;
+  STATE.cart[key] = cur + 1;
   syncCart();
-  toast('✅ Добавлено в корзину');
+  toast('✅ ' + it.n + ' в корзине!');
 }
 
 async function syncCart() {
@@ -713,32 +896,44 @@ async function syncCart() {
   if (STATE.profile) await apiPost({ action: 'sync_cart', cart: STATE.cart });
 }
 
-function openCart() { document.getElementById('cart-modal').classList.add('open'); drawCart(); }
+function openCart() {
+  if (!checkParentLock()) return;
+  document.getElementById('cart-modal').classList.add('open');
+  drawCart();
+}
 function closeCart() { document.getElementById('cart-modal').classList.remove('open'); }
+
+function resolveCartMeta(k) {
+  if (k.startsWith('brcalc_')) {
+    const parts = k.split('_');
+    return { name: parts.at(1) + ' Black Coins (X2)', price: parseInt(parts.at(2)) || 50, isCloth: false };
+  }
+  if (k.startsWith('calc_')) {
+    const parts = k.split('_');
+    const calc = (STATE.customCalcs || {})[parts.at(1)] || { rate: 1, unit: 'ед.' };
+    return { name: parts.at(2) + ' ' + (calc.unit || 'валюты'), price: Math.ceil(Number(parts.at(2)) * calc.rate), isCloth: false };
+  }
+  const rawId = k.includes('__SZ_') ? k.split('__SZ_').at(0) : k;
+  const sz = k.includes('__SZ_') ? ' (Размер: ' + k.split('__SZ_').at(1) + ')' : '';
+  const it = allItems().find(x => x.id === rawId);
+  return it ? { name: it.n + sz, price: it.p, isCloth: it.g === 'secret' } : { name: k, price: 0, isCloth: false };
+}
 
 function drawCart() {
   const keys = Object.keys(STATE.cart).filter(k => STATE.cart[k] > 0);
   const b = document.getElementById('cart-body');
   if (!keys.length) {
-    b.innerHTML = '<h3 style="margin-bottom:8px">🛒 Корзина пуста</h3><p style="font-size:12px;color:#94a3b8">Выбери игру и добавь нужные товары.</p>';
+    b.innerHTML = '<h3 style="margin-bottom:8px">🛒 Корзина пуста</h3><p style="font-size:12px;color:#a1a1aa">Выбери игру и добавь нужные товары.</p>';
     return;
   }
-  let sum = 0;
+  let sum = 0, hasCloth = false;
   const rows = keys.map(k => {
     const qty = STATE.cart[k];
-    let name = k, price = 0;
-    if (k.startsWith('calc_')) {
-      const [, gid, val] = k.split('_');
-      const calc = (STATE.customCalcs || {})[gid] || { rate: 1, unit: 'ед.' };
-      name = val + ' ' + (calc.unit || 'валюты');
-      price = Math.ceil(Number(val) * calc.rate);
-    } else {
-      const it = allItems().find(x => x.id === k);
-      if (it) { name = it.n; price = it.p; }
-    }
-    sum += price * qty;
-    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1e293b">' +
-      '<div style="font-size:12px;font-weight:700">' + name + '<div style="color:#94a3b8;font-size:11px">' + price + ' ₽ × ' + qty + '</div></div>' +
+    const meta = resolveCartMeta(k);
+    if (meta.isCloth) hasCloth = true;
+    sum += meta.price * qty;
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #26262c">' +
+      '<div style="font-size:12px;font-weight:700">' + meta.name + '<div style="color:#a1a1aa;font-size:11px">' + fmtMoney(meta.price) + ' × ' + qty + '</div></div>' +
       '<div style="display:flex;gap:6px;align-items:center"><button class="btn2" style="padding:4px 9px" onclick="chgCart(\'' + k + '\',-1)">-</button><b>' + qty + '</b><button class="btn2" style="padding:4px 9px" onclick="chgCart(\'' + k + '\',1)">+</button></div></div>';
   }).join('');
 
@@ -746,11 +941,12 @@ function drawCart() {
   const finalSum = Math.max(1, sum - disc);
   const pVal = STATE.promo ? STATE.promo.code : '';
   const dTxt = disc ? '(-' + disc + ' ₽)' : '';
+  const placeholderTxt = hasCloth ? 'Город и адрес ближайшего ПВЗ (СДЭК / Почта / ФИО)' : 'Данные для выдачи (ID / @username / Ник)';
 
   b.innerHTML = '<h3 style="font-size:16px;font-weight:900;margin-bottom:8px">🛒 Оформление заказа</h3>' + rows +
     '<div style="display:flex;gap:6px;margin-top:10px"><input class="inp" id="promo-inp" style="margin:0" placeholder="Промокод" value="' + pVal + '"><button class="btn2" onclick="applyPromo()">Применить</button></div>' +
-    '<input class="inp" id="ord-data" placeholder="Данные для выдачи (ID / @username / Ник)">' +
-    '<div style="display:flex;justify-content:space-between;font-size:14px;font-weight:900;margin:8px 0"><span>Итого к оплате:</span><span style="color:#38bdf8">' + finalSum + ' ₽ ' + dTxt + '</span></div>' +
+    '<input class="inp" id="ord-data" placeholder="' + placeholderTxt + '">' +
+    '<div style="display:flex;justify-content:space-between;font-size:14px;font-weight:900;margin:8px 0"><span>Итого к оплате:</span><span style="color:#38bdf8">' + fmtMoney(finalSum) + ' ' + dTxt + '</span></div>' +
     '<button class="buy" onclick="sendOrder(' + finalSum + ')">Оформить и оплатить</button>';
 }
 
@@ -774,13 +970,11 @@ async function applyPromo() {
 }
 
 async function sendOrder(total) {
+  if (!checkParentLock()) return;
   const info = document.getElementById('ord-data').value.trim();
-  if (!info) return toast('⚠️ Укажи данные (ID / @username / Ник)');
+  if (!info) return toast('⚠️ Укажи данные для доставки или выдачи!');
   const u = getTgUser();
-  const lines = Object.keys(STATE.cart).map(k => {
-    const it = allItems().find(x => x.id === k);
-    return (it ? it.n : k) + ' × ' + STATE.cart[k];
-  }).join('\n');
+  const lines = Object.keys(STATE.cart).map(k => resolveCartMeta(k).name + ' × ' + STATE.cart[k]).join('\n');
 
   const r = await fetch(API, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -791,7 +985,7 @@ async function sendOrder(total) {
 
   const bill = await apiPost({
     action: 'create_bill', billType: 'shop', val: d.ordId, info, total,
-    adminMsg: '🛍 Заказ #' + d.ordId + '\nДанные: ' + info + '\nСостав:\n' + lines + '\nСумма: ' + total + ' ₽'
+    adminMsg: '🛍 Заказ #' + d.ordId + '\nДанные/Адрес: ' + info + '\nСостав:\n' + lines + '\nСумма: ' + total + ' ₽'
   });
 
   STATE.cart = {}; STATE.promo = null;
@@ -813,8 +1007,8 @@ function openReviews(gid = 'all') {
   ).join('');
   const list = (STATE.reviews || new Array()).filter(r => STATE.revGame === 'all' || r.game === STATE.revGame);
   document.getElementById('rev-list').innerHTML = list.length
-    ? list.map(r => '<div class="rev-card"><div class="rev-meta"><b>' + (r.nick || 'Покупатель') + '</b><span>' + '⭐'.repeat(r.stars || 5) + '</span><span class="pill">' + (r.gameName || 'Магазин') + '</span><span style="color:#64748b;margin-left:auto">' + (r.date || '') + '</span></div><div class="rev-txt">' + (r.text || '') + '</div></div>').join('')
-    : '<div style="text-align:center;color:#64748b;padding:30px">Отзывов пока нет</div>';
+    ? list.map(r => '<div class="rev-card"><div class="rev-meta"><b>' + (r.nick || 'Покупатель') + '</b><span>' + '⭐'.repeat(r.stars || 5) + '</span><span class="pill">' + (r.gameName || 'Магазин') + '</span><span style="color:#71717a;margin-left:auto">' + (r.date || '') + '</span></div><div class="rev-txt">' + (r.text || '') + '</div></div>').join('')
+    : '<div style="text-align:center;color:#71717a;padding:30px">Отзывов пока нет</div>';
 }
 
 function goBackFromRev() { showView(STATE.revBack === 'cat' ? 'cat-view' : 'home-view'); }
@@ -831,12 +1025,14 @@ function openArcade() {
 function setArcTab(t, el) {
   STATE.arcTab = t;
   clearInterval(STATE.pvpTimer);
+  clearInterval(STATE.crashLoopTimer);
   document.querySelectorAll('#arc-view .tab').forEach(x => x.classList.remove('on'));
   if (el) el.classList.add('on');
   drawArcade();
 }
 
 function openSeedShop() {
+  if (!checkParentLock()) return;
   if (!STATE.profile) return openAuthModal();
   if (!STATE.seedShopOn) return toast('⚠️ Магазин валюты временно закрыт');
   const packs = [
@@ -849,18 +1045,19 @@ function openSeedShop() {
   m.classList.add('open');
   document.getElementById('cart-body').innerHTML =
     '<h3 style="font-size:16px;font-weight:900;margin-bottom:6px">' + curHtml(16) + ' Пополнение игровой валюты</h3>' +
-    '<p style="font-size:12px;color:#94a3b8;margin-bottom:10px">Моментальное зачисление на баланс после оплаты через ЮMoney.</p>' +
+    '<p style="font-size:12px;color:#a1a1aa;margin-bottom:10px">Моментальное зачисление на баланс после оплаты через ЮMoney.</p>' +
     packs.map(pk =>
-      '<div style="display:flex;justify-content:space-between;align-items:center;background:#0a0e17;border:1px solid #2b293d;border-radius:12px;padding:10px 12px;margin-bottom:8px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;background:#111114;border:1px solid #292932;border-radius:12px;padding:10px 12px;margin-bottom:8px">' +
       '<div><b>' + curHtml(14) + ' ' + pk.s + '</b> <span class="pill" style="color:#fbbf24;font-size:10px">' + pk.b + '</span></div>' +
       '<button class="buy" style="width:auto;margin:0;padding:7px 12px;font-size:12px" onclick="buySeedPack(' + pk.s + ',' + pk.r + ')">' + pk.r + ' ₽</button></div>'
     ).join('') +
-    '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center">' +
-    '<div><b>👑 VIP-статус (30 дней)</b><div style="font-size:11px;color:#94a3b8">×2 к тапам, энергия ×1.5, значок VIP</div></div>' +
+    '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #26262c;display:flex;justify-content:space-between;align-items:center">' +
+    '<div><b>👑 VIP-статус (30 дней)</b><div style="font-size:11px;color:#a1a1aa">×2 к тапам, энергия ×1.5, значок VIP</div></div>' +
     '<button class="buy" style="width:auto;margin:0;padding:7px 12px;font-size:12px;background:#facc15" onclick="buyVipPack()">99 ₽</button></div>';
 }
 
 async function buySeedPack(seeds, rub) {
+  if (!checkParentLock()) return;
   const d = await apiPost({ action: 'create_bill', billType: 'seeds', val: seeds, total: rub, adminMsg: '🌻 Покупка ' + seeds + ' семечек (' + rub + ' ₽)' });
   if (!d.ok) return toast('❌ ' + d.err);
   closeCart();
@@ -868,31 +1065,33 @@ async function buySeedPack(seeds, rub) {
 }
 
 async function buyVipPack() {
+  if (!checkParentLock()) return;
   const d = await apiPost({ action: 'create_bill', billType: 'vip', val: 30, total: 99, adminMsg: '👑 Покупка VIP на 30 дней (99 ₽)' });
   if (!d.ok) return toast('❌ ' + d.err);
   closeCart();
   if (d.payUrl) { if (tg && tg.openLink) tg.openLink(d.payUrl); else window.open(d.payUrl, '_blank'); }
 }
 
-function renderPetStageHtml(p, clickable) {
+function renderPetStageHtml(p, clickable, bgUrl) {
   const pet = p.pet || {};
   const eq = pet.eq || {};
   const cat = STATE.petCatalog || new Array();
   const getImg = id => { const x = cat.find(i => i.id === id); return x && x.img ? imgSrc(x.img) : ''; };
 
-    const baseEmoji = pet.petId === 'cat' ? '🐱' : (pet.petId === 'dog' ? '🐶' : '🐹');
+  const baseEmoji = pet.petId === 'cat' ? '🐱' : (pet.petId === 'dog' ? '🐶' : '🐹');
   const petCustom = getImg(pet.petId);
+  const bgStyle = bgUrl ? 'background-image:url(\'' + imgSrc(bgUrl) + '\');' : '';
   const layers = [
     getImg(eq.room) ? '<img class="pet-layer" style="z-index:1;object-fit:cover" src="' + getImg(eq.room) + '">' : '',
     getImg(eq.furniture) ? '<img class="pet-layer" style="z-index:2" src="' + getImg(eq.furniture) + '">' : '',
-    petCustom ? '<img class="pet-layer" style="z-index:3" src="' + petCustom + '">' : '<div style="font-size:84px;z-index:3">' + baseEmoji + '</div>',
+    petCustom ? '<img class="pet-layer" style="z-index:3" src="' + petCustom + '">' : '<div style="font-size:96px;z-index:3">' + baseEmoji + '</div>',
     getImg(eq.shoes) ? '<img class="pet-layer" style="z-index:4" src="' + getImg(eq.shoes) + '">' : '',
     getImg(eq.bottom) ? '<img class="pet-layer" style="z-index:5" src="' + getImg(eq.bottom) + '">' : '',
     getImg(eq.top) ? '<img class="pet-layer" style="z-index:6" src="' + getImg(eq.top) + '">' : '',
     getImg(eq.hat) ? '<img class="pet-layer" style="z-index:7" src="' + getImg(eq.hat) + '">' : ''
   ].join('');
 
-  return '<div class="pet-stage" ' + (clickable ? 'onclick="doTap()"' : '') + '>' + layers +
+  return '<div class="pet-stage ' + (clickable ? 'tap-bounce' : '') + '" style="' + bgStyle + '" ' + (clickable ? 'onclick="doTap()"' : '') + '>' + layers +
     '<div class="pet-dim" id="pet-dim-box"><div id="pet-dim-txt">🫧 Процесс...</div></div></div>';
 }
 
@@ -902,7 +1101,10 @@ function doTap() {
   const p = STATE.profile;
   if (!p || p.en <= 0) return toast('⚡ Энергия закончилась!');
   p.en -= 1;
-  const mult = 1 + ((p.tapLvl || 1) - 1) * 0.5;
+  const pid = (p.pet && p.pet.petId) || 'hamster';
+  const pLvls = p.petLvls || {};
+  const curLvl = pLvls[pid] || p.tapLvl || 1;
+  const mult = 1 + (curLvl - 1) * 0.5;
   const vipM = (p.vipUntil || 0) > Date.now() ? 2 : 1;
   p.seeds = Math.round(((p.seeds || 0) + mult * vipM) * 10) / 10;
   document.getElementById('arc-bal').innerHTML = curHtml(13) + ' ' + Math.floor(p.seeds);
@@ -914,7 +1116,7 @@ function doTap() {
   clearTimeout(tapTimer);
   tapTimer = setTimeout(async () => {
     const cnt = tapBuf; tapBuf = 0;
-    const d = await apiPost({ action: 'tap', taps: cnt });
+    const d = await apiPost({ action: 'tap', taps: cnt, petId: pid });
     if (d.ok) { STATE.profile = d.profile; if (d.top10) STATE.top10 = d.top10; syncUI(); }
   }, 450);
 }
@@ -941,83 +1143,105 @@ function drawArcade() {
   document.getElementById('arc-bal').innerHTML = curHtml(13) + ' ' + Math.floor(p.seeds || 0);
   const b = document.getElementById('arc-body');
   const open = canPlayGames();
-  const lockBanner = open ? '' : '<div style="background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);border-radius:12px;padding:9px 11px;font-size:12px;color:#fbbf24;margin-bottom:10px;text-align:center">🔒 <b>Режим витрины:</b> сезон игр скоро откроется! Вы можете осмотреть интерфейс.</div>';
+  const lockBanner = open ? '' : '<div style="background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);border-radius:12px;padding:8px 10px;font-size:11px;color:#fbbf24;margin-bottom:8px;text-align:center">🔒 <b>Режим витрины:</b> сезон игр скоро откроется!</div>';
 
   if (STATE.arcTab === 'pet') {
     const pet = p.pet || {};
     const rm = STATE.petRoom || 'hall';
-    const bars = [
-      { n: '🍔 Сытость', v: pet.food ?? 100 },
-      { n: '💧 Жажда', v: pet.thirst ?? 100 },
-      { n: '🧼 Чистота', v: pet.clean ?? 100 },
-      { n: '🚽 Туалет', v: pet.toilet ?? 100 },
-      { n: '🎾 Настроение', v: pet.fun ?? 100 },
-      { n: '😴 Бодрость', v: pet.rest ?? 100 }
-    ].map(x => '<div><div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8"><span>' + x.n + '</span><b>' + x.v + '%</b></div><div class="pbar"><div class="pfill" style="width:' + x.v + '%;background:' + (x.v < 30 ? '#ef4444' : '#22c55e') + '"></div></div></div>').join('');
+    const hyg = Math.round(((pet.clean ?? 100) + (pet.toilet ?? 100)) / 2);
+    const stats = [
+      { ico: '🍔', v: pet.food ?? 100, n: 'Голод' },
+      { ico: '💧', v: pet.thirst ?? 100, n: 'Жажда' },
+      { ico: '🫧', v: hyg, n: 'Гигиена' },
+      { ico: '🎾', v: pet.fun ?? 100, n: 'Радость' },
+      { ico: '😴', v: pet.rest ?? 100, n: 'Бодрость' }
+    ].map(x =>
+      '<div class="pill" style="flex:1;justify-content:center;padding:5px 2px;font-size:11px;border-color:' + (x.v < 30 ? '#ef4444' : '#2e2e36') + '" title="' + x.n + '">' + x.ico + ' <b>' + x.v + '%</b></div>'
+    ).join('');
 
     let roomHtml = '';
     if (rm === 'kitchen') {
       const foods = STATE.petFoods || new Array();
-      roomHtml = '<div style="font-size:12px;font-weight:800;margin:8px 0 6px">🍽️ Тарелки на кухне (выберите угощение):</div>' +
-        '<div class="grid">' + foods.map(f =>
-          '<div class="card" style="text-align:center"><div style="font-size:28px">' + (f.e || '🌻') + '</div><div style="font-size:12px;font-weight:800;margin:4px 0">' + f.n + '</div>' +
-          '<div style="font-size:10px;color:#94a3b8">+' + (f.food || 0) + '% еда · +' + (f.thirst || 0) + '% вода</div>' +
-          '<button class="buy" style="padding:7px;font-size:12px;margin-top:6px" onclick="petAct(\'feed\',{foodId:\'' + f.id + '\'})">' + curHtml(12) + ' ' + f.p + '</button></div>'
-        ).join('') + '</div>';
+      roomHtml = '<div style="display:flex;gap:6px;overflow-x:auto;padding-top:6px">' + foods.map(f =>
+        '<button class="btn2" style="flex-shrink:0;padding:7px 10px;font-size:11px" onclick="petAct(\'feed\',{foodId:\'' + f.id + '\'})">' + (f.e || '🌻') + ' ' + f.n + ' (' + curHtml(11) + ' ' + f.p + ')</button>'
+      ).join('') + '</div>';
     } else if (rm === 'bath') {
-      roomHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
-        '<button class="buy" style="background:#38bdf8;color:#0f172a" onclick="petAct(\'wash\')">🚿 Помыть (' + curHtml(12) + ' 15)</button>' +
-        '<button class="buy" style="background:#a855f7;color:#fff" onclick="petAct(\'toilet\')">🚽 В туалет (Бесплатно)</button></div>';
+      roomHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">' +
+        '<button class="buy" style="margin:0;padding:9px;font-size:12px;background:#38bdf8;color:#0f172a" onclick="petAct(\'wash\')">🚿 Душ (' + curHtml(11) + ' 15)</button>' +
+        '<button class="buy" style="margin:0;padding:9px;font-size:12px;background:#a855f7;color:#fff" onclick="petAct(\'toilet\')">🚽 Туалет (Бесплатно)</button></div>';
     } else if (rm === 'sleep') {
-      roomHtml = '<div style="margin-top:8px;text-align:center"><button class="buy" style="background:#6366f1;color:#fff" onclick="petAct(\'sleep\')">' + (pet.sleeping ? '☀️ Разбудить питомца' : '🌙 Уложить спать (энергия ×2)') + '</button></div>';
+      roomHtml = '<div style="margin-top:6px"><button class="buy" style="margin:0;padding:9px;font-size:12px;background:#6366f1;color:#fff" onclick="petAct(\'sleep\')">' + (pet.sleeping ? '☀️ Разбудить питомца' : '🌙 Уложить спать') + '</button></div>';
     } else {
-      roomHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
-        '<button class="btn2" onclick="petAct(\'play\')">🎾 Поиграть (' + curHtml(12) + ' 10)</button>' +
+      roomHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">' +
+        '<button class="btn2" onclick="petAct(\'play\')">🎾 Поиграть (' + curHtml(11) + ' 10)</button>' +
         '<button class="btn2" onclick="openProfTabDirect(\'wardrobe\')">🧥 Гардероб и Комнаты</button></div>';
     }
 
     b.innerHTML = lockBanner +
-      '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>🐾 ' + (pet.name || 'Питомец') + '</b><span class="pill" style="font-size:10px">Бонус тапа: +25% при шкалах >50%</span></div>' +
-      renderPetStageHtml(p, false) +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">' + bars + '</div>' +
-      '<div style="display:flex;gap:5px"><button class="btn2" style="flex:1;padding:7px;' + (rm === 'hall' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'hall\';drawArcade()">🛋 Зал</button>' +
-      '<button class="btn2" style="flex:1;padding:7px;' + (rm === 'kitchen' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'kitchen\';drawArcade()">🍳 Кухня</button>' +
-      '<button class="btn2" style="flex:1;padding:7px;' + (rm === 'bath' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'bath\';drawArcade()">🚿 Ванная</button>' +
-      '<button class="btn2" style="flex:1;padding:7px;' + (rm === 'sleep' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'sleep\';drawArcade()">🛏 Спальня</button></div>' +
+      '<div class="full-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>🐾 ' + (pet.name || 'Питомец') + '</b><span style="font-size:10px;color:#a1a1aa">Уход и гардероб</span></div>' +
+      '<div style="display:flex;gap:4px;margin-bottom:4px">' + stats + '</div>' +
+      renderPetStageHtml(p, false, STATE.bgPet) +
+      '<div style="display:flex;gap:5px;margin-top:6px">' +
+      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'hall' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'hall\';drawArcade()">🛋 Зал</button>' +
+      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'kitchen' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'kitchen\';drawArcade()">🍳 Кухня</button>' +
+      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'bath' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'bath\';drawArcade()">🚿 Ванная</button>' +
+      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'sleep' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'sleep\';drawArcade()">🛏 Спальня</button></div>' +
       roomHtml + '</div>';
     return;
   }
 
   if (STATE.arcTab === 'tap') {
-    const tCost = 50 * Math.pow(2, (p.tapLvl || 1) - 1);
+    const pid = (p.pet && p.pet.petId) || 'hamster';
+    const pLvls = p.petLvls || {};
+    const curLvl = pLvls[pid] || p.tapLvl || 1;
+    const tCost = 50 * Math.pow(2, curLvl - 1);
     const eCost = 80 * Math.pow(2, (p.enLvl || 1) - 1);
+    const ownedPets = p.petsOwned || new Array('hamster');
+    const petNames = { hamster: '🐹 Хомяк', cat: '🐱 Кот', dog: '🐶 Собачка' };
+
+    const switcherHtml = '<div style="display:flex;gap:5px;overflow-x:auto;margin-bottom:4px">' + ownedPets.map(id => {
+      const meta = (STATE.petCatalog || new Array()).find(x => x.id === id);
+      const nm = meta ? meta.n : (petNames[id] || id);
+      const lv = pLvls[id] || (id === pid ? curLvl : 1);
+      return '<button class="btn2" style="flex-shrink:0;padding:5px 9px;font-size:11px;' + (id === pid ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="petAct(\'select_pet\',{val:\'' + id + '\'})">' + nm + ' (Ур.' + lv + ')</button>';
+    }).join('') + '</div>';
+
     const tapVisual = STATE.tapPetMode
-      ? renderPetStageHtml(p, true)
-      : '<div onclick="doTap()" style="width:170px;height:170px;margin:12px auto;border-radius:50%;background:radial-gradient(circle,#fbbf24,#d97706);display:flex;align-items:center;justify-content:center;font-size:68px;box-shadow:0 0 28px rgba(251,191,36,.45);cursor:pointer">' + curHtml(64) + '</div>';
+      ? renderPetStageHtml(p, true, STATE.bgTap)
+      : '<div onclick="doTap()" class="tap-bounce" style="width:170px;height:170px;margin:auto;border-radius:50%;background:radial-gradient(circle,#fbbf24,#d97706);display:flex;align-items:center;justify-content:center;font-size:68px;box-shadow:0 0 28px rgba(251,191,36,.45);cursor:pointer">' + curHtml(64) + '</div>';
 
     b.innerHTML = lockBanner +
-      '<div class="card" style="text-align:center">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
+      '<div class="full-card" style="text-align:center">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
       '<span style="font-size:12px;font-weight:800">⚡ Энергия: <b id="tap-en" style="color:#38bdf8">' + (p.en || 0) + ' / ' + (p.maxEn || 100) + '</b></span>' +
-      '<button class="btn2" style="padding:4px 8px;font-size:10px" onclick="STATE.tapPetMode=!STATE.tapPetMode;drawArcade()">' + (STATE.tapPetMode ? '🪙 Режим монеты' : '🐾 Режим питомца') + '</button></div>' +
-      tapVisual +
-      '<div style="font-size:11px;color:#94a3b8;margin-bottom:8px">Жми по центру, чтобы собирать валюту!</div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-      '<button class="btn2" onclick="doUpgrade(\'tap\')">👆 Сила тапа (Ур.' + (p.tapLvl || 1) + ')<div style="color:#fbbf24;margin-top:2px">' + curHtml(12) + ' ' + tCost + '</div></button>' +
-      '<button class="btn2" onclick="doUpgrade(\'en\')">⚡ Запас энергии (Ур.' + (p.enLvl || 1) + ')<div style="color:#fbbf24;margin-top:2px">' + curHtml(12) + ' ' + eCost + '</div></button></div></div>';
+      '<button class="btn2" style="padding:4px 8px;font-size:10px" onclick="STATE.tapPetMode=!STATE.tapPetMode;drawArcade()">' + (STATE.tapPetMode ? '🪙 Монета' : '🐾 Питомец') + '</button></div>' +
+      switcherHtml + tapVisual +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
+      '<button class="btn2" onclick="doUpgrade(\'tap\')">👆 Сила персонажа (Ур.' + curLvl + ')<div style="color:#fbbf24;margin-top:2px">' + curHtml(12) + ' ' + tCost + '</div></button>' +
+      '<button class="btn2" onclick="doUpgrade(\'en\')">⚡ Энергия (Ур.' + (p.enLvl || 1) + ')<div style="color:#fbbf24;margin-top:2px">' + curHtml(12) + ' ' + eCost + '</div></button></div></div>';
     return;
   }
+
   if (STATE.arcTab === 'pvp') {
+    const gSel = STATE.pvpGameSel || 'durak';
+    const mSel = STATE.pvpModeSel || '1v1';
+    const dSel = STATE.pvpDtypeSel || 'pod';
+    const diceBtn = STATE.diceOn ? '<button class="btn2" style="padding:7px 4px;font-size:11px;' + (gSel === 'dice' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.pvpGameSel=\'dice\';drawArcade()">🎲 Кости</button>' : '';
+
     b.innerHTML = lockBanner +
-      '<div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:900;margin-bottom:6px">⚔️ Создать стол 1v1 / 2v2</div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">' +
-      '<select id="pvp-game" class="inp" style="margin:0;padding:8px;font-size:12px"><option value="durak">🃏 Дурак (36 карт)</option><option value="mines">💣 Сапёр 5×5</option><option value="dice">🎲 Кости дуэль</option></select>' +
-      '<select id="pvp-mode" class="inp" style="margin:0;padding:8px;font-size:12px"><option value="1v1">1 на 1</option><option value="2v2">2 на 2</option></select></div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">' +
-      '<select id="pvp-dtype" class="inp" style="margin:0;padding:8px;font-size:12px"><option value="pod">Подкидной</option><option value="per">Переводной</option></select>' +
-      '<input type="number" id="pvp-bet" class="inp" style="margin:0;padding:8px;font-size:12px" placeholder="Ставка (0 = бесплатно)" value="0" min="0"></div>' +
-      '<button class="buy" style="margin:0" onclick="createPvpRoom()">+ Создать комнату</button></div>' +
-      '<div id="pvp-area"><div style="text-align:center;color:#94a3b8;font-size:12px;padding:16px">Загрузка столов...</div></div>';
+      '<div id="pvp-create-box" class="card" style="margin-bottom:8px">' +
+      '<div style="font-size:12px;font-weight:900;margin-bottom:6px">⚔️ Создать игровой стол</div>' +
+      '<div style="display:flex;gap:5px;margin-bottom:6px">' +
+      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (gSel === 'durak' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.pvpGameSel=\'durak\';drawArcade()">🃏 Дурак</button>' +
+      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (gSel === 'mines' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.pvpGameSel=\'mines\';drawArcade()">💣 Сапёр 5×5</button>' + diceBtn + '</div>' +
+      '<div style="display:flex;gap:5px;margin-bottom:6px">' +
+      '<button class="btn2" style="flex:1;padding:6px;font-size:11px;' + (mSel === '1v1' ? 'border-color:#22c55e;color:#22c55e' : '') + '" onclick="STATE.pvpModeSel=\'1v1\';drawArcade()">1 на 1</button>' +
+      '<button class="btn2" style="flex:1;padding:6px;font-size:11px;' + (mSel === '2v2' ? 'border-color:#22c55e;color:#22c55e' : '') + '" onclick="STATE.pvpModeSel=\'2v2\';drawArcade()">2 на 2</button>' +
+      (gSel === 'durak' ? '<button class="btn2" style="flex:1;padding:6px;font-size:11px;color:#fbbf24" onclick="STATE.pvpDtypeSel=(STATE.pvpDtypeSel===\'per\'?\'pod\':\'per\');drawArcade()">' + (dSel === 'per' ? 'Переводной' : 'Подкидной') + '</button>' : '') + '</div>' +
+      '<div style="display:flex;gap:6px"><input type="number" id="pvp-bet" class="inp" style="margin:0;padding:8px;font-size:12px" placeholder="Ставка (0 = бесплатно)" value="0" min="0">' +
+      '<button class="buy" style="width:auto;margin:0;padding:8px 14px;font-size:12px;white-space:nowrap" onclick="createPvpRoom()">+ Создать</button></div></div>' +
+      '<div id="pvp-area" style="flex:1;display:flex;flex-direction:column"><div style="text-align:center;color:#a1a1aa;font-size:12px;padding:16px">Загрузка столов...</div></div>';
     loadPvpLobby();
     return;
   }
@@ -1029,35 +1253,44 @@ function drawArcade() {
     const freeTxt = freeLeft > 0 ? 'Через ' + Math.ceil(freeLeft / 3600000) + 'ч' : 'Бесплатно 1/1';
     const creds = p.paidSpinCredits || 0;
 
-    const wheelPrizesHtml = wheel.length
-      ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:10px">' + wheel.map(w => '<div class="pill" style="justify-content:center;font-size:10px;text-align:center;padding:5px">' + w.n + '</div>').join('') + '</div>'
-      : '<div style="font-size:11px;color:#64748b;margin-top:8px">Призы ежедневного кейса скоро появятся</div>';
+    const stripItems = wheel.length ? wheel : [{ n: '50 Семечек' }, { n: 'Промокод 5%' }, { n: '150 Семечек' }];
+    const repeated = new Array();
+    for (let i = 0; i < 28; i++) repeated.push(stripItems.at(i % stripItems.length));
 
     const casesHtml = cases.map(cs => {
       const pTxt = cs.cur === 'rub' ? cs.price + ' ₽' : curHtml(12) + ' ' + cs.price;
       const btnAct = cs.cur === 'rub' && !((p.caseTickets || {})[cs.id] > 0)
         ? 'buyCaseTicket(\'' + cs.id + '\',' + cs.price + ',\'' + cs.n + '\')'
         : 'openCustomCase(\'' + cs.id + '\')';
-      return '<div class="card" style="margin-top:8px"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>📦 ' + cs.n + '</b><div style="font-size:11px;color:#94a3b8">' + (cs.items || new Array()).map(x => x.n).join(', ') + '</div></div>' +
+      return '<div class="card" style="margin-top:8px"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>📦 ' + cs.n + '</b><div style="font-size:11px;color:#a1a1aa">' + (cs.items || new Array()).map(x => x.n).join(', ') + '</div></div>' +
         '<button class="buy" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="' + btnAct + '">Открыть (' + pTxt + ')</button></div></div>';
     }).join('');
 
     b.innerHTML = lockBanner +
-      '<div class="card" style="text-align:center"><div style="font-size:14px;font-weight:900">🎡 Ежедневный кейс (до 21 награды)</div>' +
-      '<div class="wheel-wrap"><div class="ptr">🔻</div><div class="wheel" id="wheel-el" style="display:flex;align-items:center;justify-content:center;font-size:44px">🎁</div></div>' +
+      '<div class="card"><div style="font-size:14px;font-weight:900;text-align:center">🎰 Ежедневный кейс</div>' +
+      '<div class="cs-strip-wrap"><div class="cs-ptr"></div><div class="cs-track" id="cs-track">' +
+      repeated.map(x => '<div class="cs-item">' + (x.img ? '<img src="' + imgSrc(x.img) + '" style="width:36px;height:36px;object-fit:contain;margin-bottom:3px">' : '<div style="font-size:22px">🎁</div>') + '<div>' + x.n + '</div></div>').join('') +
+      '</div></div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">' +
       '<button class="buy" style="margin:0;font-size:12px" onclick="spinWheel(\'free\')">🎁 ' + freeTxt + '</button>' +
-      '<button class="buy" style="margin:0;font-size:12px;background:#facc15" onclick="' + (creds > 0 ? 'spinWheel(\'paid\')' : 'buyPaidSpin()') + '">' + (creds > 0 ? '🎟 Крутить (' + creds + ' шт)' : '💳 Купить за 19 ₽') + '</button></div>' +
-      wheelPrizesHtml + '</div>' + casesHtml;
+      '<button class="buy" style="margin:0;font-size:12px;background:#facc15" onclick="' + (creds > 0 ? 'spinWheel(\'paid\')' : 'buyPaidSpin()') + '">' + (creds > 0 ? '🎟 Крутить (' + creds + ' шт)' : '💳 Купить за 19 ₽') + '</button></div></div>' +
+      casesHtml;
     return;
   }
 
   if (STATE.arcTab === 'crash') {
+    const bgStyle = STATE.bgCrash ? 'background-image:url(\'' + imgSrc(STATE.bgCrash) + '\');' : '';
+    const rIcon = STATE.rocketIcon ? '<img src="' + imgSrc(STATE.rocketIcon) + '" style="width:44px;height:44px;object-fit:contain">' : '🚀';
     b.innerHTML = lockBanner +
-      '<div class="card" style="text-align:center"><div style="font-size:14px;font-weight:900">🚀 Ракета (Crash)</div>' +
-      '<div id="cr-mult" style="font-size:42px;font-weight:900;color:#38bdf8;margin:18px 0">1.00x</div>' +
-      '<input type="number" id="cr-bet" class="inp" value="20" min="5" max="500" placeholder="Ставка семечек (5-500)">' +
-      '<button class="buy" id="cr-btn" onclick="toggleCrash()">🚀 Запустить ракету</button></div>';
+      '<div class="full-card" style="' + bgStyle + '">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><b>🚀 Ракета Live (до 50.00x)</b><span class="pill" id="cr-timer-lbl" style="color:#fbbf24">Старт каждые 30с</span></div>' +
+      '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;margin:8px 0;background:rgba(17,17,20,.65);border:1px solid #292932;border-radius:14px">' +
+      '<div id="cr-rocket" style="font-size:38px;transition:transform .15s linear">' + rIcon + '</div>' +
+      '<div id="cr-mult" style="font-size:40px;font-weight:900;color:#38bdf8;margin-top:4px">1.00x</div></div>' +
+      '<div style="display:flex;gap:6px;margin-bottom:8px"><input type="number" id="cr-bet" class="inp" style="margin:0" value="20" min="1" max="5000" placeholder="Ставка">' +
+      '<button class="buy" id="cr-btn" style="width:auto;margin:0;padding:10px 16px;white-space:nowrap" onclick="toggleCrash()">Поставить</button></div>' +
+      '<div id="cr-players" style="max-height:92px;overflow-y:auto;background:rgba(17,17,20,.75);border:1px solid #292932;border-radius:10px;padding:6px;font-size:11px"></div></div>';
+    startLiveCrashEngine();
     return;
   }
 
@@ -1065,102 +1298,200 @@ function drawArcade() {
     const top = STATE.top10 || new Array();
     b.innerHTML = '<div class="card"><div style="font-size:14px;font-weight:900;margin-bottom:8px">🏆 Топ-10 сезона</div>' +
       (top.length ? top.map((u, i) =>
-        '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1e293b">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #26262c">' +
         '<div style="display:flex;align-items:center;gap:8px"><b>#' + (i + 1) + '</b><span class="gr-' + (u.grad || 'none') + '" style="font-weight:800">' + u.nick + '</span>' +
         (u.vip ? '<span class="pill" style="color:#facc15;font-size:9px">👑 VIP</span>' : '') +
         (u.title ? '<span class="pill" style="color:' + (u.titleColor || '#38bdf8') + ';font-size:9px">' + u.title + '</span>' : '') +
         '</div><div style="font-weight:800;color:#fbbf24">' + curHtml(12) + ' ' + u.seeds + '</div></div>'
-      ).join('') : '<div style="color:#64748b;font-size:12px">Рейтинг сезона обновится после первых тапов!</div>') + '</div>';
+      ).join('') : '<div style="color:#71717a;font-size:12px">Рейтинг сезона обновится после первых тапов!</div>') + '</div>';
   }
 }
 async function doUpgrade(sub) {
-  const d = await apiPost({ action: 'upgrade', sub });
+  const pid = (STATE.profile && STATE.profile.pet && STATE.profile.pet.petId) || 'hamster';
+  const d = await apiPost({ action: 'upgrade', sub, petId: pid });
   if (!d.ok) return toast('❌ ' + d.err);
   STATE.profile = d.profile; if (d.top10) STATE.top10 = d.top10;
   syncUI(); drawArcade(); toast('✅ Улучшено!');
 }
 
-let crTimer = null, crRunning = false, crCur = 1.0, crCrashAt = 1.5, crBetVal = 20;
+let crState = { phase: 'wait', mult: 1.0, crashAt: 2.0, myBet: 0, cashed: false, bots: new Array() };
+function startLiveCrashEngine() {
+  clearInterval(STATE.crashLoopTimer);
+  const runTick = () => {
+    const multEl = document.getElementById('cr-mult');
+    const rEl = document.getElementById('cr-rocket');
+    const lblEl = document.getElementById('cr-timer-lbl');
+    const btnEl = document.getElementById('cr-btn');
+    const listEl = document.getElementById('cr-players');
+    if (!multEl) return clearInterval(STATE.crashLoopTimer);
+
+    const sec = Math.floor(Date.now() / 1000) % 30;
+    const roundId = Math.floor(Date.now() / 30000);
+    if (crState.roundId !== roundId) {
+      crState.roundId = roundId;
+      crState.myBet = 0; crState.cashed = false; crState.mult = 1.0;
+      const seed = Math.sin(roundId * 999) * 10000;
+      const frac = seed - Math.floor(seed);
+      crState.crashAt = frac < 0.18 ? 1.12 : Math.min(50, Math.round((1.2 + Math.pow(frac, 2.4) * 28) * 100) / 100);
+      crState.bots = [
+        { nick: 'Skvish_Pro', bet: 120, out: 1.85 },
+        { nick: 'Kira77', bet: 50, out: 3.40 },
+        { nick: 'Ghost_SO2', bet: 300, out: 1.45 }
+      ];
+    }
+
+    if (sec < 10) {
+      crState.phase = 'wait';
+      const left = 10 - sec;
+      lblEl.textContent = 'Старт через ' + left + 'с';
+      multEl.style.color = '#fbbf24';
+      multEl.textContent = '⏳ ' + left + 'с';
+      if (rEl) rEl.style.transform = 'translate(0,0)';
+      if (btnEl) {
+        btnEl.textContent = crState.myBet > 0 ? '✅ Ставка: ' + crState.myBet : 'Поставить';
+        btnEl.style.background = crState.myBet > 0 ? '#38bdf8' : '#22c55e';
+      }
+    } else {
+      crState.phase = 'fly';
+      const elapsed = (sec - 10) + ((Date.now() % 1000) / 1000);
+      const cur = Math.round((1 + elapsed * 0.35 + Math.pow(elapsed, 1.45) * 0.12) * 100) / 100;
+      if (cur >= crState.crashAt) {
+        crState.phase = 'boom';
+        lblEl.textContent = 'Раунд завершён';
+        multEl.style.color = '#ef4444';
+        multEl.textContent = '💥 ' + crState.crashAt.toFixed(2) + 'x';
+        if (btnEl) { btnEl.textContent = 'Ждём раунд...'; btnEl.style.background = '#222229'; }
+      } else {
+        crState.mult = cur;
+        lblEl.textContent = 'В полёте!';
+        multEl.style.color = '#38bdf8';
+        multEl.textContent = cur.toFixed(2) + 'x';
+        const shift = Math.min(48, (cur - 1) * 12);
+        if (rEl) rEl.style.transform = 'translate(' + (shift * 0.5) + 'px,-' + shift + 'px)';
+        if (btnEl) {
+          if (crState.myBet > 0 && !crState.cashed) {
+            btnEl.textContent = '💰 Забрать ' + Math.round(crState.myBet * cur);
+            btnEl.style.background = '#facc15';
+          } else {
+            btnEl.textContent = crState.cashed ? '🎉 Забрано!' : 'В полёте';
+            btnEl.style.background = '#222229';
+          }
+        }
+      }
+    }
+
+    if (listEl) {
+      const rows = new Array();
+      if (crState.myBet > 0) {
+        const st = crState.cashed ? '<span style="color:#22c55e">Забрал +' + crState.winAmt + '</span>' : (crState.phase === 'boom' ? '<span style="color:#ef4444">Сгорел</span>' : '<span style="color:#38bdf8">В игре</span>');
+        rows.push('<div style="display:flex;justify-content:space-between;padding:2px 0"><b>' + STATE.profile.nick + ' (Вы) · ' + crState.myBet + '</b>' + st + '</div>');
+      }
+      for (const bt of crState.bots) {
+        const st = crState.mult >= bt.out ? '<span style="color:#22c55e">Забрал ' + bt.out + 'x</span>' : (crState.phase === 'boom' ? '<span style="color:#ef4444">Сгорел</span>' : '<span style="color:#a1a1aa">Летит</span>');
+        rows.push('<div style="display:flex;justify-content:space-between;padding:2px 0"><span>' + bt.nick + ' · ' + bt.bet + '</span>' + st + '</div>');
+      }
+      listEl.innerHTML = rows.join('');
+    }
+  };
+  runTick();
+  STATE.crashLoopTimer = setInterval(runTick, 250);
+}
+
 async function toggleCrash() {
   if (!canPlayGames()) return toast('🔒 Сезон игр скоро откроется!');
-  const btn = document.getElementById('cr-btn'), multEl = document.getElementById('cr-mult');
-  if (!crRunning) {
-    crBetVal = Math.max(5, Math.min(500, parseInt(document.getElementById('cr-bet').value) || 20));
-    if ((STATE.profile.seeds || 0) < crBetVal) return toast('❌ Не хватает семечек!');
-    crRunning = true; crCur = 1.0;
-    crCrashAt = Math.random() < 0.25 ? 1.05 : (1.2 + Math.random() * 4.5);
-    btn.textContent = '💰 Забрать выигрыш'; btn.style.background = '#facc15';
-    crTimer = setInterval(async () => {
-      crCur = Math.round((crCur + 0.06) * 100) / 100;
-      multEl.textContent = crCur.toFixed(2) + 'x';
-      if (crCur >= crCrashAt) {
-        clearInterval(crTimer); crRunning = false;
-        multEl.style.color = '#ef4444'; multEl.textContent = '💥 ' + crCur.toFixed(2) + 'x';
-        btn.textContent = '🚀 Запустить ракету'; btn.style.background = '#22c55e';
-        const d = await apiPost({ action: 'crash', bet: crBetVal, win: 0 });
-        if (d.ok) { STATE.profile = d.profile; syncUI(); }
-        setTimeout(() => { if (multEl) multEl.style.color = '#38bdf8'; }, 1500);
-      }
-    }, 120);
-  } else {
-    clearInterval(crTimer); crRunning = false;
-    const win = Math.round(crBetVal * crCur);
-    btn.textContent = '🚀 Запустить ракету'; btn.style.background = '#22c55e';
-    const d = await apiPost({ action: 'crash', bet: crBetVal, win });
-    if (d.ok) { STATE.profile = d.profile; if (d.top10) STATE.top10 = d.top10; syncUI(); toast('🎉 Забрали +' + win + '!'); }
+  if (crState.phase === 'wait') {
+    if (crState.myBet > 0) return toast('✅ Ваша ставка уже принята на этот раунд!');
+    const bet = Math.max(1, Math.min(5000, parseInt(document.getElementById('cr-bet').value) || 20));
+    if ((STATE.profile.seeds || 0) < bet) return toast('❌ Не хватает семечек!');
+    const d = await apiPost({ action: 'crash', bet, win: 0 });
+    if (!d.ok) return toast('❌ ' + d.err);
+    STATE.profile = d.profile; syncUI();
+    crState.myBet = bet;
+    toast('🚀 Ставка ' + bet + ' принята!');
+  } else if (crState.phase === 'fly' && crState.myBet > 0 && !crState.cashed) {
+    crState.cashed = true;
+    const win = Math.round(crState.myBet * crState.mult);
+    crState.winAmt = win;
+    const d = await apiPost({ action: 'crash', bet: 0, win });
+    if (d.ok) { STATE.profile = d.profile; if (d.top10) STATE.top10 = d.top10; syncUI(); }
+    toast('🎉 Успели забрать +' + win + ' на ' + crState.mult.toFixed(2) + 'x!');
   }
 }
 
 async function buyPaidSpin() {
+  if (!checkParentLock()) return;
   const d = await apiPost({ action: 'create_bill', billType: 'spin', val: 1, total: 19, adminMsg: '🎟 Платный прокрут рулетки (19 ₽)' });
   if (!d.ok) return toast('❌ ' + d.err);
   if (d.payUrl) { if (tg && tg.openLink) tg.openLink(d.payUrl); else window.open(d.payUrl, '_blank'); }
 }
 
 async function buyCaseTicket(caseId, price, name) {
+  if (!checkParentLock()) return;
   const d = await apiPost({ action: 'create_bill', billType: 'case_rub', val: caseId, total: price, adminMsg: '📦 Покупка ключа от кейса: ' + name + ' (' + price + ' ₽)' });
   if (!d.ok) return toast('❌ ' + d.err);
   if (d.payUrl) { if (tg && tg.openLink) tg.openLink(d.payUrl); else window.open(d.payUrl, '_blank'); }
 }
 
+function animateCsStrip(wonText, isDemo) {
+  const track = document.getElementById('cs-track');
+  if (track) {
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(0px)';
+    void track.offsetWidth;
+    track.style.transition = 'transform 4.4s cubic-bezier(.12,.82,.18,1)';
+    track.style.transform = 'translateX(-1680px)';
+  }
+  setTimeout(() => {
+    drawArcade();
+    const m = document.getElementById('info-modal');
+    m.classList.add('open');
+    document.getElementById('info-body').innerHTML =
+      '<div style="text-align:center"><div style="font-size:44px;margin-bottom:6px">🎁</div>' +
+      '<h3 style="font-size:17px;font-weight:900;color:#facc15">' + (isDemo ? '[ДЕМО] Выпало:' : 'Ваш выигрыш:') + '</h3>' +
+      '<div style="font-size:16px;font-weight:800;margin:10px 0">' + wonText + '</div>' +
+      '<button class="buy" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">Забрать награду</button></div>';
+  }, 4500);
+}
+
 async function spinWheel(mode) {
-  const wEl = document.getElementById('wheel-el');
   const d = await apiPost({ action: 'spin', mode });
   if (!d.ok) return toast('❌ ' + d.err);
-  if (wEl) wEl.style.transform = 'rotate(' + (1440 + Math.floor(Math.random() * 360)) + 'deg)';
-  setTimeout(() => {
-    STATE.profile = d.profile; syncUI(); drawArcade();
-    toast((d.isDemoSpin ? '🧪 [ДЕМО] ' : '🎉 ') + 'Выпало: ' + d.wonText);
-  }, 4100);
+  STATE.profile = d.profile; syncUI();
+  animateCsStrip(d.wonText, d.isDemoSpin);
 }
 
 async function openCustomCase(caseId) {
   const d = await apiPost({ action: 'open_case', caseId });
   if (!d.ok) return toast('❌ ' + d.err);
-  STATE.profile = d.profile; syncUI(); drawArcade();
-  toast('🎉 Из кейса выпало: ' + d.wonText);
+  STATE.profile = d.profile; syncUI();
+  animateCsStrip(d.wonText, false);
 }
-
 async function loadPvpLobby() {
+  const crBox = document.getElementById('pvp-create-box');
+  if (crBox) crBox.style.display = 'block';
   const area = document.getElementById('pvp-area');
   if (!area) return;
   const d = await apiPost({ action: 'pvp', sub: 'list' });
   if (!d.ok) return;
   const rooms = d.rooms || new Array();
   const gNames = { durak: '🃏 Дурак', mines: '💣 Сапёр 5×5', dice: '🎲 Кости' };
+  const myUid = String(getTgUser().id);
   area.innerHTML = rooms.length
-    ? rooms.map(r =>
-        '<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center">' +
-        '<div><b>' + (gNames[r.game] || r.game) + ' (' + r.mode + ')</b><div style="font-size:11px;color:#94a3b8">Игроки: ' + r.players.map(x => x.nick).join(', ') + ' · Ставка: ' + (r.bet || 'Бесплатно') + '</div></div>' +
-        '<button class="buy" style="width:auto;margin:0;padding:7px 12px;font-size:12px" onclick="joinPvpRoom(\'' + r.id + '\')">' + (r.status === 'wait' ? 'Войти' : 'Смотреть') + '</button></div></div>'
-      ).join('')
-    : '<div style="text-align:center;color:#64748b;font-size:12px;padding:18px">Активных столов пока нет — создай первый выше!</div>';
+    ? rooms.map(r => {
+        const isCreator = r.players.length && String(r.players.at(0).uid) === myUid;
+        return '<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
+          '<div><b>' + (gNames[r.game] || r.game) + ' (' + r.mode + ')</b><div style="font-size:11px;color:#a1a1aa">Игроки: ' + r.players.map(x => x.nick).join(', ') + ' · Ставка: ' + (r.bet || 'Бесплатно') + '</div></div>' +
+          '<div style="display:flex;gap:5px">' +
+          (isCreator ? '<button class="btn-red-soft" style="padding:6px 9px;font-size:11px" onclick="deletePvpRoom(\'' + r.id + '\')">🗑</button>' : '') +
+          '<button class="buy" style="width:auto;margin:0;padding:7px 12px;font-size:12px" onclick="joinPvpRoom(\'' + r.id + '\')">' + (r.status === 'wait' ? 'Войти' : 'Играть') + '</button></div></div></div>';
+      }).join('')
+    : '<div style="text-align:center;color:#71717a;font-size:12px;padding:18px">Активных столов пока нет — создай первый выше!</div>';
 }
 
 async function createPvpRoom() {
-  const game = document.getElementById('pvp-game').value;
-  const mode = document.getElementById('pvp-mode').value;
-  const durakType = document.getElementById('pvp-dtype').value;
+  const game = STATE.pvpGameSel || 'durak';
+  const mode = STATE.pvpModeSel || '1v1';
+  const durakType = STATE.pvpDtypeSel || 'pod';
   const bet = parseInt(document.getElementById('pvp-bet').value) || 0;
   const d = await apiPost({ action: 'pvp', sub: 'create', game, mode, durakType, bet });
   if (!d.ok) return toast('❌ ' + d.err);
@@ -1175,8 +1506,19 @@ async function joinPvpRoom(roomId) {
   openPvpTable(roomId);
 }
 
+async function deletePvpRoom(roomId) {
+  clearInterval(STATE.pvpTimer);
+  STATE.pvpRoomId = '';
+  const d = await apiPost({ action: 'pvp', sub: 'delete', roomId });
+  if (d && d.profile) { STATE.profile = d.profile; syncUI(); }
+  toast('🗑 Стол удалён');
+  loadPvpLobby();
+}
+
 function openPvpTable(roomId) {
   STATE.pvpRoomId = roomId;
+  const crBox = document.getElementById('pvp-create-box');
+  if (crBox) crBox.style.display = 'none';
   clearInterval(STATE.pvpTimer);
   pollPvpTable();
   STATE.pvpTimer = setInterval(pollPvpTable, 1600);
@@ -1192,9 +1534,12 @@ async function pollPvpTable() {
   const myIdx = st.players.findIndex(x => String(x.uid) === myUid);
 
   if (st.status === 'wait') {
-    area.innerHTML = '<div class="card" style="text-align:center"><div style="font-size:15px;font-weight:900">⏳ Ожидание игроков (' + st.players.length + ')</div>' +
-      '<p style="font-size:12px;color:#94a3b8;margin:6px 0">В комнате: ' + st.players.map(x => x.nick).join(', ') + '</p>' +
-      '<button class="btn2" onclick="clearInterval(STATE.pvpTimer);loadPvpLobby()">← К списку столов</button></div>';
+    area.innerHTML = '<div class="full-card" style="text-align:center;justify-content:center">' +
+      '<div style="font-size:16px;font-weight:900">⏳ Ожидание соперников (' + st.players.length + ')</div>' +
+      '<p style="font-size:12px;color:#a1a1aa;margin:8px 0">За столом: <b>' + st.players.map(x => x.nick).join(', ') + '</b></p>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+      '<button class="btn2" onclick="clearInterval(STATE.pvpTimer);loadPvpLobby()">← Свернуть</button>' +
+      '<button class="btn-red-soft" onclick="deletePvpRoom(\'' + st.id + '\')">🗑 Удалить стол</button></div></div>';
     return;
   }
 
@@ -1203,8 +1548,9 @@ async function pollPvpTable() {
     const resTxt = st.game === 'dice'
       ? st.players.map(x => x.nick + ': 🎲 ' + x.roll).join(' | ')
       : 'Победила команда #' + st.winTeam + '!';
-    area.innerHTML = '<div class="card" style="text-align:center"><div style="font-size:18px;font-weight:900;color:#facc15">🏆 Игра завершена!</div>' +
-      '<p style="font-size:13px;margin:8px 0">' + resTxt + '</p>' +
+    area.innerHTML = '<div class="full-card" style="text-align:center;justify-content:center">' +
+      '<div style="font-size:19px;font-weight:900;color:#facc15">🏆 Игра завершена!</div>' +
+      '<p style="font-size:13px;margin:10px 0">' + resTxt + '</p>' +
       '<button class="buy" onclick="loadPvpLobby()">В лобби столов</button></div>';
     return;
   }
@@ -1216,8 +1562,8 @@ async function pollPvpTable() {
       const op = st.opened.includes(i);
       cells.push('<button class="btn2" style="aspect-ratio:1/1;font-size:16px;padding:0;' + (op ? 'background:#22c55e;color:#052e16' : '') + '" onclick="sendPvpMove({cell:' + i + '})">' + (op ? '💎' : '❓') + '</button>');
     }
-    area.innerHTML = '<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>💣 Сапёр 5×5</b><span style="color:' + (myTurn ? '#22c55e' : '#fbbf24') + ';font-size:12px;font-weight:800">' + (myTurn ? 'Твой ход!' : 'Ходит соперник') + '</span></div>' +
-      '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px">' + cells.join('') + '</div></div>';
+    area.innerHTML = '<div class="full-card"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>💣 Сапёр 5×5</b><span style="color:' + (myTurn ? '#22c55e' : '#fbbf24') + ';font-size:12px;font-weight:800">' + (myTurn ? 'Твой ход!' : 'Ходит соперник') + '</span></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:auto 0">' + cells.join('') + '</div></div>';
     return;
   }
 
@@ -1227,23 +1573,24 @@ async function pollPvpTable() {
     const roleTxt = isDef ? '🛡 Ты отбиваешься!' : (isTurn ? '⚔️ Твой ход!' : '👀 Ожидание хода');
     const isRed = s => s === '♥' || s === '♦';
     const cardHtml = (c, idx) => '<div class="pcard ' + (isRed(c.s) ? 'red' : '') + '" ' + (idx >= 0 ? 'onclick="sendPvpMove({moveType:\'card\',cardIdx:' + idx + '})"' : '') + '><div>' + c.v + '</div><div>' + c.s + '</div></div>';
+    const tblBg = STATE.bgCards ? 'background-image:url(\'' + imgSrc(STATE.bgCards) + '\');' : '';
 
     const tableHtml = st.table.length
       ? st.table.map(pair => '<div style="display:inline-flex;flex-direction:column;align-items:center;margin:2px">' + cardHtml(pair.att, -1) + (pair.def ? '<div style="margin-top:-36px;margin-left:12px">' + cardHtml(pair.def, -1) + '</div>' : '') + '</div>').join('')
-      : '<div style="color:#64748b;font-size:12px;padding:18px">Стол пуст — выбери карту ниже</div>';
+      : '<div style="color:#a1a1aa;font-size:12px;padding:24px">Игровой стол · Выберите карту снизу</div>';
 
     const handHtml = (st.myHand || new Array()).map((c, i) => cardHtml(c, i)).join('');
     const actBtn = isDef
-      ? '<button class="btn2" style="background:#ef4444;border-color:#ef4444" onclick="sendPvpMove({moveType:\'take\'})">📥 Беру карты</button>'
-      : (st.table.length && st.table.every(x => x.def) ? '<button class="buy" style="width:auto;margin:0;padding:8px 14px" onclick="sendPvpMove({moveType:\'bito\'})">✅ Бито</button>' : '');
+      ? '<button class="btn-red-soft" style="padding:6px 12px;font-size:12px" onclick="sendPvpMove({moveType:\'take\'})">📥 Беру карты</button>'
+      : (st.table.length && st.table.every(x => x.def) ? '<button class="buy" style="width:auto;margin:0;padding:7px 14px;font-size:12px" onclick="sendPvpMove({moveType:\'bito\'})">✅ Бито</button>' : '');
 
-    area.innerHTML = '<div class="card">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:6px">' +
+    area.innerHTML = '<div class="card-table" style="' + tblBg + '">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;background:rgba(17,17,20,.75);padding:6px 8px;border-radius:10px">' +
       '<span>Козырь: <b style="font-size:14px">' + (st.trump || '♠') + '</b> · Колода: <b>' + st.deckCnt + '</b></span>' +
       '<span style="color:#38bdf8;font-weight:800">' + roleTxt + '</span></div>' +
-      '<div style="min-height:92px;background:#0a0e17;border:1px solid #2b293d;border-radius:12px;padding:8px;text-align:center;margin-bottom:8px">' + tableHtml + '</div>' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:11px;color:#94a3b8">Твои карты:</span>' + actBtn + '</div>' +
-      '<div style="display:flex;flex-wrap:wrap;justify-content:center">' + handHtml + '</div></div>';
+      '<div style="flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;background:rgba(17,17,20,.55);border:1px dashed rgba(255,255,255,.18);border-radius:12px;padding:8px;margin:8px 0">' + tableHtml + '</div>' +
+      '<div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:11px;color:#d4d4d8">Ваши карты:</span>' + actBtn + '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;justify-content:center">' + handHtml + '</div></div></div>';
   }
 }
 
@@ -1285,21 +1632,64 @@ function drawProfile() {
 
   if (STATE.profTab === 'main') {
     const avaHtml = (p.ava && p.ava.startsWith('http')) ? '<img src="' + p.ava + '">' : (p.ava || '🐹');
-    b.innerHTML = '<div class="card bg-' + (p.bg || 'default') + '" style="margin-bottom:10px">' +
+    const fpColor = STATE.fpassColor || '#f59e0b';
+    const fpLvl = Math.min(14, Math.max(1, p.fpassLvl || 1));
+    const fpClaimed = p.fpassClaimed || new Array();
+    const daysArr = new Array();
+    for (let d = 1; d <= 14; d++) {
+      const cfg = (STATE.fpassDays || new Array()).find(x => x.day === d) || {};
+      const freeTxt = cfg.freeName || (d === 14 ? '🧥 Базовый сет' : '+' + (d * 25) + ' сем.');
+      const premTxt = cfg.premName || (d === 14 ? '👑 Элит сет' : '+' + (d * 60) + ' сем.');
+      const isOk = d <= fpLvl;
+      const gotF = fpClaimed.includes('f_' + d);
+      const gotP = fpClaimed.includes('p_' + d);
+      daysArr.push(
+        '<div class="fp-day" style="border-color:' + (isOk ? fpColor : '#2e2e36') + '">' +
+        '<div style="font-size:10px;font-weight:900;color:' + fpColor + ';margin-bottom:4px">ДЕНЬ ' + d + '</div>' +
+        '<div onclick="claimFpass(' + d + ',\'prem\')" style="background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.35);border-radius:7px;padding:4px 2px;font-size:9px;margin-bottom:4px;opacity:' + (gotP ? '.45' : '1') + '">👑 ' + premTxt + (gotP ? ' ✓' : '') + '</div>' +
+        '<div onclick="claimFpass(' + d + ',\'free\')" style="background:#1c1c22;border:1px solid #32323d;border-radius:7px;padding:4px 2px;font-size:9px;opacity:' + (gotF ? '.45' : '1') + '">🎁 ' + freeTxt + (gotF ? ' ✓' : '') + '</div></div>'
+      );
+    }
+
+    const tasks = (STATE.dailyTasks && STATE.dailyTasks.length) ? STATE.dailyTasks : [
+      { id: 't1', n: 'Сделать 50 тапов в тапалке', r: '+100 XP' },
+      { id: 't2', n: 'Покормить или помыть питомца', r: '+100 XP' },
+      { id: 't3', n: 'Сыграть 1 партию в Дурака или Сапёра', r: '+150 XP' },
+      { id: 't4', n: 'Открыть ежедневный кейс', r: '+100 XP' },
+      { id: 't5', n: 'Поставить в Ракете Live', r: '+100 XP' }
+    ];
+
+    b.innerHTML =
+      '<div class="card bg-' + (p.bg || 'default') + '" style="margin-bottom:10px">' +
       '<div style="display:flex;align-items:center;gap:12px">' +
       '<div class="ava fr-' + (p.frame || 'none') + '">' + avaHtml + '</div>' +
-      '<div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b class="gr-' + (p.nickGrad || 'none') + '" style="font-size:17px">' + p.nick + '</b>' +
+      '<div style="min-width:0;flex:1"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b class="gr-' + (p.nickGrad || 'none') + '" style="font-size:17px">' + p.nick + '</b>' +
       (vip ? '<span class="pill" style="color:#facc15;font-size:10px">👑 VIP</span>' : '') +
       (p.title ? '<span class="pill" style="color:' + (p.titleColor || '#38bdf8') + ';font-size:10px">' + p.title + '</span>' : '') + '</div>' +
-      '<div style="font-size:12px;color:#cbd5e1;margin-top:3px">' + (p.bio || 'Игрок FERNESKO STORE') + '</div></div></div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">' +
-      '<div class="pill" style="justify-content:center;padding:8px">Баланс: ' + curHtml(13) + ' ' + Math.floor(p.seeds || 0) + '</div>' +
-      '<button class="buy" style="margin:0;padding:8px;font-size:12px" onclick="openSeedShop()">+ Пополнить / VIP</button></div></div>' +
-      '<div class="card"><div style="font-size:12px;color:#94a3b8;line-height:1.4">🔒 Профиль привязан к вашему Telegram ID (<code>' + p.uid + '</code>). Никнейм закреплён навсегда.</div></div>';
+      '<div style="font-size:12px;color:#d4d4d8;margin-top:3px">' + (p.bio || 'Игрок FERNESKO STORE') + '</div></div></div>' +
+      '<button class="buy" style="width:100%;margin-top:12px;font-size:13px" onclick="openSeedShop()">' + curHtml(14) + ' Приобрести семечки / VIP</button></div>' +
+
+      '<div class="card" style="margin-bottom:10px">' +
+      '<div style="font-size:13px;font-weight:900;margin-bottom:6px">👥 Друзья и чаты</div>' +
+      '<div style="display:flex;gap:6px;margin-bottom:8px"><input class="inp" id="fr-inp" style="margin:0;padding:8px 10px;font-size:12px" placeholder="Ник друга для добавления"><button class="buy" style="width:auto;margin:0;padding:8px 12px;font-size:12px;white-space:nowrap" onclick="addFriend()">+ Добавить</button></div>' +
+      '<div id="fr-list"><div style="font-size:11px;color:#71717a;text-align:center;padding:8px">Загрузка друзей...</div></div></div>' +
+
+      '<div class="card" style="margin-bottom:10px;border-color:' + fpColor + '">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+      '<div><b style="font-size:15px;color:' + fpColor + '">⚡ F-PASS · Сезон (21 дн.)</b><div style="font-size:10px;color:#a1a1aa">День ' + fpLvl + ' из 14 · Листай награды вправо →</div></div>' +
+      (p.fpassPaid ? '<span class="pill" style="color:#facc15;font-size:10px">👑 ПРЕМИУМ</span>' : '<button class="buy" style="width:auto;margin:0;padding:6px 10px;font-size:11px;background:' + fpColor + ';color:#111" onclick="buyFpass()">Купить 99 ₽</button>') + '</div>' +
+      '<div class="fp-track">' + daysArr.join('') + '</div>' +
+      '<div style="font-size:11px;font-weight:800;margin:6px 0 4px">📋 Ежедневные задания (5 из 30):</div>' +
+      tasks.map(t => '<div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid #26262c"><span>• ' + t.n + '</span><b style="color:' + fpColor + '">' + t.r + '</b></div>').join('') +
+      '<div style="font-size:10px;color:#a1a1aa;margin-top:6px">После 14 дня F-PASS до конца 21-дневного сезона за задания начисляется +200 семечек в день.</div></div>' +
+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px">' +
+      '<button class="btn2" style="font-size:11px;padding:10px 6px" onclick="openParentModal()">' + (isParentLocked() ? '🔐 Род. контроль: ВКЛ' : '🛡️ Род. контроль') + '</button>' +
+      '<button class="btn2" style="font-size:11px;padding:10px 6px" onclick="openSafetyModal()">📖 Справочник и защита</button></div>';
+    loadFriends();
     return;
   }
-
-  if (STATE.profTab === 'wardrobe') {
+if (STATE.profTab === 'wardrobe') {
     const cols = STATE.petCols || new Array();
     const cat = STATE.petCatalog || new Array();
     const inv = p.inv || new Array();
@@ -1310,7 +1700,7 @@ function drawProfile() {
       if (!c.open) {
         return '<div class="card" style="margin-bottom:8px;opacity:.75"><div style="display:flex;justify-content:space-between;align-items:center"><b>🧥 ' + c.n + '</b><span class="pill" style="color:#fbbf24">🔒 СКОРО</span></div></div>';
       }
-      return '<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><div><b>🧥 Коллекция: ' + c.n + '</b><div style="font-size:11px;color:#94a3b8">Забрать всю коллекцию целиком</div></div>' +
+      return '<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><div><b>🧥 Коллекция: ' + c.n + '</b><div style="font-size:11px;color:#a1a1aa">Забрать всю коллекцию целиком</div></div>' +
         '<div style="display:flex;gap:5px"><button class="btn2" style="padding:6px 8px;font-size:11px" onclick="buyColSeeds(\'' + c.id + '\')">' + curHtml(11) + ' ' + (c.packSeeds || 1000) + '</button>' +
         '<button class="buy" style="width:auto;margin:0;padding:6px 9px;font-size:11px" onclick="buyColRub(\'' + c.id + '\',' + (c.packRub || 149) + ',\'' + c.n + '\')">' + (c.packRub || 149) + ' ₽</button></div></div></div>';
     }).join('');
@@ -1326,12 +1716,12 @@ function drawProfile() {
           ? '<button class="btn2" style="padding:5px 8px;font-size:11px;border-color:#22c55e;color:#22c55e" onclick="equipItem(\'' + it.slot + '\',\'\')">Снять</button>'
           : '<button class="buy" style="width:auto;margin:0;padding:5px 9px;font-size:11px" onclick="equipItem(\'' + it.slot + '\',\'' + it.id + '\')">Надеть</button>';
       } else if (it.caseOnly) {
-        actBtn = '<span class="pill" style="font-size:10px;color:#a855f7">Только из кейсов</span>';
+        actBtn = '<span class="pill" style="font-size:10px;color:#a855f7">Только из кейсов / F-PASS</span>';
       } else {
         actBtn = '<button class="buy" style="width:auto;margin:0;padding:5px 9px;font-size:11px" onclick="buyPetItem(\'' + it.id + '\')">' + curHtml(11) + ' ' + it.p + '</button>';
       }
       return '<div class="card"><div class="stk">' + limTxt + '</div>' + media + '<div class="title">' + it.n + '</div><div class="bot">' + actBtn + '</div></div>';
-    }).join('') + '</div>' : '<div style="text-align:center;color:#64748b;padding:20px;font-size:12px">Каталог гардероба скоро пополнится!</div>';
+    }).join('') + '</div>' : '<div style="text-align:center;color:#71717a;padding:20px;font-size:12px">Каталог гардероба скоро пополнится!</div>';
 
     b.innerHTML = colsHtml + itemsHtml +
       '<div class="card" style="margin-top:10px"><div style="font-size:12px;font-weight:800;margin-bottom:5px">💡 Предложить идею одежды или питомца</div>' +
@@ -1357,19 +1747,20 @@ function drawProfile() {
       const meta = cat.find(c => c.id === l.itemId);
       const ser = l.serial ? ' #' + l.serial + (l.limit ? '/' + l.limit : '') : '';
       return '<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center">' +
-        '<div><b>' + (meta ? meta.n : l.itemId) + ser + '</b><div style="font-size:11px;color:#94a3b8">Продавец: ' + l.sellerNick + '</div></div>' +
+        '<div><b>' + (meta ? meta.n : l.itemId) + ser + '</b><div style="font-size:11px;color:#a1a1aa">Продавец: ' + l.sellerNick + '</div></div>' +
         '<button class="buy" style="width:auto;margin:0;padding:7px 12px;font-size:12px" onclick="buyMarketLot(\'' + l.lotId + '\')">' + (l.sellerUid === p.uid ? 'Снять' : curHtml(12) + ' ' + l.price) + '</button></div></div>';
-    }).join('') : '<div style="text-align:center;color:#64748b;padding:24px;font-size:12px">На P2P-рынке пока нет активных лотов</div>';
+    }).join('') : '<div style="text-align:center;color:#71717a;padding:24px;font-size:12px">На P2P-рынке пока нет активных лотов</div>';
 
     b.innerHTML = mySellHtml + lotsHtml;
     return;
   }
+
   if (STATE.profTab === 'shop') {
     const ownedT = p.titlesOwned || new Array();
     const titlesHtml = ownedT.length
       ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn2" onclick="buyCosm(\'title\',\'\')">Без титула</button>' +
         ownedT.map(t => '<button class="btn2" onclick="buyCosm(\'title\',\'' + t + '\')">' + t + '</button>').join('') + '</div>'
-      : '<div style="font-size:11px;color:#64748b;margin-top:4px">Выбивайте уникальные титулы в кейсах и розыгрышах!</div>';
+      : '<div style="font-size:11px;color:#71717a;margin-top:4px">Выбивайте уникальные титулы в кейсах и F-PASS!</div>';
 
     b.innerHTML =
       '<div class="card" style="margin-bottom:8px"><b>🏷 Мои титулы</b>' + titlesHtml + '</div>' +
@@ -1386,35 +1777,40 @@ function drawProfile() {
     return;
   }
 
-  if (STATE.profTab === 'friends') {
-    b.innerHTML = '<div class="card" style="margin-bottom:10px"><b>➕ Добавить друга по нику</b>' +
-      '<div style="display:flex;gap:6px;margin-top:6px"><input class="inp" id="fr-inp" style="margin:0" placeholder="Никнейм игрока"><button class="buy" style="width:auto;margin:0;padding:8px 14px" onclick="addFriend()">Добавить</button></div></div>' +
-      '<div id="fr-list"><div style="text-align:center;color:#94a3b8;font-size:12px;padding:16px">Загрузка списка друзей...</div></div>';
-    loadFriends();
-    return;
-  }
-
   if (STATE.profTab === 'refs') {
     const mode = p.refMode || 'seeds';
     const refs = p.refs || new Array();
     const codes = p.codes || new Array();
     b.innerHTML = '<div class="card" style="margin-bottom:10px"><div style="font-size:14px;font-weight:900;margin-bottom:6px">🤝 Партнёрская программа</div>' +
-      '<p style="font-size:12px;color:#94a3b8;margin-bottom:8px">Приглашённый друг при регистрации указывает твой ник: <b style="color:#38bdf8">' + p.nick + '</b></p>' +
+      '<p style="font-size:12px;color:#a1a1aa;margin-bottom:8px">Приглашённый друг при регистрации указывает твой ник: <b style="color:#38bdf8">' + p.nick + '</b></p>' +
       '<div style="font-size:11px;font-weight:800;margin-bottom:5px">Выбери свою награду за приглашённого друга:</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">' +
       '<button class="btn2" style="' + (mode === 'seeds' ? 'border-color:#22c55e;color:#22c55e' : '') + '" onclick="setRefMode(\'seeds\')">🌻 Семечки за друга</button>' +
       '<button class="btn2" style="' + (mode === 'promo' ? 'border-color:#fbbf24;color:#fbbf24' : '') + '" onclick="setRefMode(\'promo\')">🎟 Промокод 5%</button></div>' +
       '<div style="font-size:12px">Приглашено друзей: <b>' + refs.length + '</b></div></div>' +
-      (codes.length ? '<div class="card"><b>🎟 Твои персональные промокоды:</b>' + codes.map(c => '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;font-size:12px"><code>' + c.code + '</code><span style="color:#22c55e">-' + c.pct + '% (' + c.reason + ')</span></div>').join('') + '</div>' : '');
+      (codes.length ? '<div class="card"><b>🎟 Твои персональные промокоды:</b>' + codes.map(c => '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #26262c;font-size:12px"><code>' + c.code + '</code><span style="color:#22c55e">-' + c.pct + '% (' + c.reason + ')</span></div>').join('') + '</div>' : '');
     return;
   }
 
   if (STATE.profTab === 'orders') {
     const ords = p.orders || new Array();
     b.innerHTML = ords.length
-      ? ords.map(o => '<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:12px"><b>Заказ #' + o.id + '</b><span style="color:#38bdf8">' + o.status + '</span></div><div style="font-size:11px;color:#94a3b8;margin:4px 0">' + o.items + '</div><div style="font-size:12px;font-weight:800">' + o.total + ' ₽ · ' + o.date + '</div></div>').join('')
-      : '<div style="text-align:center;color:#64748b;padding:24px;font-size:12px">У вас пока нет оформленных заказов</div>';
+      ? ords.map(o => '<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:12px"><b>Заказ #' + o.id + '</b><span style="color:#38bdf8">' + o.status + '</span></div><div style="font-size:11px;color:#a1a1aa;margin:4px 0">' + o.items + '</div><div style="font-size:12px;font-weight:800">' + o.total + ' ₽ · ' + o.date + '</div></div>').join('')
+      : '<div style="text-align:center;color:#71717a;padding:24px;font-size:12px">У вас пока нет оформленных заказов</div>';
   }
+      }
+  async function buyFpass() {
+  if (!checkParentLock()) return;
+  const d = await apiPost({ action: 'create_bill', billType: 'fpass', val: 1, total: 99, adminMsg: '⚡ Покупка F-PASS на текущий сезон (99 ₽)' });
+  if (!d.ok) return toast('❌ ' + d.err);
+  if (d.payUrl) { if (tg && tg.openLink) tg.openLink(d.payUrl); else window.open(d.payUrl, '_blank'); }
+}
+
+async function claimFpass(day, track) {
+  const d = await apiPost({ action: 'fpass_claim', day, track });
+  if (!d.ok) return toast('⚠️ ' + (d.err || 'Награда пока недоступна'));
+  STATE.profile = d.profile; syncUI(); drawProfile();
+  toast('🎁 Награда за День ' + day + ' получена!');
 }
 
 async function buyPetItem(itemId) {
@@ -1440,12 +1836,14 @@ async function buyColSeeds(colId) {
 }
 
 async function buyColRub(colId, rub, name) {
+  if (!checkParentLock()) return;
   const d = await apiPost({ action: 'create_bill', billType: 'col_pack', val: colId, total: rub, adminMsg: '🧥 Покупка коллекции: ' + name + ' (' + rub + ' ₽)' });
   if (!d.ok) return toast('❌ ' + d.err);
   if (d.payUrl) { if (tg && tg.openLink) tg.openLink(d.payUrl); else window.open(d.payUrl, '_blank'); }
 }
 
 async function sellOnMarket() {
+  if (!checkParentLock()) return;
   const raw = document.getElementById('mkt-item').value;
   const [itemId, serial] = raw.split('|');
   const price = parseInt(document.getElementById('mkt-price').value) || 100;
@@ -1456,6 +1854,7 @@ async function sellOnMarket() {
 }
 
 async function buyMarketLot(lotId) {
+  if (!checkParentLock()) return;
   const d = await apiPost({ action: 'market', sub: 'buy', lotId });
   if (!d.ok) return toast('❌ ' + d.err);
   STATE.profile = d.profile; STATE.market = d.market;
@@ -1487,6 +1886,7 @@ async function addFriend() {
   if (!d.ok) return toast('❌ ' + d.err);
   STATE.profile = d.profile; inp.value = ''; loadFriends(); toast('✅ Друг добавлен!');
 }
+
 async function loadFriends() {
   const box = document.getElementById('fr-list');
   if (!box) return;
@@ -1494,52 +1894,85 @@ async function loadFriends() {
   if (!d.ok) return;
   const list = d.friends || new Array();
   box.innerHTML = list.length ? list.map(f =>
-    '<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center">' +
-    '<div style="display:flex;align-items:center;gap:8px"><span class="onl-dot" style="background:' + (f.online ? '#22c55e' : '#64748b') + '"></span>' +
-    '<div><b>' + f.nick + '</b><div style="font-size:10px;color:' + (f.online ? '#22c55e' : '#94a3b8') + '">' + (f.online ? 'Онлайн' : 'Не в сети') + ' · ' + f.seeds + '</div></div></div>' +
-    '<button class="btn2" onclick="openChat(\'' + f.uid + '\',\'' + f.nick + '\')">💬 Чат / Подарок</button></div></div>'
-  ).join('') : '<div style="text-align:center;color:#64748b;padding:20px;font-size:12px">Список друзей пока пуст</div>';
+    '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #26262c">' +
+    '<div style="display:flex;align-items:center;gap:8px"><span class="onl-dot" style="background:' + (f.online ? '#22c55e' : '#71717a') + '"></span>' +
+    '<div><b style="font-size:13px">' + f.nick + '</b><div style="font-size:10px;color:' + (f.online ? '#22c55e' : '#a1a1aa') + '">' + (f.online ? 'Онлайн' : 'Не в сети') + '</div></div></div>' +
+    '<button class="btn2" style="padding:6px 10px;font-size:11px" onclick="openChatPage(\'' + f.uid + '\',\'' + f.nick + '\')">💬 Чат</button></div>'
+  ).join('') : '<div style="text-align:center;color:#71717a;padding:10px;font-size:11px">Список друзей пока пуст</div>';
 }
 
-async function openChat(fUid, fNick) {
-  const m = document.getElementById('friend-modal');
-  m.classList.add('open');
+function closeChatPage() {
+  showView('prof-view');
+  drawProfile();
+}
+
+function openFullImg(src) {
+  document.getElementById('img-full').src = src;
+  document.getElementById('img-modal').classList.add('open');
+}
+
+async function openChatPage(fUid, fNick) {
+  showView('chat-view');
+  document.getElementById('chat-peer-title').textContent = '💬 ' + fNick;
+  const body = document.getElementById('chat-page-body');
   const d = await apiPost({ action: 'chat', sub: 'read', to: fUid });
   const msgs = (d && d.msgs) || new Array();
-  const body = document.getElementById('friend-body');
-  body.innerHTML = '';
 
-  const h = document.createElement('h3');
-  h.style.cssText = 'font-size:15px;font-weight:900;margin-bottom:8px';
-  h.textContent = '💬 Чат с ' + fNick;
-  body.appendChild(h);
+  const msgHtml = msgs.length ? msgs.map(x => {
+    const isPhoto = x.text && x.text.startsWith('data:image');
+    const content = isPhoto
+      ? '<img src="' + x.text + '" onclick="openFullImg(this.src)" style="max-width:150px;max-height:150px;border-radius:10px;margin-top:4px;cursor:pointer;display:block">'
+      : '<span>' + x.text + '</span>';
+    return '<div style="background:#18181d;border:1px solid #292932;border-radius:11px;padding:7px 10px;margin-bottom:6px;font-size:12px">' +
+      '<div style="display:flex;justify-content:space-between;font-size:10px;color:#38bdf8;margin-bottom:2px"><b>' + x.from + '</b><span style="color:#71717a">' + x.time + '</span></div>' + content + '</div>';
+  }).join('') : '<div style="text-align:center;color:#71717a;font-size:12px;margin:auto">Напишите первое сообщение!</div>';
 
-  const box = document.createElement('div');
-  box.style.cssText = 'max-height:190px;overflow-y:auto;background:#0a0e17;border:1px solid #2b293d;border-radius:10px;padding:8px;margin-bottom:8px';
-  box.innerHTML = msgs.length
-    ? msgs.map(x => '<div style="font-size:12px;margin-bottom:5px"><b>' + x.from + ':</b> ' + x.text + ' <span style="font-size:9px;color:#64748b">' + x.time + '</span></div>').join('')
-    : '<div style="font-size:11px;color:#64748b">Сообщений пока нет</div>';
-  body.appendChild(box);
+  body.innerHTML =
+    '<div style="background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:11px;padding:7px 10px;font-size:10px;color:#bae6fd;line-height:1.35;margin-bottom:8px">' +
+    '🔒 <b>Чаты конфиденциальны:</b> в диалоге только вы и собеседник. Сообщения нигде не архивируются, а после лимита в <b>30 сообщений</b> старые автоматически удаляются.</div>' +
+    '<div id="chat-scroll" style="flex:1;overflow-y:auto;padding-right:2px;margin-bottom:8px">' + msgHtml + '</div>' +
+    '<div style="display:flex;gap:5px;margin-bottom:6px">' +
+    '<label class="btn2" style="padding:9px 11px;cursor:pointer;display:flex;align-items:center">📎<input type="file" accept="image/*" style="display:none" onchange="sendChatPhoto(this,\'' + fUid + '\',\'' + fNick + '\')"></label>' +
+    '<input class="inp" id="ch-txt" style="margin:0" placeholder="Сообщение...">' +
+    '<button class="buy" style="width:auto;margin:0;padding:9px 14px" onclick="sendChat(\'' + fUid + '\',\'' + fNick + '\')">→</button></div>' +
+    '<div style="display:flex;gap:6px"><input type="number" class="inp" id="gift-amt" style="margin:0;padding:8px;font-size:12px" placeholder="Подарок семечек" value="20" min="5">' +
+    '<button class="btn2" style="white-space:nowrap" onclick="giftSeeds(\'' + fNick + '\')">🌻 Подарить</button></div>';
 
-  const row1 = document.createElement('div');
-  row1.style.cssText = 'display:flex;gap:6px;margin-bottom:10px';
-  row1.innerHTML = '<input class="inp" id="ch-txt" style="margin:0" placeholder="Написать сообщение..."><button class="buy" style="width:auto;margin:0;padding:8px 14px" onclick="sendChat(\'' + fUid + '\',\'' + fNick + '\')">→</button>';
-  body.appendChild(row1);
+  const sc = document.getElementById('chat-scroll');
+  if (sc) sc.scrollTop = sc.scrollHeight;
+}
 
-  const row2 = document.createElement('div');
-  row2.style.cssText = 'display:flex;gap:6px;border-top:1px solid #1e293b;padding-top:10px';
-  row2.innerHTML = '<input type="number" class="inp" id="gift-amt" style="margin:0" placeholder="Сумма подарка" value="20" min="5"><button class="btn2" onclick="giftSeeds(\'' + fNick + '\')">🌻 Подарить</button>';
-  body.appendChild(row2);
+function sendChatPhoto(inp, fUid, fNick) {
+  const file = inp.files && inp.files.at(0);
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = async () => {
+      const c = document.createElement('canvas');
+      const maxS = 420;
+      const sc = Math.min(1, maxS / Math.max(img.width, img.height));
+      c.width = Math.round(img.width * sc);
+      c.height = Math.round(img.height * sc);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL('image/jpeg', 0.65);
+      await apiPost({ action: 'chat', sub: 'send', to: fUid, text: dataUrl });
+      openChatPage(fUid, fNick);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
 }
 
 async function sendChat(fUid, fNick) {
   const txt = document.getElementById('ch-txt').value.trim();
   if (!txt) return;
   await apiPost({ action: 'chat', sub: 'send', to: fUid, text: txt });
-  openChat(fUid, fNick);
+  openChatPage(fUid, fNick);
 }
 
 async function giftSeeds(fNick) {
+  if (!checkParentLock()) return;
   const amt = parseInt(document.getElementById('gift-amt').value) || 0;
   const d = await apiPost({ action: 'friend', sub: 'send_seeds', nick: fNick, amt });
   if (!d.ok) return toast('❌ ' + d.err);
