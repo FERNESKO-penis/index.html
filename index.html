@@ -797,7 +797,7 @@ async function sendSeeds(nick) {
   STATE.profile = d.profile; syncUI(); viewFriend(nick); toast('✓ Семечки отправлены!');
 }
 async function sendChat(toUid, nick) {
-  const text = document.getElementById('chat-inp').value.trim(); if (!text) return;
+    const text = document.getElementById('chat-inp').value.trim(); if (!text) return;
   await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'chat', sub: 'send', uid: tgUser.id, to: toUid, text }) });
   viewFriend(nick);
 }
