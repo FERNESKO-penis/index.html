@@ -22,8 +22,8 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
 #snow-box,#snow-front{position:fixed;inset:0;pointer-events:none;overflow:hidden}#snow-box{z-index:1}#snow-front{z-index:40}
 .flake{position:absolute;top:-50px;opacity:.92;animation:fall linear infinite}
 @keyframes fall{0%{transform:translateY(-40px) rotate(0deg)}100%{transform:translateY(108vh) rotate(360deg)}}
-#snow-pile{position:fixed;left:0;right:0;bottom:0;height:0px;pointer-events:none;z-index:3;opacity:0;transition:height 1s linear,opacity 1s linear;background:linear-gradient(180deg,rgba(241,245,249,0) 0%,rgba(226,232,240,.14) 38%,rgba(241,245,249,.42) 75%,rgba(248,250,252,.78) 100%)}
-#snow-drift{position:fixed;bottom:9px;left:0;right:0;text-align:center;font-size:17px;font-weight:900;letter-spacing:6px;color:#e0f2fe;text-shadow:0 0 10px rgba(56,189,248,.9),0 0 22px rgba(255,255,255,.85);pointer-events:none;z-index:4;opacity:0;transition:opacity 1s linear}
+#snow-pile{position:fixed;left:0;right:0;bottom:0;height:48px;pointer-events:none;z-index:3;opacity:0;transition:opacity 1s linear;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(241,245,249,.12) 42%,rgba(248,250,252,.44) 76%,rgba(255,255,255,.78) 100%)}
+#snow-drift{position:fixed;bottom:10px;left:0;right:0;text-align:center;font-size:17px;font-weight:900;letter-spacing:6px;color:rgba(248,250,252,.92);text-shadow:0 0 12px rgba(255,255,255,.85),0 0 22px rgba(186,230,253,.7);pointer-events:none;z-index:4;opacity:0;transition:opacity 1s linear}
 .main{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px 14px 50px}
 .scroll{flex:1;overflow-y:auto;padding-bottom:12px}
 .hero{flex-shrink:0;background:linear-gradient(135deg,#2b2227,#1f1f27);border:1px solid #483840;border-radius:16px;padding:14px 16px;margin-bottom:10px}
@@ -638,16 +638,13 @@ async function renderSnow() {
   const imgs = (STATE.snowImgs && STATE.snowImgs.length) ? STATE.snowImgs : new Array();
   if (imgs.length) {
     const cols = await detectPngColors(imgs);
-    if (cols.length === 1) {
-      pile.style.background = 'linear-gradient(180deg,transparent,' + cols[0] + ')';
-      drift.style.color = cols.at(0).replace('0.62', '0.92');
-    } else {
-      pile.style.background = 'linear-gradient(90deg,' + cols.join(',') + ')';
-      drift.style.color = cols.at(0).replace('0.62', '0.92');
-    }
+    const c1 = cols.at(0).replace('0.62', '0.45');
+    pile.style.background = 'linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.12) 42%,' + c1 + ' 78%,rgba(255,255,255,.75) 100%)';
+    drift.style.color = 'rgba(255,255,255,.92)';
+    drift.style.textShadow = '0 0 12px ' + cols.at(0).replace('0.62', '0.9') + ',0 0 20px rgba(255,255,255,.75)';
   } else {
-    pile.style.background = 'linear-gradient(180deg,transparent,rgba(226,232,240,.32) 55%,rgba(248,250,252,.65))';
-    drift.style.color = 'rgba(220,235,255,.85)';
+    pile.style.background = 'linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(241,245,249,.12) 42%,rgba(248,250,252,.44) 76%,rgba(255,255,255,.78) 100%)';
+    drift.style.color = 'rgba(248,250,252,.92)';
   }
 
   for (let i = 0; i < 24; i++) {
@@ -667,16 +664,11 @@ async function renderSnow() {
     (i % 3 === 0 ? b2 : b1).appendChild(el);
   }
 
-    snowProg = 0;
-  pile.style.height = '0px';
-  drift.style.clipPath = 'inset(100% 0 0 0)';
+  snowProg = 0;
   snowGrowTimer = setInterval(() => {
     snowProg = Math.min(1, snowProg + (1 / 240));
-    const pct = Math.round((1 - snowProg) * 100);
-    pile.style.height = Math.round(snowProg * 46) + 'px';
     pile.style.opacity = snowProg.toFixed(2);
-    drift.style.opacity = Math.min(1, snowProg * 1.15).toFixed(2);
-    drift.style.clipPath = 'inset(' + pct + '% 0 0 0)';
+    drift.style.opacity = (snowProg * 0.92).toFixed(2);
     if (snowProg >= 1) clearInterval(snowGrowTimer);
   }, 1000);
 }
