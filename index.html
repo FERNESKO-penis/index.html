@@ -420,12 +420,12 @@ function showBanModal(ban) {
 const m = document.getElementById('ban-modal');
 m.classList.add('open');
 const left = ban && ban.until > 0 ? 'До: ' + new Date(ban.until).toLocaleString('ru-RU') : 'Навсегда';
-document.getElementById('ban-body').innerHTML =
-'⛔' +
-'Доступ ограничен' +
-'Причина: ' + ((ban && ban.reason) || 'Нарушение правил') + '' +
-'' + left + '' +
-'Написать в поддержку';
+  document.getElementById('ban-body').innerHTML =
+    '<div style="text-align:center"><div style="font-size:42px;margin-bottom:8px">⛔</div>' +
+    '<h3 style="font-size:18px;font-weight:900;color:#ef4444">Доступ ограничен</h3>' +
+    '<p style="font-size:13px;color:#d4d4d8;margin:8px 0">Причина: <b>' + ((ban && ban.reason) || 'Нарушение правил') + '</b></p>' +
+    '<div class="pill" style="margin-bottom:12px">' + left + '</div>' +
+    '<a class="btn-grn-soft" href="https://' + 't.me/fernesko_support" target="_blank">Написать в поддержку</a></div>';
 }
   function isPrivileged() {
   return Boolean(STATE.modInfo);
@@ -1017,6 +1017,9 @@ function canPlayGames() {
 }
 
 function openArcade() {
+  if (STATE.hubClosed && !isPrivileged()) {
+    return toast('🛠 Игровой хаб на техработах — скоро откроем!');
+  }
   if (!STATE.profile) return openAuthModal();
   showView('arc-view');
   drawArcade();
