@@ -2001,7 +2001,7 @@ function drawProfile() {
       '<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:7px;margin-top:11px">' +
       '<button class="btn2" style="background:#24242c;border-color:#383844;padding:9px 8px;font-size:12px" onclick="openSeedShop()">' + curHtml(13) + ' ' + T('btnTopup') + '</button>' +
       '<button class="btn2" style="background:#24242c;border-color:' + (STATE.profStyleMode ? '#22c55e' : '#383844') + ';padding:9px 8px;font-size:12px" onclick="STATE.profStyleMode=!STATE.profStyleMode;drawProfile()">' + (STATE.profStyleMode ? T('btnDone') : T('btnStyle')) + '</button></div></div>' +
-      lowerHtml;(String(getTgUser().id) === ADMIN_ID
+            lowerHtml + (String(getTgUser().id) === ADMIN_ID
         ? '<div class="card" style="margin-top:10px;border-color:rgba(245,158,11,.5);background:linear-gradient(135deg,#201b16,#18181d)">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:#fbbf24;font-size:13px">⚙️ Админ-панель владельца</b><span class="pill" style="font-size:10px;color:#22c55e">' + (STATE.isLive ? 'LIVE' : 'DEMO') + '</span></div>' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">' +
