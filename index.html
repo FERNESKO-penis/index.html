@@ -1145,8 +1145,20 @@ function renderPetStageHtml(p, clickable, bgUrl) {
     '<div class="pet-dim" id="pet-dim-box"><div id="pet-dim-txt">🫧 Процесс...</div></div></div>';
 }
 
+function checkTrustLvl(minLvl = 2) {
+  const p = STATE.profile;
+  if (!p) { openAuthModal(); return false; }
+  if (isPrivileged()) return true;
+  const lvl = p.trustLvl || 1;
+  if (lvl >= minLvl) return true;
+  openTrustModal();
+  toast('🛡️ Для этого действия нужен Уровень верификации ' + minLvl + '/3!');
+  return false;
+}
+
 let tapBuf = 0, tapTimer = null;
 function doTap() {
+  if (!checkTrustLvl(2)) return;
   if (!canPlayGames()) return toast('🔒 Игры откроются со стартом сезона!');
   const p = STATE.profile;
   if (!p || p.en <= 0) return toast('⚡ Энергия закончилась!');
@@ -1154,8 +1166,8 @@ function doTap() {
   const pid = (p.pet && p.pet.petId) || 'hamster';
   const pLvls = p.petLvls || {};
   const curLvl = pLvls[pid] || p.tapLvl || 1;
-  const mult = 1 + (curLvl - 1) * 0.5;
-  const vipM = (p.vipUntil || 0) > Date.now() ? 2 : 1;
+  const mult = 0.2 + (curLvl - 1) * 0.1;
+  const vipM = (p.vipUntil || 0) > Date.now() ? 1.5 : 1;
   p.seeds = Math.round(((p.seeds || 0) + mult * vipM) * 10) / 10;
   document.getElementById('arc-bal').innerHTML = curHtml(13) + ' ' + Math.floor(p.seeds);
   const enEl = document.getElementById('tap-en');
@@ -1168,10 +1180,12 @@ function doTap() {
     const cnt = tapBuf; tapBuf = 0;
     const d = await apiPost({ action: 'tap', taps: cnt, petId: pid });
     if (d.ok) { STATE.profile = d.profile; if (d.top10) STATE.top10 = d.top10; syncUI(); }
+    else if (d.err) toast('⚠️ ' + d.err);
   }, 450);
 }
 
 async function petAct(sub, extra = {}) {
+  if (sub !== 'rename' && !checkTrustLvl(2)) return;
   if (!canPlayGames()) return toast('🔒 Сезон игр скоро откроется!');
   const dim = document.getElementById('pet-dim-box');
   const dimTxt = document.getElementById('pet-dim-txt');
@@ -1696,39 +1710,51 @@ function drawProfile() {
   if (STATE.profTab === 'main') {
     const avaHtml = (p.ava && p.ava.startsWith('http')) ? '<img src="' + p.ava + '">' : (p.ava || '🐹');
     const fpColor = STATE.fpassColor || '#f59e0b';
-    const fpLvl = Math.min(14, Math.max(1, p.fpassLvl || 1));
+    const fpLvl = Math.min(21, Math.max(1, p.fpassLvl || 1));
+    const fpXp = p.fpassXp || 0;
     const fpClaimed = p.fpassClaimed || new Array();
+    const tLvl = isPrivileged() ? 3 : (p.trustLvl || 1);
+    const tColor = tLvl === 3 ? '#facc15' : (tLvl === 2 ? '#22c55e' : '#38bdf8');
     const daysArr = new Array();
-    for (let d = 1; d <= 14; d++) {
+
+    for (let d = 1; d <= 21; d++) {
       const cfg = (STATE.fpassDays || new Array()).find(x => x.day === d) || {};
-      const freeTxt = cfg.freeName || (d === 14 ? '🧥 Базовый сет' : '+' + (d * 25) + ' сем.');
-      const premTxt = cfg.premName || (d === 14 ? '👑 Элит сет' : '+' + (d * 60) + ' сем.');
+      const defFree = d === 21 ? '+250 сем.' : (d === 20 ? '🧥 Новая коллекция' : (d === 15 ? '👕 Майка с питомцем' : (d === 10 ? '🎟 Промо + 250 сем.' : (d === 5 ? '🎅 Шапка сезона' : '+' + (30 + d * 10) + ' сем.'))));
+      const defPrem = d === 21 ? '+500 сем.' : (d === 20 ? '👑 Элит сет + Комната' : (d === 15 ? '🦊 Новый питомец' : (d === 10 ? '✨ Сезон. косметика' : (d === 5 ? '⚡ Титул сезона' : '+' + (80 + d * 20) + ' сем.'))));
+      const freeTxt = cfg.freeName || defFree;
+      const premTxt = cfg.premName || defPrem;
+      const freeImg = cfg.freeImg ? '<img src="' + imgSrc(cfg.freeImg) + '" style="width:22px;height:22px;object-fit:contain;display:block;margin:0 auto 2px">' : '';
+      const premImg = cfg.premImg ? '<img src="' + imgSrc(cfg.premImg) + '" style="width:22px;height:22px;object-fit:contain;display:block;margin:0 auto 2px">' : '';
       const isOk = d <= fpLvl;
       const gotF = fpClaimed.includes('f_' + d);
       const gotP = fpClaimed.includes('p_' + d);
+      const xpLbl = d === 21 ? '∞ Фарм 550 XP' : (d < fpLvl ? '✓ Пройдено' : (d === fpLvl ? fpXp + ' / 550 XP' : '550 XP'));
+
       daysArr.push(
-        '<div class="fp-day" style="width:72px;padding:4px;border-color:' + (isOk ? fpColor : '#2e2e36') + '">' +
-        '<div style="font-size:9px;font-weight:900;color:' + fpColor + ';margin-bottom:3px">ДЕНЬ ' + d + '</div>' +
-        '<div onclick="claimFpass(' + d + ',\'prem\')" style="background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.35);border-radius:6px;padding:3px 2px;font-size:8.5px;margin-bottom:3px;opacity:' + (gotP ? '.45' : '1') + '">👑 ' + premTxt + (gotP ? ' ✓' : '') + '</div>' +
-        '<div onclick="claimFpass(' + d + ',\'free\')" style="background:#1c1c22;border:1px solid #32323d;border-radius:6px;padding:3px 2px;font-size:8.5px;opacity:' + (gotF ? '.45' : '1') + '">🎁 ' + freeTxt + (gotF ? ' ✓' : '') + '</div></div>'
+        '<div class="fp-day" style="width:102px;padding:7px 6px;border-color:' + (isOk ? fpColor : '#2e2e36') + '">' +
+        '<div style="font-size:10px;font-weight:900;color:' + fpColor + ';margin-bottom:5px">' + (d === 21 ? 'ДЕНЬ 21 ∞' : 'ДЕНЬ ' + d) + '</div>' +
+        '<div onclick="openFpassPreview(' + d + ',\'prem\')" style="background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.35);border-radius:7px;padding:5px 3px;font-size:10px;margin-bottom:5px;opacity:' + (gotP ? '.45' : '1') + '">' + premImg + '👑 ' + premTxt + (gotP ? ' ✓' : '') + '</div>' +
+        '<div onclick="openFpassPreview(' + d + ',\'free\')" style="background:#1c1c22;border:1px solid #32323d;border-radius:7px;padding:5px 3px;font-size:10px;margin-bottom:5px;opacity:' + (gotF ? '.45' : '1') + '">' + freeImg + '🎁 ' + freeTxt + (gotF ? ' ✓' : '') + '</div>' +
+        '<div style="font-size:9px;font-weight:800;color:' + (d === fpLvl ? '#38bdf8' : '#71717a') + ';background:#18181d;border-radius:5px;padding:2px 3px">' + xpLbl + '</div></div>'
       );
     }
 
-    const tasks = (STATE.dailyTasks && STATE.dailyTasks.length) ? STATE.dailyTasks : [
-      { id: 't1', n: 'Сделать 50 тапов в тапалке', r: '+100 XP' },
-      { id: 't2', n: 'Покормить или помыть питомца', r: '+100 XP' },
-      { id: 't3', n: 'Сыграть 1 партию в Дурака или Сапёра', r: '+150 XP' },
-      { id: 't4', n: 'Открыть ежедневный кейс', r: '+100 XP' },
-      { id: 't5', n: 'Поставить в CRASH', r: '+100 XP' }
+    const tasks = (p.dailyList && p.dailyList.length) ? p.dailyList : [
+      { id: 't1', n: 'Сделать 50 тапов в тапалке', r: '+100 XP', done: false },
+      { id: 't2', n: 'Покормить или напоить питомца', r: '+100 XP', done: false },
+      { id: 't3', n: 'Помыть или уложить питомца спать', r: '+100 XP', done: false },
+      { id: 't4', n: 'Открыть ежедневный кейс', r: '+100 XP', done: false },
+      { id: 't5', n: 'Написать другу или заглянуть на рынок', r: '+100 XP', done: false },
+      { id: 't6', n: 'Сыграть партию в Дурака или Сапёра', r: '+150 XP', done: false },
+      { id: 't7', n: 'Забрать выигрыш в CRASH от 1.50x', r: '+150 XP', done: false }
     ];
 
-    b.style.display = 'flex';
-    b.style.flexDirection = 'column';
     b.innerHTML =
-      '<div class="card bg-' + (p.bg || 'default') + '" style="margin-bottom:8px">' +
+      '<div class="card bg-' + (p.bg || 'default') + '" style="margin-bottom:10px">' +
       '<div style="display:flex;align-items:center;gap:12px">' +
       '<div class="ava fr-' + (p.frame || 'none') + '">' + avaHtml + '</div>' +
       '<div style="min-width:0;flex:1"><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><b class="gr-' + (p.nickGrad || 'none') + '" style="font-size:17px">' + p.nick + '</b>' +
+      '<span class="pill" onclick="openTrustModal()" style="color:' + tColor + ';border-color:' + tColor + ';font-size:10px;cursor:pointer">🛡️ Ур. ' + tLvl + '/3</span>' +
       (vip ? '<span class="pill" style="color:#facc15;font-size:10px">👑 VIP</span>' : '') +
       (p.role ? '<span class="pill" style="color:#38bdf8;font-size:10px">' + p.role + '</span>' : '') +
       (p.title ? '<span class="pill" style="color:' + (p.titleColor || '#38bdf8') + ';font-size:10px">' + p.title + '</span>' : '') + '</div>' +
@@ -1737,22 +1763,23 @@ function drawProfile() {
       '<button class="btn2" style="background:#24242c;border-color:#383844;padding:9px 8px;font-size:12px" onclick="openSeedShop()">' + curHtml(13) + ' Пополнить / VIP</button>' +
       '<button class="btn2" style="background:#24242c;border-color:#383844;padding:9px 8px;font-size:12px" onclick="openFriendsModal()">👥 Друзья</button></div></div>' +
 
-      '<div style="margin-top:auto">' +
-      '<div class="card" style="margin-bottom:8px;padding:9px 10px;border-color:' + fpColor + '">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
-      '<div><b style="font-size:14px;color:' + fpColor + '">⚡ F-PASS · Сезон (21 дн.)</b><div style="font-size:10px;color:#a1a1aa">День ' + fpLvl + ' из 14 · Листай вправо →</div></div>' +
-      (p.fpassPaid ? '<span class="pill" style="color:#facc15;font-size:10px">👑 ПРЕМИУМ</span>' : '<button class="buy" style="width:auto;margin:0;padding:5px 9px;font-size:11px;background:' + fpColor + ';color:#111" onclick="buyFpass()">Купить 99 ₽</button>') + '</div>' +
+      '<div class="card" style="margin-bottom:10px;border-color:' + fpColor + '">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+      '<div><b style="font-size:15px;color:' + fpColor + '">⚡ F-PASS · Сезон (21 дн.)</b><div style="font-size:10px;color:#a1a1aa">Уровень ' + fpLvl + ' из 20 · Прогресс: ' + fpXp + ' / 550 XP</div></div>' +
+      (p.fpassPaid ? '<span class="pill" style="color:#facc15;font-size:10px">👑 ПРЕМИУМ</span>' : '<button class="buy" style="width:auto;margin:0;padding:6px 10px;font-size:11px;background:' + fpColor + ';color:#111" onclick="buyFpass()">Купить 99 ₽</button>') + '</div>' +
       '<div class="fp-track">' + daysArr.join('') + '</div>' +
-      '<div style="font-size:10px;font-weight:800;margin:4px 0 2px">📋 Ежедневные задания (5 из 30):</div>' +
-      tasks.map(t => '<div style="display:flex;justify-content:space-between;font-size:10px;padding:2px 0;border-bottom:1px solid #26262c"><span>• ' + t.n + '</span><b style="color:' + fpColor + '">' + t.r + '</b></div>').join('') +
-      '</div>' +
+      '<div style="font-size:11px;font-weight:800;margin:6px 0 4px">📋 Ежедневные задания (7 из 30 · до 800 XP/день):</div>' +
+      tasks.map(t => '<div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid #26262c;opacity:' + (t.done ? '.5' : '1') + '"><span>' + (t.done ? '✅ ' : '• ') + t.n + '</span><b style="color:' + fpColor + '">' + t.r + '</b></div>').join('') +
+      '<div style="font-size:10px;color:#a1a1aa;margin-top:6px">На 21-м уровне за каждые 550 XP начисляется +250 семечек (+500 в VIP).</div></div>' +
 
       '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">' +
       '<button class="btn2" style="font-size:10px;padding:9px 4px" onclick="openParentModal()">' + (isParentLocked() ? '🔐 Род. контр.' : '🛡️ Род. контр.') + '</button>' +
       '<button class="btn2" style="font-size:10px;padding:9px 4px;border-color:rgba(56,189,248,.4);color:#7dd3fc" onclick="openApkModal()">📲 Скачать APK</button>' +
-      '<button class="btn2" style="font-size:10px;padding:9px 4px" onclick="openSafetyModal()">📖 Справочник</button></div></div>';
+      '<button class="btn2" style="font-size:10px;padding:9px 4px" onclick="openSafetyModal()">📖 Справочник</button></div>';
     return;
   }
+
+
 
 if (STATE.profTab === 'wardrobe') {
     const cols = STATE.petCols || new Array();
@@ -1876,6 +1903,71 @@ async function claimFpass(day, track) {
   if (!d.ok) return toast('⚠️ ' + (d.err || 'Награда пока недоступна'));
   STATE.profile = d.profile; syncUI(); drawProfile();
   toast('🎁 Награда за День ' + day + ' получена!');
+}
+function openTrustModal() {
+  const p = STATE.profile || {};
+  const tLvl = isPrivileged() ? 3 : (p.trustLvl || 1);
+  const regTs = p.createdAt || Date.now();
+  const leftMs = Math.max(0, 300000 - (Date.now() - regTs));
+  const mm = String(Math.floor(leftMs / 60000)).padStart(2, '0');
+  const ss = String(Math.floor((leftMs % 60000) / 1000)).padStart(2, '0');
+  const timeOk = leftMs === 0;
+  const subOk = Boolean(p.subChannel);
+  const refsCnt = (p.refs || new Array()).length;
+
+  const m = document.getElementById('info-modal');
+  m.classList.add('open');
+  document.getElementById('info-body').innerHTML =
+    '<h3 style="font-size:16px;font-weight:900;margin-bottom:6px">🛡️ Верификация аккаунта (' + tLvl + '/3)</h3>' +
+    '<p style="font-size:11px;color:#a1a1aa;line-height:1.35;margin-bottom:10px">Пока вы на 1-м уровне, вы можете свободно осмотреть все мини-игры, питомца и витрину. Для активации игр и P2P-рынка выполните 2 простых шага:</p>' +
+
+    '<div style="background:#111114;border:1px solid #292932;border-radius:11px;padding:9px;margin-bottom:8px;font-size:12px">' +
+    '<div style="font-weight:800;color:#38bdf8;margin-bottom:5px">Уровень 2 · Доступ к играм и P2P-рынку:</div>' +
+    '<div style="margin-bottom:4px">' + (subOk ? '✅' : '⏳') + ' Подписка на канал <b>@fernesko</b></div>' +
+    '<div>' + (timeOk ? '✅' : '⏳') + ' Провести в боте 5 минут: <b>' + (timeOk ? 'Выполнено!' : 'осталось ' + mm + ':' + ss) + '</b></div>' +
+    (tLvl < 2 ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><a class="btn2" href="https://' + 't.me/fernesko" target="_blank" style="text-align:center;text-decoration:none">Подписаться ↗</a><button class="buy" style="margin:0;padding:8px;font-size:11px" onclick="verifyTrustStep()">🔄 Проверить</button></div>' : '<div style="color:#22c55e;font-size:11px;font-weight:800;margin-top:5px">✓ Уровень 2 активен!</div>') +
+    '</div>' +
+
+    '<div style="background:#111114;border:1px solid #292932;border-radius:11px;padding:9px;margin-bottom:10px;font-size:12px">' +
+    '<div style="font-weight:800;color:#facc15;margin-bottom:4px">Уровень 3 · Повышенные ставки, титул и комиссия 5%:</div>' +
+    '<div>' + (refsCnt >= 1 ? '✅' : '⏳') + ' Пригласить 1 друга по рефералке (' + refsCnt + '/1)</div>' +
+    '<div style="font-size:10px;color:#a1a1aa;margin-top:3px">Настроить награду за друга (семечки или промокод 5%) можно во вкладке «🤝 Рефы».</div>' +
+    '</div>' +
+    '<button class="btn2" style="width:100%" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">Закрыть</button>';
+}
+
+async function verifyTrustStep() {
+  const d = await apiPost({ action: 'verify_trust' });
+  if (!d.ok) return toast('⏳ ' + (d.err || 'Условия пока не выполнены'));
+  STATE.profile = d.profile;
+  syncUI();
+  drawProfile();
+  openTrustModal();
+  toast('🎉 Поздравляем! Уровень верификации повышен до ' + d.profile.trustLvl + '/3!');
+}
+
+function openFpassPreview(day, track) {
+  const p = STATE.profile || {};
+  const cfg = (STATE.fpassDays || new Array()).find(x => x.day === day) || {};
+  const isPrem = track === 'prem';
+  const defFree = day === 21 ? '+250 семечек (бонус)' : (day === 20 ? 'Новая коллекция одежды' : (day === 15 ? 'Майка с принтом нового питомца' : (day === 10 ? 'Случайный промокод + 250 семечек' : (day === 5 ? 'Лимитированный головной убор' : '+' + (30 + day * 10) + ' семечек'))));
+  const defPrem = day === 21 ? '+500 семечек (VIP бонус)' : (day === 20 ? 'Элитная коллекция + Комната' : (day === 15 ? 'Новый эксклюзивный питомец' : (day === 10 ? 'Эксклюзивная косметика профиля' : (day === 5 ? 'Светящийся титул сезона' : '+' + (80 + day * 20) + ' семечек'))));
+  const title = isPrem ? (cfg.premName || defPrem) : (cfg.freeName || defFree);
+  const desc = isPrem ? (cfg.premDesc || 'Эксклюзивная награда платной ветки F-PASS за достижение ' + day + ' уровня.') : (cfg.freeDesc || 'Бесплатная награда F-PASS за достижение ' + day + ' уровня.');
+  const imgUrl = isPrem ? cfg.premImg : cfg.freeImg;
+  const media = imgUrl ? '<img src="' + imgSrc(imgUrl) + '" style="width:110px;height:110px;object-fit:contain;margin:0 auto 10px;display:block">' : '<div style="font-size:48px;margin-bottom:8px">' + (isPrem ? '👑' : '🎁') + '</div>';
+  const canClaim = (p.fpassLvl || 1) >= day && (!isPrem || p.fpassPaid);
+
+  const m = document.getElementById('info-modal');
+  m.classList.add('open');
+  document.getElementById('info-body').innerHTML =
+    '<div style="text-align:center">' + media +
+    '<div class="pill" style="color:' + (isPrem ? '#facc15' : '#38bdf8') + ';margin-bottom:6px">' + (isPrem ? '👑 VIP-награда · День ' + day : '🎁 Бесплатная награда · День ' + day) + '</div>' +
+    '<h3 style="font-size:17px;font-weight:900;margin-bottom:6px">' + title + '</h3>' +
+    '<p style="font-size:12px;color:#d4d4d8;line-height:1.4;margin-bottom:12px">' + desc + '</p>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+    '<button class="btn2" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">Закрыть</button>' +
+    '<button class="buy" style="margin:0;opacity:' + (canClaim ? '1' : '.5') + '" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\');claimFpass(' + day + ',\'' + track + '\')">' + (canClaim ? 'Забрать приз' : 'Недоступно') + '</button></div></div>';
 }
 
 async function buyPetItem(itemId) {
