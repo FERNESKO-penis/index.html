@@ -22,11 +22,11 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
 #snow-box,#snow-front{position:fixed;inset:0;pointer-events:none;overflow:hidden}#snow-box{z-index:1}#snow-front{z-index:40}
 .flake{position:absolute;top:-50px;opacity:.92;animation:fall linear infinite}
 @keyframes fall{0%{transform:translateY(-40px) rotate(0deg)}100%{transform:translateY(108vh) rotate(360deg)}}
-#snow-pile{position:fixed;left:0;right:0;bottom:0;height:36px;pointer-events:none;z-index:3;opacity:0;transition:opacity 1s linear;background:linear-gradient(180deg,transparent,rgba(226,232,240,.32) 55%,rgba(248,250,252,.65))}
-#snow-drift{position:fixed;bottom:7px;left:0;right:0;text-align:center;font-size:17px;font-weight:900;letter-spacing:6px;color:rgba(220,235,255,.85);text-shadow:0 0 14px rgba(186,230,253,.7);pointer-events:none;z-index:4;opacity:0;transition:opacity 1s linear}
-.main{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px 14px 38px}
+#snow-pile{position:fixed;left:0;right:0;bottom:0;height:0px;pointer-events:none;z-index:3;opacity:0;transition:height 1s linear,opacity 1s linear;background:linear-gradient(180deg,rgba(241,245,249,0) 0%,rgba(226,232,240,.14) 38%,rgba(241,245,249,.42) 75%,rgba(248,250,252,.78) 100%)}
+#snow-drift{position:fixed;bottom:9px;left:0;right:0;text-align:center;font-size:17px;font-weight:900;letter-spacing:6px;color:#e0f2fe;text-shadow:0 0 10px rgba(56,189,248,.9),0 0 22px rgba(255,255,255,.85);pointer-events:none;z-index:4;opacity:0;transition:opacity 1s linear}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px 14px 50px}
 .scroll{flex:1;overflow-y:auto;padding-bottom:12px}
-.hero{flex-shrink:0;background:linear-gradient(135deg,#201b1e,#17171c);border:1px solid #352c32;border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.hero{flex-shrink:0;background:linear-gradient(135deg,#2b2227,#1f1f27);border:1px solid #483840;border-radius:16px;padding:14px 16px;margin-bottom:10px}
 .hero h1{font-size:16px;color:#fbbf24;margin-bottom:3px}.hero p{font-size:12px;color:#a1a1aa}
 .pl-card{flex-shrink:0;background:#18181d;border:1px solid #292932;border-radius:14px;padding:11px 13px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pl-t{font-size:13px;font-weight:800}.pl-s{font-size:11px;color:#a1a1aa;margin-top:2px;line-height:1.25}.pl-s b{color:#fbbf24}
@@ -667,14 +667,20 @@ async function renderSnow() {
     (i % 3 === 0 ? b2 : b1).appendChild(el);
   }
 
-  snowProg = 0;
+    snowProg = 0;
+  pile.style.height = '0px';
+  drift.style.clipPath = 'inset(100% 0 0 0)';
   snowGrowTimer = setInterval(() => {
     snowProg = Math.min(1, snowProg + (1 / 240));
+    const pct = Math.round((1 - snowProg) * 100);
+    pile.style.height = Math.round(snowProg * 46) + 'px';
     pile.style.opacity = snowProg.toFixed(2);
-    drift.style.opacity = (snowProg * 0.85).toFixed(2);
+    drift.style.opacity = Math.min(1, snowProg * 1.15).toFixed(2);
+    drift.style.clipPath = 'inset(' + pct + '% 0 0 0)';
     if (snowProg >= 1) clearInterval(snowGrowTimer);
   }, 1000);
 }
+  
 function showView(id) {
   ['home-view', 'cat-view', 'rev-view', 'arc-view', 'prof-view', 'chat-view'].forEach(v => {
     const el = document.getElementById(v);
@@ -731,6 +737,53 @@ function setCat(cid) {
   drawItems();
 }
 
+function renderGameHistory(gid) {
+  const ords = ((STATE.profile && STATE.profile.orders) || new Array()).filter(o => o.game === gid);
+  if (!ords.length) return '';
+  return '<div class="card" style="margin-top:10px"><div style="font-size:12px;font-weight:900;margin-bottom:6px">📜 Ваша история пополнений</div>' +
+    ords.slice(0, 5).map(o =>
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #26262c;font-size:11px">' +
+      '<div><b>' + o.items + '</b><div style="color:#71717a">' + o.date + '</div></div>' +
+      '<div style="text-align:right"><b style="color:#38bdf8">' + fmtMoney(o.total) + '</b><div style="color:#22c55e;font-size:10px">' + o.status + '</div></div></div>'
+    ).join('') + '</div>';
+}
+
+function liveCalcUpdate(gid, mult) {
+  const inp = document.getElementById('live-calc-inp');
+  const val = Math.max(1, parseInt(inp && inp.value) || 0);
+  STATE.calcVal = val;
+  if (gid === 'stars') {
+    const rub = Math.max(1, Math.ceil(val * 1.68));
+    const pEl = document.getElementById('live-price-lbl');
+    const bEl = document.getElementById('live-pay-btn');
+    if (pEl) pEl.textContent = fmtMoney(rub);
+    if (bEl) {
+      bEl.textContent = '💳 Оплатить ' + fmtMoney(rub) + ' и получить ' + val + ' ⭐';
+      bEl.setAttribute('onclick', 'buyStarsDirect(' + rub + ',' + val + ')');
+    }
+  } else if (gid === 'steam') {
+    const rub = Math.max(15, Math.ceil(val * mult));
+    const sym = document.getElementById('live-sym-lbl').textContent;
+    const pEl = document.getElementById('live-price-lbl');
+    const bEl = document.getElementById('live-pay-btn');
+    if (pEl) pEl.textContent = fmtMoney(rub);
+    if (bEl) {
+      bEl.textContent = '💳 Оплатить ' + fmtMoney(rub) + ' и пополнить';
+      bEl.setAttribute('onclick', 'buySteamDirect(' + rub + ',\'' + val + ' ' + sym + '\')');
+    }
+  } else if (gid === 'br') {
+    const rub = Math.max(1, Math.ceil(val * 1.1));
+    const pEl = document.getElementById('live-price-lbl');
+    const bEl = document.getElementById('live-add-btn');
+    if (pEl) pEl.textContent = fmtMoney(rub);
+    if (bEl) bEl.setAttribute('onclick', 'addBrCalc(' + val + ',' + rub + ')');
+  } else {
+    const rub = Math.ceil(val * mult);
+    const pEl = document.getElementById('live-price-lbl');
+    if (pEl) pEl.textContent = fmtMoney(rub);
+  }
+}
+
 function drawItems() {
   const gid = STATE.game;
   const cb = document.getElementById('calc-box');
@@ -745,19 +798,19 @@ function drawItems() {
       '<button class="btn2" style="' + (mode === 'st' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.starsTab=\'st\';drawItems()">⭐ Звёзды (своё кол-во)</button>' +
       '<button class="btn2" style="' + (mode === 'pr' ? 'border-color:#fbbf24;color:#fbbf24' : '') + '" onclick="STATE.starsTab=\'pr\';drawItems()">👑 Telegram Premium</button></div>' +
       (mode === 'st'
-        ? '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>Количество звёзд (от 50):</span><span style="color:#38bdf8;font-size:15px">' + fmtMoney(rub) + '</span></div>' +
-          '<div class="calc-r"><input type="number" style="flex:1" value="' + val + '" min="50" onchange="STATE.calcVal=Math.max(50,parseInt(this.value)||100);drawItems()"><span style="font-weight:900;color:#fbbf24">⭐</span></div>' +
+        ? '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>Количество звёзд (от 50):</span><span id="live-price-lbl" style="color:#38bdf8;font-size:15px">' + fmtMoney(rub) + '</span></div>' +
+          '<div class="calc-r"><input type="number" id="live-calc-inp" style="flex:1" value="' + val + '" min="50" oninput="liveCalcUpdate(\'stars\',1.68)"><span style="font-weight:900;color:#fbbf24">⭐</span></div>' +
           '<input class="inp" id="st-user" placeholder="Введите @username получателя" style="margin-top:8px">' +
-          '<button class="buy" onclick="buyStarsDirect(' + rub + ',' + val + ')">💳 Оплатить ' + fmtMoney(rub) + ' и получить ' + val + ' ⭐</button>'
+          '<button class="buy" id="live-pay-btn" onclick="buyStarsDirect(' + rub + ',' + val + ')">💳 Оплатить ' + fmtMoney(rub) + ' и получить ' + val + ' ⭐</button>'
         : '<div style="font-size:12px;color:#a1a1aa">Выберите подходящий срок подписки Telegram Premium ниже:</div>') +
       '</div>';
 
-    if (mode === 'st') { box.innerHTML = ''; return; }
+    if (mode === 'st') { box.innerHTML = '<div style="grid-column:1/-1">' + renderGameHistory('stars') + '</div>'; return; }
     const prList = allItems().filter(x => x.g === 'stars' && x.c === 'pr');
     box.innerHTML = prList.map(it =>
       '<div class="card"><div class="emoji-box">' + (it.e || '👑') + '</div><div class="title">' + it.n + '</div>' +
       '<div class="bot"><div class="price">' + fmtMoney(it.p) + '</div><button class="add" onclick="addCart(\'' + it.id + '\')">+</button></div></div>'
-    ).join('');
+    ).join('') + '<div style="grid-column:1/-1">' + renderGameHistory('stars') + '</div>';
     return;
   }
 
@@ -778,29 +831,30 @@ function drawItems() {
     ).join('');
 
     cb.innerHTML = '<div class="calc">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800"><span>🎮 Пополнение Steam по логину</span><span style="color:#38bdf8;font-size:15px">' + fmtMoney(rub) + '</span></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800"><span>🎮 Пополнение Steam по логину</span><span id="live-price-lbl" style="color:#38bdf8;font-size:15px">' + fmtMoney(rub) + '</span></div>' +
       '<div style="display:flex;gap:5px;margin-top:8px;overflow-x:auto">' + tabsHtml + '</div>' +
-      '<div class="calc-r"><input type="number" style="flex:1" value="' + val + '" min="1" onchange="STATE.calcVal=Math.max(1,parseInt(this.value)||100);drawItems()"><span style="font-weight:900;color:#fbbf24">' + rObj.sym + '</span></div>' +
+      '<div class="calc-r"><input type="number" id="live-calc-inp" style="flex:1" value="' + val + '" min="1" oninput="liveCalcUpdate(\'steam\',' + rObj.mult + ')"><span id="live-sym-lbl" style="font-weight:900;color:#fbbf24">' + rObj.sym + '</span></div>' +
       '<input class="inp" id="st-login" placeholder="Введите ЛОГИН входа в Steam (не ник!)" style="margin-top:8px">' +
       '<div style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);border-radius:10px;padding:8px;font-size:11px;color:#fca5a5;line-height:1.3;margin-bottom:8px">⚠️ <b>Внимание!</b> Указывайте именно <b>логин аккаунта Steam</b>, а не никнейм профиля. При ошибке в логине средства уйдут другому человеку — <b>возврат средств невозможен!</b></div>' +
-      '<button class="buy" onclick="buySteamDirect(' + rub + ',\'' + val + ' ' + rObj.sym + '\')">💳 Оплатить ' + fmtMoney(rub) + ' и пополнить</button></div>';
+      '<button class="buy" id="live-pay-btn" onclick="buySteamDirect(' + rub + ',\'' + val + ' ' + rObj.sym + '\')">💳 Оплатить ' + fmtMoney(rub) + ' и пополнить</button></div>' +
+      renderGameHistory('steam');
     box.innerHTML = '';
     return;
   }
 
   if (gid === 'br') {
     const bc = Math.max(50, STATE.calcVal || 500);
-    const rub = Math.max(50, Math.ceil(bc * 0.98));
+    const rub = Math.max(55, Math.ceil(bc * 1.1));
     cb.innerHTML = '<div class="calc">' +
-      '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>🐻 Калькулятор Black Coins (в X2 ×2)</span><span style="color:#38bdf8">' + fmtMoney(rub) + '</span></div>' +
-      '<div class="calc-r"><input type="number" style="flex:1" value="' + bc + '" min="50" onchange="STATE.calcVal=Math.max(50,parseInt(this.value)||500);drawItems()">' +
-      '<button class="buy" style="width:auto;margin:0;padding:9px 14px" onclick="addBrCalc(' + bc + ',' + rub + ')">+ В корзину</button></div></div>';
+      '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>🐻 Калькулятор Black Coins (в X2 ×2)</span><span id="live-price-lbl" style="color:#38bdf8">' + fmtMoney(rub) + '</span></div>' +
+      '<div class="calc-r"><input type="number" id="live-calc-inp" style="flex:1" value="' + bc + '" min="50" oninput="liveCalcUpdate(\'br\',1.1)">' +
+      '<button class="buy" id="live-add-btn" style="width:auto;margin:0;padding:9px 14px" onclick="addBrCalc(' + bc + ',' + rub + ')">+ В корзину</button></div></div>';
   } else {
     const calc = (STATE.customCalcs || {})[gid];
     if (calc && calc.rate) {
       const val = STATE.calcVal || calc.min || 100;
       const rub = Math.ceil(val * calc.rate);
-      cb.innerHTML = '<div class="calc"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>🧮 Калькулятор (' + (calc.unit || 'валюты') + ')</span><span style="color:#38bdf8">' + fmtMoney(rub) + '</span></div><div class="calc-r"><input type="number" style="flex:1" value="' + val + '" min="' + (calc.min || 1) + '" onchange="STATE.calcVal=Math.max(' + (calc.min || 1) + ',parseInt(this.value)||0);drawItems()"><button class="buy" style="width:auto;margin:0;padding:9px 14px" onclick="addCalc(\'' + gid + '\')">+ В корзину</button></div></div>';
+      cb.innerHTML = '<div class="calc"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>🧮 Калькулятор (' + (calc.unit || 'валюты') + ')</span><span id="live-price-lbl" style="color:#38bdf8">' + fmtMoney(rub) + '</span></div><div class="calc-r"><input type="number" id="live-calc-inp" style="flex:1" value="' + val + '" min="' + (calc.min || 1) + '" oninput="liveCalcUpdate(\'' + gid + '\',' + calc.rate + ')"><button class="buy" style="width:auto;margin:0;padding:9px 14px" onclick="addCalc(\'' + gid + '\')">+ В корзину</button></div></div>';
     } else cb.innerHTML = '';
   }
 
@@ -819,6 +873,7 @@ function drawItems() {
       '<div class="bot"><div class="price">' + fmtMoney(it.p) + '</div><button class="add" onclick="addCart(\'' + it.id + '\')">+</button></div></div>';
   }).join('');
 }
+
 async function buyStarsDirect(rub, starsCnt) {
   if (!checkParentLock()) return;
   if (!STATE.profile) return openAuthModal();
@@ -1148,7 +1203,7 @@ function drawArcade() {
   const open = canPlayGames();
   const lockBanner = open ? '' : '<div style="background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);border-radius:12px;padding:8px 10px;font-size:11px;color:#fbbf24;margin-bottom:8px;text-align:center">🔒 <b>Режим витрины:</b> сезон игр скоро откроется!</div>';
 
-  if (STATE.arcTab === 'pet') {
+    if (STATE.arcTab === 'pet') {
     const pet = p.pet || {};
     const rm = STATE.petRoom || 'hall';
     const hyg = Math.round(((pet.clean ?? 100) + (pet.toilet ?? 100)) / 2);
@@ -1165,34 +1220,37 @@ function drawArcade() {
     let roomHtml = '';
     if (rm === 'kitchen') {
       const foods = STATE.petFoods || new Array();
-      roomHtml = '<div style="display:flex;gap:6px;overflow-x:auto;padding-top:6px">' + foods.map(f =>
+      roomHtml = '<div style="display:flex;gap:6px;overflow-x:auto;align-items:center;height:42px">' + foods.map(f =>
         '<button class="btn2" style="flex-shrink:0;padding:7px 10px;font-size:11px" onclick="petAct(\'feed\',{foodId:\'' + f.id + '\'})">' + (f.e || '🌻') + ' ' + f.n + ' (' + curHtml(11) + ' ' + f.p + ')</button>'
       ).join('') + '</div>';
     } else if (rm === 'bath') {
-      roomHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">' +
-        '<button class="buy" style="margin:0;padding:9px;font-size:12px;background:#38bdf8;color:#0f172a" onclick="petAct(\'wash\')">🚿 Душ (' + curHtml(11) + ' 15)</button>' +
-        '<button class="buy" style="margin:0;padding:9px;font-size:12px;background:#a855f7;color:#fff" onclick="petAct(\'toilet\')">🚽 Туалет (Бесплатно)</button></div>';
+      roomHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;height:42px">' +
+        '<button class="buy" style="margin:0;padding:8px;font-size:12px;background:#38bdf8;color:#0f172a" onclick="petAct(\'wash\')">🚿 Душ (' + curHtml(11) + ' 15)</button>' +
+        '<button class="buy" style="margin:0;padding:8px;font-size:12px;background:#a855f7;color:#fff" onclick="petAct(\'toilet\')">🚽 Туалет (Бесплатно)</button></div>';
     } else if (rm === 'sleep') {
-      roomHtml = '<div style="margin-top:6px"><button class="buy" style="margin:0;padding:9px;font-size:12px;background:#6366f1;color:#fff" onclick="petAct(\'sleep\')">' + (pet.sleeping ? '☀️ Разбудить питомца' : '🌙 Уложить спать') + '</button></div>';
+      roomHtml = '<div style="display:flex;align-items:center;height:42px"><button class="buy" style="margin:0;padding:8px;font-size:12px;background:#6366f1;color:#fff" onclick="petAct(\'sleep\')">' + (pet.sleeping ? '☀️ Разбудить питомца' : '🌙 Уложить спать') + '</button></div>';
     } else {
-      roomHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">' +
-        '<button class="btn2" onclick="petAct(\'play\')">🎾 Поиграть (' + curHtml(11) + ' 10)</button>' +
-        '<button class="btn2" onclick="openProfTabDirect(\'wardrobe\')">🧥 Гардероб и Комнаты</button></div>';
+      roomHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;height:42px">' +
+        '<button class="btn2" style="padding:8px" onclick="petAct(\'play\')">🎾 Поиграть (' + curHtml(11) + ' 10)</button>' +
+        '<button class="btn2" style="padding:8px" onclick="openProfTabDirect(\'wardrobe\')">🧥 Гардероб и Комнаты</button></div>';
     }
 
     b.innerHTML = lockBanner +
       '<div class="full-card">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>🐾 ' + (pet.name || 'Питомец') + '</b><span style="font-size:10px;color:#a1a1aa">Уход и гардероб</span></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+      '<div onclick="openRenamePet()" style="cursor:pointer;display:flex;align-items:center;gap:5px"><b>🐾 ' + (pet.name || 'Питомец') + '</b><span style="font-size:11px;color:#38bdf8">✏️</span></div>' +
+      '<span style="font-size:10px;color:#a1a1aa">Уход и гардероб</span></div>' +
       '<div style="display:flex;gap:4px;margin-bottom:4px">' + stats + '</div>' +
       renderPetStageHtml(p, false, STATE.bgPet) +
-      '<div style="display:flex;gap:5px;margin-top:6px">' +
+      '<div style="height:82px;display:flex;flex-direction:column;justify-content:space-between;margin-top:6px">' +
+      '<div style="display:flex;gap:5px">' +
       '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'hall' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'hall\';drawArcade()">🛋 Зал</button>' +
       '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'kitchen' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'kitchen\';drawArcade()">🍳 Кухня</button>' +
       '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'bath' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'bath\';drawArcade()">🚿 Ванная</button>' +
       '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'sleep' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'sleep\';drawArcade()">🛏 Спальня</button></div>' +
-      roomHtml + '</div>';
+      roomHtml + '</div></div>';
     return;
-  }
+    }
 
   if (STATE.arcTab === 'tap') {
     const pid = (p.pet && p.pet.petId) || 'hamster';
@@ -1286,7 +1344,7 @@ function drawArcade() {
     const rIcon = STATE.rocketIcon ? '<img src="' + imgSrc(STATE.rocketIcon) + '" style="width:44px;height:44px;object-fit:contain">' : '🚀';
     b.innerHTML = lockBanner +
       '<div class="full-card" style="' + bgStyle + '">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center"><b>🚀 Ракета Live (до 50.00x)</b><span class="pill" id="cr-timer-lbl" style="color:#fbbf24">Старт каждые 30с</span></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><b>🚀 CRASH (до 50.00x)</b><span class="pill" id="cr-timer-lbl" style="color:#fbbf24">Старт каждые 30с</span></div>' +
       '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;margin:8px 0;background:rgba(17,17,20,.65);border:1px solid #292932;border-radius:14px">' +
       '<div id="cr-rocket" style="font-size:38px;transition:transform .15s linear">' + rIcon + '</div>' +
       '<div id="cr-mult" style="font-size:40px;font-weight:900;color:#38bdf8;margin-top:4px">1.00x</div></div>' +
@@ -1317,7 +1375,26 @@ async function doUpgrade(sub) {
   syncUI(); drawArcade(); toast('✅ Улучшено!');
 }
 
-let crState = { phase: 'wait', mult: 1.0, crashAt: 2.0, myBet: 0, cashed: false, bots: new Array() };
+function openRenamePet() {
+  const m = document.getElementById('info-modal');
+  m.classList.add('open');
+  document.getElementById('info-body').innerHTML =
+    '<h3 style="font-size:16px;font-weight:900;margin-bottom:8px">✏️ Имя питомца</h3>' +
+    '<input class="inp" id="pet-new-name" maxlength="16" placeholder="Введите новое имя (2-16 симв.)">' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+    '<button class="btn2" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">Отмена</button>' +
+    '<button class="buy" style="margin:0" onclick="savePetName()">Сохранить</button></div>';
+}
+
+async function savePetName() {
+  const name = (document.getElementById('pet-new-name').value || '').trim();
+  if (name.length < 2) return toast('⚠️ Имя слишком короткое');
+  document.getElementById('info-modal').classList.remove('open');
+  await petAct('rename', { val: name });
+  toast('✅ Имя питомца обновлено!');
+}
+
+let crState = { phase: 'wait', mult: 1.0, crashAt: 2.0, myBet: 0, cashed: false };
 function startLiveCrashEngine() {
   clearInterval(STATE.crashLoopTimer);
   const runTick = () => {
@@ -1328,19 +1405,14 @@ function startLiveCrashEngine() {
     const listEl = document.getElementById('cr-players');
     if (!multEl) return clearInterval(STATE.crashLoopTimer);
 
-    const sec = Math.floor(Date.now() / 1000) % 30;
-    const roundId = Math.floor(Date.now() / 30000);
+    const sec = Math.floor(Date.now() / 1000) % 45;
+    const roundId = Math.floor(Date.now() / 45000);
     if (crState.roundId !== roundId) {
       crState.roundId = roundId;
       crState.myBet = 0; crState.cashed = false; crState.mult = 1.0;
       const seed = Math.sin(roundId * 999) * 10000;
       const frac = seed - Math.floor(seed);
-      crState.crashAt = frac < 0.18 ? 1.12 : Math.min(50, Math.round((1.2 + Math.pow(frac, 2.4) * 28) * 100) / 100);
-      crState.bots = [
-        { nick: 'Skvish_Pro', bet: 120, out: 1.85 },
-        { nick: 'Kira77', bet: 50, out: 3.40 },
-        { nick: 'Ghost_SO2', bet: 300, out: 1.45 }
-      ];
+      crState.crashAt = frac < 0.16 ? 1.08 : Math.min(50, Math.round((1.15 + Math.pow(frac, 2.5) * 24) * 100) / 100);
     }
 
     if (sec < 10) {
@@ -1357,7 +1429,7 @@ function startLiveCrashEngine() {
     } else {
       crState.phase = 'fly';
       const elapsed = (sec - 10) + ((Date.now() % 1000) / 1000);
-      const cur = Math.round((1 + elapsed * 0.35 + Math.pow(elapsed, 1.45) * 0.12) * 100) / 100;
+      const cur = Math.round((1 + elapsed * 0.045 + Math.pow(elapsed, 1.35) * 0.012) * 100) / 100;
       if (cur >= crState.crashAt) {
         crState.phase = 'boom';
         lblEl.textContent = 'Раунд завершён';
@@ -1369,7 +1441,7 @@ function startLiveCrashEngine() {
         lblEl.textContent = 'В полёте!';
         multEl.style.color = '#38bdf8';
         multEl.textContent = cur.toFixed(2) + 'x';
-        const shift = Math.min(48, (cur - 1) * 12);
+        const shift = Math.min(54, (cur - 1) * 18);
         if (rEl) rEl.style.transform = 'translate(' + (shift * 0.5) + 'px,-' + shift + 'px)';
         if (btnEl) {
           if (crState.myBet > 0 && !crState.cashed) {
@@ -1384,16 +1456,12 @@ function startLiveCrashEngine() {
     }
 
     if (listEl) {
-      const rows = new Array();
       if (crState.myBet > 0) {
         const st = crState.cashed ? '<span style="color:#22c55e">Забрал +' + crState.winAmt + '</span>' : (crState.phase === 'boom' ? '<span style="color:#ef4444">Сгорел</span>' : '<span style="color:#38bdf8">В игре</span>');
-        rows.push('<div style="display:flex;justify-content:space-between;padding:2px 0"><b>' + STATE.profile.nick + ' (Вы) · ' + crState.myBet + '</b>' + st + '</div>');
+        listEl.innerHTML = '<div style="display:flex;justify-content:space-between;padding:3px 2px"><b>' + STATE.profile.nick + ' (Вы) · ' + crState.myBet + '</b>' + st + '</div>';
+      } else {
+        listEl.innerHTML = '<div style="text-align:center;color:#71717a;padding:6px">Сделайте ставку до взлёта, чтобы участвовать в раунде</div>';
       }
-      for (const bt of crState.bots) {
-        const st = crState.mult >= bt.out ? '<span style="color:#22c55e">Забрал ' + bt.out + 'x</span>' : (crState.phase === 'boom' ? '<span style="color:#ef4444">Сгорел</span>' : '<span style="color:#a1a1aa">Летит</span>');
-        rows.push('<div style="display:flex;justify-content:space-between;padding:2px 0"><span>' + bt.nick + ' · ' + bt.bet + '</span>' + st + '</div>');
-      }
-      listEl.innerHTML = rows.join('');
     }
   };
   runTick();
@@ -1647,10 +1715,10 @@ function drawProfile() {
       const gotF = fpClaimed.includes('f_' + d);
       const gotP = fpClaimed.includes('p_' + d);
       daysArr.push(
-        '<div class="fp-day" style="border-color:' + (isOk ? fpColor : '#2e2e36') + '">' +
-        '<div style="font-size:10px;font-weight:900;color:' + fpColor + ';margin-bottom:4px">ДЕНЬ ' + d + '</div>' +
-        '<div onclick="claimFpass(' + d + ',\'prem\')" style="background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.35);border-radius:7px;padding:4px 2px;font-size:9px;margin-bottom:4px;opacity:' + (gotP ? '.45' : '1') + '">👑 ' + premTxt + (gotP ? ' ✓' : '') + '</div>' +
-        '<div onclick="claimFpass(' + d + ',\'free\')" style="background:#1c1c22;border:1px solid #32323d;border-radius:7px;padding:4px 2px;font-size:9px;opacity:' + (gotF ? '.45' : '1') + '">🎁 ' + freeTxt + (gotF ? ' ✓' : '') + '</div></div>'
+        '<div class="fp-day" style="width:72px;padding:4px;border-color:' + (isOk ? fpColor : '#2e2e36') + '">' +
+        '<div style="font-size:9px;font-weight:900;color:' + fpColor + ';margin-bottom:3px">ДЕНЬ ' + d + '</div>' +
+        '<div onclick="claimFpass(' + d + ',\'prem\')" style="background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.35);border-radius:6px;padding:3px 2px;font-size:8.5px;margin-bottom:3px;opacity:' + (gotP ? '.45' : '1') + '">👑 ' + premTxt + (gotP ? ' ✓' : '') + '</div>' +
+        '<div onclick="claimFpass(' + d + ',\'free\')" style="background:#1c1c22;border:1px solid #32323d;border-radius:6px;padding:3px 2px;font-size:8.5px;opacity:' + (gotF ? '.45' : '1') + '">🎁 ' + freeTxt + (gotF ? ' ✓' : '') + '</div></div>'
       );
     }
 
@@ -1659,39 +1727,41 @@ function drawProfile() {
       { id: 't2', n: 'Покормить или помыть питомца', r: '+100 XP' },
       { id: 't3', n: 'Сыграть 1 партию в Дурака или Сапёра', r: '+150 XP' },
       { id: 't4', n: 'Открыть ежедневный кейс', r: '+100 XP' },
-      { id: 't5', n: 'Поставить в Ракете Live', r: '+100 XP' }
+      { id: 't5', n: 'Поставить в CRASH', r: '+100 XP' }
     ];
 
+    b.style.display = 'flex';
+    b.style.flexDirection = 'column';
     b.innerHTML =
-      '<div class="card bg-' + (p.bg || 'default') + '" style="margin-bottom:10px">' +
+      '<div class="card bg-' + (p.bg || 'default') + '" style="margin-bottom:8px">' +
       '<div style="display:flex;align-items:center;gap:12px">' +
       '<div class="ava fr-' + (p.frame || 'none') + '">' + avaHtml + '</div>' +
-      '<div style="min-width:0;flex:1"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b class="gr-' + (p.nickGrad || 'none') + '" style="font-size:17px">' + p.nick + '</b>' +
+      '<div style="min-width:0;flex:1"><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><b class="gr-' + (p.nickGrad || 'none') + '" style="font-size:17px">' + p.nick + '</b>' +
       (vip ? '<span class="pill" style="color:#facc15;font-size:10px">👑 VIP</span>' : '') +
+      (p.role ? '<span class="pill" style="color:#38bdf8;font-size:10px">' + p.role + '</span>' : '') +
       (p.title ? '<span class="pill" style="color:' + (p.titleColor || '#38bdf8') + ';font-size:10px">' + p.title + '</span>' : '') + '</div>' +
       '<div style="font-size:12px;color:#d4d4d8;margin-top:3px">' + (p.bio || 'Игрок FERNESKO STORE') + '</div></div></div>' +
-      '<button class="buy" style="width:100%;margin-top:12px;font-size:13px" onclick="openSeedShop()">' + curHtml(14) + ' Приобрести семечки / VIP</button></div>' +
+      '<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:7px;margin-top:11px">' +
+      '<button class="btn2" style="background:#24242c;border-color:#383844;padding:9px 8px;font-size:12px" onclick="openSeedShop()">' + curHtml(13) + ' Пополнить / VIP</button>' +
+      '<button class="btn2" style="background:#24242c;border-color:#383844;padding:9px 8px;font-size:12px" onclick="openFriendsModal()">👥 Друзья</button></div></div>' +
 
-      '<div class="card" style="margin-bottom:10px">' +
-      '<div style="font-size:13px;font-weight:900;margin-bottom:6px">👥 Друзья и чаты</div>' +
-      '<div style="display:flex;gap:6px;margin-bottom:8px"><input class="inp" id="fr-inp" style="margin:0;padding:8px 10px;font-size:12px" placeholder="Ник друга для добавления"><button class="buy" style="width:auto;margin:0;padding:8px 12px;font-size:12px;white-space:nowrap" onclick="addFriend()">+ Добавить</button></div>' +
-      '<div id="fr-list"><div style="font-size:11px;color:#71717a;text-align:center;padding:8px">Загрузка друзей...</div></div></div>' +
-
-      '<div class="card" style="margin-bottom:10px;border-color:' + fpColor + '">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
-      '<div><b style="font-size:15px;color:' + fpColor + '">⚡ F-PASS · Сезон (21 дн.)</b><div style="font-size:10px;color:#a1a1aa">День ' + fpLvl + ' из 14 · Листай награды вправо →</div></div>' +
-      (p.fpassPaid ? '<span class="pill" style="color:#facc15;font-size:10px">👑 ПРЕМИУМ</span>' : '<button class="buy" style="width:auto;margin:0;padding:6px 10px;font-size:11px;background:' + fpColor + ';color:#111" onclick="buyFpass()">Купить 99 ₽</button>') + '</div>' +
+      '<div style="margin-top:auto">' +
+      '<div class="card" style="margin-bottom:8px;padding:9px 10px;border-color:' + fpColor + '">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
+      '<div><b style="font-size:14px;color:' + fpColor + '">⚡ F-PASS · Сезон (21 дн.)</b><div style="font-size:10px;color:#a1a1aa">День ' + fpLvl + ' из 14 · Листай вправо →</div></div>' +
+      (p.fpassPaid ? '<span class="pill" style="color:#facc15;font-size:10px">👑 ПРЕМИУМ</span>' : '<button class="buy" style="width:auto;margin:0;padding:5px 9px;font-size:11px;background:' + fpColor + ';color:#111" onclick="buyFpass()">Купить 99 ₽</button>') + '</div>' +
       '<div class="fp-track">' + daysArr.join('') + '</div>' +
-      '<div style="font-size:11px;font-weight:800;margin:6px 0 4px">📋 Ежедневные задания (5 из 30):</div>' +
-      tasks.map(t => '<div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid #26262c"><span>• ' + t.n + '</span><b style="color:' + fpColor + '">' + t.r + '</b></div>').join('') +
-      '<div style="font-size:10px;color:#a1a1aa;margin-top:6px">После 14 дня F-PASS до конца 21-дневного сезона за задания начисляется +200 семечек в день.</div></div>' +
+      '<div style="font-size:10px;font-weight:800;margin:4px 0 2px">📋 Ежедневные задания (5 из 30):</div>' +
+      tasks.map(t => '<div style="display:flex;justify-content:space-between;font-size:10px;padding:2px 0;border-bottom:1px solid #26262c"><span>• ' + t.n + '</span><b style="color:' + fpColor + '">' + t.r + '</b></div>').join('') +
+      '</div>' +
 
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px">' +
-      '<button class="btn2" style="font-size:11px;padding:10px 6px" onclick="openParentModal()">' + (isParentLocked() ? '🔐 Род. контроль: ВКЛ' : '🛡️ Род. контроль') + '</button>' +
-      '<button class="btn2" style="font-size:11px;padding:10px 6px" onclick="openSafetyModal()">📖 Справочник и защита</button></div>';
-    loadFriends();
+      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">' +
+      '<button class="btn2" style="font-size:10px;padding:9px 4px" onclick="openParentModal()">' + (isParentLocked() ? '🔐 Род. контр.' : '🛡️ Род. контр.') + '</button>' +
+      '<button class="btn2" style="font-size:10px;padding:9px 4px;border-color:rgba(56,189,248,.4);color:#7dd3fc" onclick="openApkModal()">📲 Скачать APK</button>' +
+      '<button class="btn2" style="font-size:10px;padding:9px 4px" onclick="openSafetyModal()">📖 Справочник</button></div></div>';
     return;
   }
+
 if (STATE.profTab === 'wardrobe') {
     const cols = STATE.petCols || new Array();
     const cat = STATE.petCatalog || new Array();
@@ -1890,7 +1960,7 @@ async function addFriend() {
   STATE.profile = d.profile; inp.value = ''; loadFriends(); toast('✅ Друг добавлен!');
 }
 
-async function loadFriends() {
+  async function loadFriends() {
   const box = document.getElementById('fr-list');
   if (!box) return;
   const d = await apiPost({ action: 'friends_list' });
@@ -1898,10 +1968,48 @@ async function loadFriends() {
   const list = d.friends || new Array();
   box.innerHTML = list.length ? list.map(f =>
     '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #26262c">' +
-    '<div style="display:flex;align-items:center;gap:8px"><span class="onl-dot" style="background:' + (f.online ? '#22c55e' : '#71717a') + '"></span>' +
-    '<div><b style="font-size:13px">' + f.nick + '</b><div style="font-size:10px;color:' + (f.online ? '#22c55e' : '#a1a1aa') + '">' + (f.online ? 'Онлайн' : 'Не в сети') + '</div></div></div>' +
+    '<div onclick="viewFriendProfile(\'' + f.nick + '\',' + (f.online ? 1 : 0) + ',' + f.seeds + ',\'' + (f.petName || 'Питомец') + '\',\'' + (f.bio || '') + '\')" style="display:flex;align-items:center;gap:8px;cursor:pointer"><span class="onl-dot" style="background:' + (f.online ? '#22c55e' : '#71717a') + '"></span>' +
+    '<div><b style="font-size:13px">' + f.nick + '</b><div style="font-size:10px;color:' + (f.online ? '#22c55e' : '#a1a1aa') + '">' + (f.online ? 'Онлайн · Нажми для профиля' : 'Не в сети') + '</div></div></div>' +
     '<button class="btn2" style="padding:6px 10px;font-size:11px" onclick="openChatPage(\'' + f.uid + '\',\'' + f.nick + '\')">💬 Чат</button></div>'
-  ).join('') : '<div style="text-align:center;color:#71717a;padding:10px;font-size:11px">Список друзей пока пуст</div>';
+  ).join('') : '<div style="text-align:center;color:#71717a;padding:12px;font-size:12px">Список друзей пока пуст</div>';
+}
+
+function openApkModal() {
+  const m = document.getElementById('info-modal');
+  m.classList.add('open');
+  const link = STATE.apkUrl || '';
+  document.getElementById('info-body').innerHTML =
+    '<div style="text-align:center"><div style="font-size:36px;margin-bottom:6px">📲</div>' +
+    '<h3 style="font-size:16px;font-weight:900;margin-bottom:6px">FERNESKO Store для Android</h3>' +
+    '<p style="font-size:12px;color:#d4d4d8;line-height:1.4;margin-bottom:12px">Отдельное приложение с полным доступом к магазину, чатам, питомцу и играм без VPN и тормозов Telegram.</p>' +
+    (link ? '<a class="btn-grn-soft" href="' + link + '" target="_blank">Скачать APK-файл →</a>' : '<div class="pill" style="color:#fbbf24;margin-bottom:10px">🚧 Сборка APK скоро появится после релиза!</div>') +
+    '<button class="btn2" style="width:100%;margin-top:8px" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">Закрыть</button></div>';
+}
+
+function openFriendsModal() {
+  const m = document.getElementById('info-modal');
+  m.classList.add('open');
+  document.getElementById('info-body').innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+    '<h3 style="font-size:16px;font-weight:900">👥 Друзья и чаты</h3>' +
+    '<button class="btn2" style="padding:4px 9px" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">✕</button></div>' +
+    '<div style="display:flex;gap:6px;margin-bottom:10px"><input class="inp" id="fr-inp" style="margin:0;padding:8px 10px;font-size:12px" placeholder="Ник друга для добавления"><button class="buy" style="width:auto;margin:0;padding:8px 12px;font-size:12px;white-space:nowrap" onclick="addFriend()">+ Добавить</button></div>' +
+    '<div id="fr-list" style="max-height:260px;overflow-y:auto"><div style="font-size:12px;color:#71717a;text-align:center;padding:12px">Загрузка...</div></div>';
+  loadFriends();
+}
+
+function viewFriendProfile(nick, online, seeds, petName, bio) {
+  const m = document.getElementById('info-modal');
+  m.classList.add('open');
+  document.getElementById('info-body').innerHTML =
+    '<div style="text-align:center"><div style="font-size:40px;margin-bottom:4px">👤</div>' +
+    '<h3 style="font-size:17px;font-weight:900">' + nick + '</h3>' +
+    '<div style="font-size:11px;color:' + (online ? '#22c55e' : '#a1a1aa') + ';margin:3px 0 8px">' + (online ? '🟢 Сейчас в сети' : '⚫ Не в сети') + '</div>' +
+    '<p style="font-size:12px;color:#d4d4d8;margin-bottom:10px">' + (bio || 'Игрок FERNESKO STORE') + '</p>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px">' +
+    '<div class="pill" style="justify-content:center">Баланс: ' + seeds + '</div>' +
+    '<div class="pill" style="justify-content:center">🐾 ' + (petName || 'Питомец') + '</div></div>' +
+    '<button class="btn2" style="width:100%" onclick="openFriendsModal()">← Назад к друзьям</button></div>';
 }
 
 function closeChatPage() {
