@@ -22,8 +22,8 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
 #snow-box,#snow-front{position:fixed;inset:0;pointer-events:none;overflow:hidden}#snow-box{z-index:1}#snow-front{z-index:40}
 .flake{position:absolute;top:-50px;opacity:.92;animation:fall linear infinite}
 @keyframes fall{0%{transform:translateY(-40px) rotate(0deg)}100%{transform:translateY(108vh) rotate(360deg)}}
-#snow-pile{position:fixed;left:0;right:0;bottom:0;height:48px;pointer-events:none;z-index:3;opacity:0;transition:opacity 1s linear;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(241,245,249,.12) 42%,rgba(248,250,252,.44) 76%,rgba(255,255,255,.78) 100%)}
-#snow-drift{position:fixed;bottom:10px;left:0;right:0;text-align:center;font-size:17px;font-weight:900;letter-spacing:6px;color:rgba(248,250,252,.92);text-shadow:0 0 12px rgba(255,255,255,.85),0 0 22px rgba(186,230,253,.7);pointer-events:none;z-index:4;opacity:0;transition:opacity 1s linear}
+#snow-pile{position:fixed;left:0;right:0;bottom:0;width:100%;height:72px;pointer-events:none;z-index:3;opacity:0;transition:opacity .8s linear}
+#snow-drift{position:fixed;bottom:10px;left:0;right:0;text-align:center;font-size:17px;font-weight:900;letter-spacing:6px;color:rgba(248,250,252,.95);text-shadow:0 0 12px rgba(255,255,255,.9),0 0 22px rgba(186,230,253,.75);pointer-events:none;z-index:4;opacity:0;transition:opacity .8s linear}
 .main{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px 14px 50px}
 .scroll{flex:1;overflow-y:auto;padding-bottom:12px}
 .hero{flex-shrink:0;background:linear-gradient(135deg,#2b2227,#1f1f27);border:1px solid #483840;border-radius:16px;padding:14px 16px;margin-bottom:10px}
@@ -112,7 +112,7 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
 <body>
 <div id="snow-box"></div>
 <div id="snow-front"></div>
-<div id="snow-pile"></div>
+<canvas id="snow-pile"></canvas>
 <div id="snow-drift">FERNESKO</div>
 <div class="toast" id="toast"></div>
 
@@ -194,41 +194,49 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
       <div class="scroll" id="rev-list" style="margin-top:6px"></div>
     </div>
 
-    <div id="arc-view" class="view-anim" style="display:none;flex-direction:column;height:100%;overflow:hidden">
+        <div id="arc-view" class="view-anim" style="display:none;flex-direction:column;height:100%;overflow:hidden">
       <div class="top-bar">
-        <button class="back-b" onclick="goHome()">← Назад</button>
-        <div style="font-size:13px;font-weight:900">🎮 ХАБ <span id="onl-badge" style="font-size:10px;color:#22c55e;margin-left:3px">● 1</span></div>
+        <button class="back-b" id="arc-back-btn" onclick="goHome()">← Назад</button>
+        <div style="text-align:center">
+          <div style="font-size:15px;font-weight:900" id="t-minigames-hdr">Мини-игры</div>
+          <div id="onl-badge" style="font-size:10px;color:#22c55e;font-weight:700">● 1 в сети</div>
+        </div>
         <div style="display:flex;align-items:center;gap:4px">
           <div id="arc-bal" style="font-size:13px;font-weight:800;color:#facc15">🌻 0</div>
           <button class="add" id="seed-plus-btn" style="width:22px;height:22px;font-size:14px;border-radius:6px" onclick="openSeedShop()">+</button>
         </div>
       </div>
-      <div class="tabs">
+      <div class="tabs" id="arc-tabs">
         <div class="tab on" onclick="setArcTab('pet',this)">🐾 Питомец</div>
-        <div class="tab" onclick="setArcTab('tap',this)">👆 Тапалка</div>
-        <div class="tab" onclick="setArcTab('pvp',this)">⚔️ Столы</div>
-        <div class="tab" onclick="setArcTab('cases',this)">📦 Кейсы</div>
-        <div class="tab" onclick="setArcTab('crash',this)">🚀 Ракета</div>
+        <div class="tab" onclick="setArcTab('games',this)">🎮 Игры</div>
         <div class="tab" onclick="setArcTab('top',this)">🏆 Топ</div>
       </div>
       <div id="arc-body" style="flex:1;display:flex;flex-direction:column;overflow-y:auto"></div>
-    </div>
+        </div>
 
-    <div id="prof-view" class="view-anim" style="display:none;flex-direction:column;height:100%;overflow:hidden">
+        <div id="prof-view" class="view-anim" style="display:none;flex-direction:column;height:100%;overflow:hidden">
       <div class="top-bar">
         <button class="back-b" onclick="goHome()">← Назад</button>
-        <div style="font-size:15px;font-weight:900">👤 Личный кабинет</div>
+        <div style="font-size:15px;font-weight:900" id="t-cab-hdr">👤 Личный кабинет</div>
         <div id="prof-bal2" style="font-size:13px;font-weight:800;color:#facc15">🌻 0</div>
       </div>
-      <div class="tabs">
+      <div class="tabs" id="prof-tabs">
         <div class="tab on" onclick="setProfTab('main',this)">Профиль</div>
         <div class="tab" onclick="setProfTab('wardrobe',this)">🧥 Гардероб</div>
         <div class="tab" onclick="setProfTab('market',this)">🏪 Рынок</div>
-        <div class="tab" onclick="setProfTab('shop',this)">🎨 Стиль</div>
         <div class="tab" onclick="setProfTab('refs',this)">🤝 Рефы</div>
         <div class="tab" onclick="setProfTab('orders',this)">📦 Заказы</div>
       </div>
       <div class="scroll" id="prof-body"></div>
+    </div>
+
+    <div id="fpass-view" class="view-anim" style="display:none;flex-direction:column;height:100%;overflow:hidden">
+      <div class="top-bar">
+        <button class="back-b" onclick="openProfile()">← В профиль</button>
+        <div style="font-size:15px;font-weight:900" id="fp-page-title">⚡ F-PASS</div>
+        <div id="fp-page-lvl" style="font-size:12px;font-weight:800;color:#fbbf24">Ур. 1/20</div>
+      </div>
+      <div class="scroll" id="fpass-page-body"></div>
     </div>
 
     <div id="chat-view" class="view-anim" style="display:none;flex-direction:column;height:100%;overflow:hidden">
@@ -465,19 +473,58 @@ function fmtMoney(rub) {
   return rub + ' ₽';
 }
 
+const I18N = {
+  ru: {
+    heroH: 'По-настоящему игровой магазин!', heroP: 'Быстро, безопасно, надёжно — попробуй и убедись сам!',
+    selGame: 'ВЫБЕРИТЕ ИГРУ', rev: 'Отзывы', games: 'Игры', gamesSub: 'То, чего нет в других магазинах!',
+    back: '← Назад', toProf: '← В профиль', toGames: '← К играм',
+    secClosed: 'Закрыто для обычных пользователей', secOpen: 'Раздел открыт для всех!',
+    miniHdr: 'Мини-игры', online: 'в сети', tabPet: '🐾 Питомец', tabGames: '🎮 Игры', tabTop: '🏆 Топ',
+    cabHdr: '👤 Личный кабинет', pMain: 'Профиль', pWard: '🧥 Гардероб', pMkt: '🏪 Рынок', pRefs: '🤝 Рефы', pOrds: '📦 Заказы',
+    btnTopup: 'Пополнить', btnStyle: '✨ Оформить стиль', btnDone: '✅ Готово',
+    fpOpen: 'Открыть пропуск →', fpBuy: 'Купить 99 ₽ (F-PASS + VIP)', fpTasks: '📋 Ежедневные задания (7 из 30 · до 800 XP/день):',
+    btnParent: '🛡️ Род. контр.', btnApk: '📲 Скачать APK', btnSafe: '📖 Справочник',
+    frTitle: '👥 Друзья и чаты', frPh: 'Ник друга для добавления', frAdd: '+ Добавить', frChat: '💬 Чат',
+    cartTitle: '🛒 Оформление заказа', cartPay: 'Оформить и оплатить', cartTotal: 'Итого к оплате:'
+  },
+  en: {
+    heroH: 'A truly gaming store!', heroP: 'Fast, safe, reliable — try it and see!',
+    selGame: 'CHOOSE A GAME', rev: 'Reviews', games: 'Games', gamesSub: 'Features no other store has!',
+    back: '← Back', toProf: '← To Profile', toGames: '← To Games',
+    secClosed: 'Closed for regular users', secOpen: 'Open for everyone!',
+    miniHdr: 'Mini-Games', online: 'online', tabPet: '🐾 Pet', tabGames: '🎮 Games', tabTop: '🏆 Top',
+    cabHdr: '👤 Account', pMain: 'Profile', pWard: '🧥 Wardrobe', pMkt: '🏪 Market', pRefs: '🤝 Refs', pOrds: '📦 Orders',
+    btnTopup: 'Top Up', btnStyle: '✨ Customize Style', btnDone: '✅ Done',
+    fpOpen: 'Open Pass →', fpBuy: 'Buy $1.5 (F-PASS + VIP)', fpTasks: '📋 Daily Quests (7 of 30 · up to 800 XP/day):',
+    btnParent: '🛡️ Parental Ctrl', btnApk: '📲 Download APK', btnSafe: '📖 Safety Guide',
+    frTitle: '👥 Friends & Chats', frPh: 'Friend nickname to add', frAdd: '+ Add', frChat: '💬 Chat',
+    cartTitle: '🛒 Checkout', cartPay: 'Place & Pay Order', cartTotal: 'Total to pay:'
+  }
+};
+
+function T(k) {
+  const dict = I18N[STATE.lang] || I18N.ru;
+  return dict[k] || I18N.ru[k] || k;
+}
+
+function applyAppTheme(hex) {
+  if (!hex) return;
+  document.documentElement.style.background = hex;
+  document.body.style.background = hex;
+}
+
 function toggleLang() {
   STATE.lang = STATE.lang === 'ru' ? 'en' : 'ru';
-  document.getElementById('lang-btn').textContent = STATE.lang === 'ru' ? 'RU · ₽' : 'EN · $';
-  document.getElementById('t-hero-h').textContent = STATE.lang === 'ru' ? 'Быстро, безопасно, надёжно' : 'Fast, safe, reliable';
-  document.getElementById('t-hero-p').textContent = STATE.lang === 'ru' ? 'Не веришь? А ты попробуй, а потом говори!' : 'Don’t believe it? Try it first, then judge!';
-  document.getElementById('t-sel-game').textContent = STATE.lang === 'ru' ? 'ВЫБЕРИТЕ ИГРУ' : 'CHOOSE A GAME';
-  document.getElementById('t-rev').textContent = STATE.lang === 'ru' ? 'Отзывы' : 'Reviews';
-  document.getElementById('t-games').textContent = STATE.lang === 'ru' ? 'Игры' : 'Games';
-  document.getElementById('t-games-sub').textContent = STATE.lang === 'ru' ? 'То, чего нет в других магазинах!' : 'Features no other store has!';
+  document.getElementById('lang-btn').textContent = STATE.lang === 'en' ? 'EN · $' : 'RU · ₽';
+  syncUI();
   drawGames();
   if (document.getElementById('cat-view').style.display === 'flex') drawItems();
-  toast(STATE.lang === 'ru' ? '🇷🇺 Язык: Русский (₽)' : '🇺🇸 Language: English ($)');
+  if (document.getElementById('arc-view').style.display === 'flex') drawArcade();
+  if (document.getElementById('prof-view').style.display === 'flex') drawProfile();
+  if (document.getElementById('fpass-view').style.display === 'flex') drawFpassPage();
+  toast(STATE.lang === 'en' ? '🇺🇸 Language: English ($)' : '🇷🇺 Язык: Русский (₽)');
 }
+
 
 async function init() {
   const u = getTgUser();
@@ -570,7 +617,18 @@ function syncUI() {
   document.getElementById('snow-btn').style.display = STATE.snowOn ? 'flex' : 'none';
   const canSec = STATE.secretOpen || (STATE.modInfo && (STATE.modInfo.isOwner || STATE.modInfo.canSecret));
   document.getElementById('sec-ico').textContent = canSec ? '🔓' : '🔒';
-  document.getElementById('sec-sub').textContent = STATE.secretOpen ? 'Раздел открыт для всех!' : (canSec ? 'Открыто для вас' : 'Закрыто для обычных пользователей');
+  document.getElementById('sec-sub').textContent = STATE.secretOpen ? T('secOpen') : (canSec ? 'Открыто для вас' : T('secClosed'));
+
+  document.getElementById('t-hero-h').textContent = T('heroH');
+  document.getElementById('t-hero-p').textContent = T('heroP');
+  document.getElementById('t-sel-game').textContent = T('selGame');
+  document.getElementById('t-rev').textContent = T('rev');
+  document.getElementById('t-games').textContent = T('games');
+  document.getElementById('t-games-sub').textContent = T('gamesSub');
+  const mgHdr = document.getElementById('t-minigames-hdr');
+  if (mgHdr) mgHdr.textContent = T('miniHdr');
+  const cabHdr = document.getElementById('t-cab-hdr');
+  if (cabHdr) cabHdr.textContent = T('cabHdr');
 
   const revs = STATE.reviews || new Array();
   const avg = revs.length ? (revs.reduce((a, b) => a + (b.stars || 5), 0) / revs.length).toFixed(1) : '5.0';
@@ -579,9 +637,9 @@ function syncUI() {
   const p = STATE.profile;
   const bal = Math.floor(p ? (p.seeds || 0) : 0);
   document.getElementById('prof-seeds').innerHTML = curHtml(13) + ' ' + bal;
-  document.getElementById('prof-nick').textContent = p ? p.nick : 'Профиль';
+  document.getElementById('prof-nick').textContent = p ? p.nick : (STATE.lang === 'en' ? 'Profile' : 'Профиль');
   document.getElementById('chat-dot').style.display = (p && p.unread > 0) ? 'block' : 'none';
-  document.getElementById('onl-badge').textContent = '● ' + (STATE.onlineCount || 1) + ' онлайн';
+  document.getElementById('onl-badge').textContent = '● ' + (STATE.onlineCount || 1) + ' ' + T('online');
   document.getElementById('seed-plus-btn').style.display = STATE.seedShopOn ? 'inline-block' : 'none';
 
   const drift = document.getElementById('snow-drift');
@@ -597,7 +655,16 @@ function toggleSnow() {
   renderSnow();
 }
 
-let snowGrowTimer = null, snowProg = 0;
+const INIT_VH = window.innerHeight;
+function lockBottomSnowPos() {
+  const pile = document.getElementById('snow-pile');
+  const drift = document.getElementById('snow-drift');
+  if (pile) { pile.style.top = (INIT_VH - 72) + 'px'; pile.style.bottom = 'auto'; }
+  if (drift) { drift.style.top = (INIT_VH - 28) + 'px'; drift.style.bottom = 'auto'; }
+}
+window.addEventListener('load', lockBottomSnowPos);
+
+let snowRaf = null, snowStartTs = 0;
 function detectPngColors(urls) {
   return Promise.all(urls.map(u => new Promise(res => {
     const img = new Image();
@@ -613,11 +680,11 @@ function detectPngColors(urls) {
         for (let i = 0; i < d.length; i += 4) {
           if (d[i + 3] > 80) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
         }
-        if (n > 0) res('rgba(' + Math.round(r / n) + ',' + Math.round(g / n) + ',' + Math.round(b / n) + ',0.62)');
-        else res('rgba(226,232,240,0.62)');
-      } catch (e) { res('rgba(226,232,240,0.62)'); }
+        if (n > 0) res({ r: Math.round(r / n), g: Math.round(g / n), b: Math.round(b / n) });
+        else res({ r: 248, g: 250, b: 252 });
+      } catch (e) { res({ r: 248, g: 250, b: 252 }); }
     };
-    img.onerror = () => res('rgba(226,232,240,0.62)');
+    img.onerror = () => res({ r: 248, g: 250, b: 252 });
     img.src = imgSrc(u);
   })));
 }
@@ -626,28 +693,26 @@ async function renderSnow() {
   const b1 = document.getElementById('snow-box'), b2 = document.getElementById('snow-front');
   const pile = document.getElementById('snow-pile'), drift = document.getElementById('snow-drift');
   b1.innerHTML = ''; b2.innerHTML = '';
-  clearInterval(snowGrowTimer);
+  cancelAnimationFrame(snowRaf);
+  lockBottomSnowPos();
+
   const show = STATE.snowOn && !STATE.snowUserOff;
   if (!show) {
-    snowProg = 0;
     pile.style.opacity = '0';
     drift.style.opacity = '0';
     return;
   }
 
   const imgs = (STATE.snowImgs && STATE.snowImgs.length) ? STATE.snowImgs : new Array();
+  let snowRgb = { r: 248, g: 250, b: 252 };
   if (imgs.length) {
     const cols = await detectPngColors(imgs);
-    const c1 = cols.at(0).replace('0.62', '0.45');
-    pile.style.background = 'linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.12) 42%,' + c1 + ' 78%,rgba(255,255,255,.75) 100%)';
-    drift.style.color = 'rgba(255,255,255,.92)';
-    drift.style.textShadow = '0 0 12px ' + cols.at(0).replace('0.62', '0.9') + ',0 0 20px rgba(255,255,255,.75)';
-  } else {
-    pile.style.background = 'linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(241,245,249,.12) 42%,rgba(248,250,252,.44) 76%,rgba(255,255,255,.78) 100%)';
-    drift.style.color = 'rgba(248,250,252,.92)';
+    if (cols.length) snowRgb = cols.at(0);
   }
+  drift.style.color = 'rgb(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ')';
+  drift.style.textShadow = '0 0 12px rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.9), 0 0 22px rgba(255,255,255,0.75)';
 
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 26; i++) {
     const el = document.createElement(imgs.length ? 'img' : 'div');
     el.className = 'flake';
     if (imgs.length) {
@@ -664,17 +729,53 @@ async function renderSnow() {
     (i % 3 === 0 ? b2 : b1).appendChild(el);
   }
 
-  snowProg = 0;
-  snowGrowTimer = setInterval(() => {
-    snowProg = Math.min(1, snowProg + (1 / 240));
-    pile.style.opacity = snowProg.toFixed(2);
-    drift.style.opacity = (snowProg * 0.92).toFixed(2);
-    if (snowProg >= 1) clearInterval(snowGrowTimer);
-  }, 1000);
+  const W = pile.width = window.innerWidth;
+  const H = pile.height = 72;
+  const ctx = pile.getContext('2d');
+  const bins = Math.ceil(W / 6);
+  const heights = new Float32Array(bins);
+  snowStartTs = Date.now();
+  pile.style.opacity = '1';
+
+  const drawDriftLoop = () => {
+    const elapsed = (Date.now() - snowStartTs) / 1000;
+    const prog = Math.min(1, elapsed / 240);
+    drift.style.opacity = (prog * 0.95).toFixed(2);
+
+    if (prog < 1 && Math.random() < 0.45) {
+      const idx = Math.floor(Math.random() * bins);
+      for (let k = -4; k <= 4; k++) {
+        const j = idx + k;
+        if (j >= 0 && j < bins) {
+          const bump = Math.cos((k / 5) * (Math.PI / 2)) * 0.65;
+          heights[j] = Math.min(54, heights[j] + bump);
+        }
+      }
+    }
+
+    ctx.clearRect(0, 0, W, H);
+    const grad = ctx.createLinearGradient(0, 12, 0, H);
+    grad.addColorStop(0, 'rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.15)');
+    grad.addColorStop(0.55, 'rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.55)');
+    grad.addColorStop(1, 'rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.92)');
+    ctx.fillStyle = grad;
+
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let i = 0; i < bins; i++) {
+      ctx.lineTo(i * 6, H - heights[i]);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    if (prog < 1) snowRaf = requestAnimationFrame(drawDriftLoop);
+  };
+  drawDriftLoop();
 }
   
 function showView(id) {
-  ['home-view', 'cat-view', 'rev-view', 'arc-view', 'prof-view', 'chat-view'].forEach(v => {
+  ['home-view', 'cat-view', 'rev-view', 'arc-view', 'prof-view', 'fpass-view', 'chat-view'].forEach(v => {
     const el = document.getElementById(v);
     if (el) el.style.display = v === id ? 'flex' : 'none';
   });
@@ -1074,10 +1175,38 @@ function openArcade() {
 
 function setArcTab(t, el) {
   STATE.arcTab = t;
+  STATE.activeMiniGame = '';
   clearInterval(STATE.pvpTimer);
   clearInterval(STATE.crashLoopTimer);
-  document.querySelectorAll('#arc-view .tab').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('#arc-tabs .tab').forEach(x => x.classList.remove('on'));
   if (el) el.classList.add('on');
+  const backBtn = document.getElementById('arc-back-btn');
+  if (backBtn) {
+    backBtn.textContent = T('back');
+    backBtn.setAttribute('onclick', 'goHome()');
+  }
+  drawArcade();
+}
+
+function openMiniGame(gid) {
+  STATE.activeMiniGame = gid;
+  const backBtn = document.getElementById('arc-back-btn');
+  if (backBtn) {
+    backBtn.textContent = T('toGames');
+    backBtn.setAttribute('onclick', 'exitMiniGame()');
+  }
+  drawArcade();
+}
+
+function exitMiniGame() {
+  STATE.activeMiniGame = '';
+  clearInterval(STATE.pvpTimer);
+  clearInterval(STATE.crashLoopTimer);
+  const backBtn = document.getElementById('arc-back-btn');
+  if (backBtn) {
+    backBtn.textContent = T('back');
+    backBtn.setAttribute('onclick', 'goHome()');
+  }
   drawArcade();
 }
 
@@ -1209,7 +1338,18 @@ function drawArcade() {
   const open = canPlayGames();
   const lockBanner = open ? '' : '<div style="background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);border-radius:12px;padding:8px 10px;font-size:11px;color:#fbbf24;margin-bottom:8px;text-align:center">🔒 <b>Режим витрины:</b> сезон игр скоро откроется!</div>';
 
-    if (STATE.arcTab === 'pet') {
+  const tabsEl = document.getElementById('arc-tabs');
+  if (tabsEl) {
+    tabsEl.style.display = STATE.activeMiniGame ? 'none' : 'flex';
+    const ts = tabsEl.querySelectorAll('.tab');
+    if (ts.length >= 3) {
+      ts.at(0).textContent = T('tabPet');
+      ts.at(1).textContent = T('tabGames');
+      ts.at(2).textContent = T('tabTop');
+    }
+  }
+
+  if (STATE.arcTab === 'pet') {
     const pet = p.pet || {};
     const rm = STATE.petRoom || 'hall';
     const hyg = Math.round(((pet.clean ?? 100) + (pet.toilet ?? 100)) / 2);
@@ -1231,13 +1371,13 @@ function drawArcade() {
       ).join('') + '</div>';
     } else if (rm === 'bath') {
       roomHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;height:42px">' +
-        '<button class="buy" style="margin:0;padding:8px;font-size:12px;background:#38bdf8;color:#0f172a" onclick="petAct(\'wash\')">🚿 Душ (' + curHtml(11) + ' 15)</button>' +
+        '<button class="buy" style="margin:0;padding:8px;font-size:12px;background:#38bdf8;color:#0f172a" onclick="petAct(\'wash\')">🚿 Душ (' + curHtml(11) + ' 10)</button>' +
         '<button class="buy" style="margin:0;padding:8px;font-size:12px;background:#a855f7;color:#fff" onclick="petAct(\'toilet\')">🚽 Туалет (Бесплатно)</button></div>';
     } else if (rm === 'sleep') {
       roomHtml = '<div style="display:flex;align-items:center;height:42px"><button class="buy" style="margin:0;padding:8px;font-size:12px;background:#6366f1;color:#fff" onclick="petAct(\'sleep\')">' + (pet.sleeping ? '☀️ Разбудить питомца' : '🌙 Уложить спать') + '</button></div>';
     } else {
       roomHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;height:42px">' +
-        '<button class="btn2" style="padding:8px" onclick="petAct(\'play\')">🎾 Поиграть (' + curHtml(11) + ' 10)</button>' +
+        '<button class="btn2" style="padding:8px" onclick="petAct(\'play\')">🎾 Поиграть (' + curHtml(11) + ' 8)</button>' +
         '<button class="btn2" style="padding:8px" onclick="openProfTabDirect(\'wardrobe\')">🧥 Гардероб и Комнаты</button></div>';
     }
 
@@ -1256,36 +1396,61 @@ function drawArcade() {
       '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'sleep' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'sleep\';drawArcade()">🛏 Спальня</button></div>' +
       roomHtml + '</div></div>';
     return;
-    }
+  }
 
-  if (STATE.arcTab === 'tap') {
+  if (STATE.arcTab === 'top') {
+    const top = STATE.top10 || new Array();
+    b.innerHTML = '<div class="card"><div style="font-size:14px;font-weight:900;margin-bottom:8px">🏆 Топ-10 сезона</div>' +
+      (top.length ? top.map((u, i) =>
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #26262c">' +
+        '<div style="display:flex;align-items:center;gap:8px"><b>#' + (i + 1) + '</b><span class="gr-' + (u.grad || 'none') + '" style="font-weight:800">' + u.nick + '</span>' +
+        (u.vip ? '<span class="pill" style="color:#facc15;font-size:9px">👑 VIP</span>' : '') +
+        (u.title ? '<span class="pill" style="color:' + (u.titleColor || '#38bdf8') + ';font-size:9px">' + u.title + '</span>' : '') +
+        '</div><div style="font-weight:800;color:#fbbf24">' + curHtml(12) + ' ' + u.seeds + '</div></div>'
+      ).join('') : '<div style="color:#71717a;font-size:12px">Рейтинг сезона обновится после первых игр!</div>') + '</div>';
+    return;
+  }
+
+  if (!STATE.activeMiniGame) {
+    const covers = STATE.gameCovers || {};
+    const catalog = [
+      { id: 'tap', n: STATE.lang === 'en' ? 'Tap Pet' : 'Тапалка', e: '👆', img: covers.tap },
+      { id: 'crash', n: 'CRASH', e: '🚀', img: covers.crash },
+      { id: 'pvp', n: STATE.lang === 'en' ? 'Durak 1v1 / 2v2' : 'Дурак 1v1 / 2v2', e: '🃏', img: covers.pvp },
+      { id: 'cases', n: STATE.lang === 'en' ? 'Cases' : 'Кейсы', e: '📦', img: covers.cases }
+    ];
+    b.innerHTML = lockBanner +
+      '<div class="grid">' + catalog.map(g => {
+        const media = g.img ? '<img class="cimg" src="' + imgSrc(g.img) + '">' : '<div class="emoji-box">' + g.e + '</div>';
+        return '<div class="card" style="cursor:pointer;text-align:center" onclick="openMiniGame(\'' + g.id + '\')">' + media + '<div class="title" style="font-size:14px;margin-bottom:2px">' + g.n + '</div></div>';
+      }).join('') + '</div>';
+    return;
+  }
+
+  if (STATE.activeMiniGame === 'tap') {
     const pid = (p.pet && p.pet.petId) || 'hamster';
     const pLvls = p.petLvls || {};
     const curLvl = pLvls[pid] || p.tapLvl || 1;
-    const tCost = 50 * Math.pow(2, curLvl - 1);
-    const eCost = 80 * Math.pow(2, (p.enLvl || 1) - 1);
+    const tCost = 100 * Math.pow(2, curLvl - 1);
+    const eCost = 120 * Math.pow(2, (p.enLvl || 1) - 1);
     const ownedPets = p.petsOwned || new Array('hamster');
     const petNames = { hamster: '🐹 Хомяк', cat: '🐱 Кот', dog: '🐶 Собачка' };
 
-    const switcherHtml = '<div style="display:flex;gap:5px;overflow-x:auto;margin-bottom:4px">' + ownedPets.map(id => {
+    const switcherHtml = '<div style="display:flex;gap:5px;overflow-x:auto;margin-bottom:6px">' + ownedPets.map(id => {
       const meta = (STATE.petCatalog || new Array()).find(x => x.id === id);
       const nm = meta ? meta.n : (petNames[id] || id);
       const lv = pLvls[id] || (id === pid ? curLvl : 1);
       return '<button class="btn2" style="flex-shrink:0;padding:5px 9px;font-size:11px;' + (id === pid ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="petAct(\'select_pet\',{val:\'' + id + '\'})">' + nm + ' (Ур.' + lv + ')</button>';
     }).join('') + '</div>';
 
-    const tapVisual = STATE.tapPetMode
-      ? renderPetStageHtml(p, true, STATE.bgTap)
-      : '<div onclick="doTap()" class="tap-bounce" style="width:170px;height:170px;margin:auto;border-radius:50%;background:radial-gradient(circle,#fbbf24,#d97706);display:flex;align-items:center;justify-content:center;font-size:68px;box-shadow:0 0 28px rgba(251,191,36,.45);cursor:pointer">' + curHtml(64) + '</div>';
-
     b.innerHTML = lockBanner +
       '<div class="full-card" style="text-align:center">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
       '<span style="font-size:12px;font-weight:800">⚡ Энергия: <b id="tap-en" style="color:#38bdf8">' + (p.en || 0) + ' / ' + (p.maxEn || 100) + '</b></span>' +
-      '<button class="btn2" style="padding:4px 8px;font-size:10px" onclick="STATE.tapPetMode=!STATE.tapPetMode;drawArcade()">' + (STATE.tapPetMode ? '🪙 Монета' : '🐾 Питомец') + '</button></div>' +
-      switcherHtml + tapVisual +
+      '<span style="font-size:10px;color:#a1a1aa">Лимит: ' + ((p.vipUntil || 0) > Date.now() ? '150' : '100') + ' / день</span></div>' +
+      switcherHtml + renderPetStageHtml(p, true, STATE.bgTap) +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
-      '<button class="btn2" onclick="doUpgrade(\'tap\')">👆 Сила персонажа (Ур.' + curLvl + ')<div style="color:#fbbf24;margin-top:2px">' + curHtml(12) + ' ' + tCost + '</div></button>' +
+      '<button class="btn2" onclick="doUpgrade(\'tap\')">👆 Сила (Ур.' + curLvl + ')<div style="color:#fbbf24;margin-top:2px">' + curHtml(12) + ' ' + tCost + '</div></button>' +
       '<button class="btn2" onclick="doUpgrade(\'en\')">⚡ Энергия (Ур.' + (p.enLvl || 1) + ')<div style="color:#fbbf24;margin-top:2px">' + curHtml(12) + ' ' + eCost + '</div></button></div></div>';
     return;
   }
