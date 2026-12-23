@@ -1455,18 +1455,18 @@ function drawArcade() {
     return;
   }
 
-  if (STATE.arcTab === 'pvp') {
+  if (STATE.activeMiniGame === 'pvp') {
     const gSel = STATE.pvpGameSel || 'durak';
     const mSel = STATE.pvpModeSel || '1v1';
     const dSel = STATE.pvpDtypeSel || 'pod';
+    const minesBtn = STATE.minesOn ? '<button class="btn2" style="padding:7px 4px;font-size:11px;' + (gSel === 'mines' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.pvpGameSel=\'mines\';drawArcade()">💣 Сапёр 5×5</button>' : '';
     const diceBtn = STATE.diceOn ? '<button class="btn2" style="padding:7px 4px;font-size:11px;' + (gSel === 'dice' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.pvpGameSel=\'dice\';drawArcade()">🎲 Кости</button>' : '';
 
     b.innerHTML = lockBanner +
       '<div id="pvp-create-box" class="card" style="margin-bottom:8px">' +
       '<div style="font-size:12px;font-weight:900;margin-bottom:6px">⚔️ Создать игровой стол</div>' +
       '<div style="display:flex;gap:5px;margin-bottom:6px">' +
-      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (gSel === 'durak' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.pvpGameSel=\'durak\';drawArcade()">🃏 Дурак</button>' +
-      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (gSel === 'mines' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.pvpGameSel=\'mines\';drawArcade()">💣 Сапёр 5×5</button>' + diceBtn + '</div>' +
+      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (gSel === 'durak' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.pvpGameSel=\'durak\';drawArcade()">🃏 Дурак</button>' + minesBtn + diceBtn + '</div>' +
       '<div style="display:flex;gap:5px;margin-bottom:6px">' +
       '<button class="btn2" style="flex:1;padding:6px;font-size:11px;' + (mSel === '1v1' ? 'border-color:#22c55e;color:#22c55e' : '') + '" onclick="STATE.pvpModeSel=\'1v1\';drawArcade()">1 на 1</button>' +
       '<button class="btn2" style="flex:1;padding:6px;font-size:11px;' + (mSel === '2v2' ? 'border-color:#22c55e;color:#22c55e' : '') + '" onclick="STATE.pvpModeSel=\'2v2\';drawArcade()">2 на 2</button>' +
@@ -1478,7 +1478,7 @@ function drawArcade() {
     return;
   }
 
-  if (STATE.arcTab === 'cases') {
+  if (STATE.activeMiniGame === 'cases') {
     const wheel = STATE.wheel || new Array();
     const cases = STATE.cases || new Array();
     const freeLeft = Math.max(0, 86400000 - (Date.now() - (p.lastFreeSpin || 0)));
@@ -1510,34 +1510,23 @@ function drawArcade() {
     return;
   }
 
-  if (STATE.arcTab === 'crash') {
+  if (STATE.activeMiniGame === 'crash') {
     const bgStyle = STATE.bgCrash ? 'background-image:url(\'' + imgSrc(STATE.bgCrash) + '\');' : '';
-    const rIcon = STATE.rocketIcon ? '<img src="' + imgSrc(STATE.rocketIcon) + '" style="width:44px;height:44px;object-fit:contain">' : '🚀';
+    const rIcon = STATE.rocketIcon ? '<img src="' + imgSrc(STATE.rocketIcon) + '" style="width:42px;height:42px;object-fit:contain">' : '🚀';
     b.innerHTML = lockBanner +
       '<div class="full-card" style="' + bgStyle + '">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center"><b>🚀 CRASH (до 50.00x)</b><span class="pill" id="cr-timer-lbl" style="color:#fbbf24">Старт каждые 30с</span></div>' +
-      '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;margin:8px 0;background:rgba(17,17,20,.65);border:1px solid #292932;border-radius:14px">' +
-      '<div id="cr-rocket" style="font-size:38px;transition:transform .15s linear">' + rIcon + '</div>' +
-      '<div id="cr-mult" style="font-size:40px;font-weight:900;color:#38bdf8;margin-top:4px">1.00x</div></div>' +
-      '<div style="display:flex;gap:6px;margin-bottom:8px"><input type="number" id="cr-bet" class="inp" style="margin:0" value="20" min="1" max="5000" placeholder="Ставка">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><b>🚀 CRASH (до 50.00x)</b><span class="pill" id="cr-timer-lbl" style="color:#fbbf24">Старт каждые 45с</span></div>' +
+      '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;margin:8px 0;background:rgba(17,17,20,.65);border:1px solid #292932;border-radius:14px;overflow:hidden">' +
+      '<canvas id="cr-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>' +
+      '<div id="cr-rocket" style="position:absolute;left:24px;bottom:22px;font-size:34px;z-index:2;transition:transform .12s linear">' + rIcon + '</div>' +
+      '<div id="cr-mult" style="font-size:40px;font-weight:900;color:#38bdf8;z-index:3;text-shadow:0 2px 12px rgba(0,0,0,.8)">1.00x</div></div>' +
+      '<div style="display:flex;gap:6px;margin-bottom:8px"><input type="number" id="cr-bet" class="inp" style="margin:0" value="20" min="5" max="1000" placeholder="Ставка (5-1000)">' +
       '<button class="buy" id="cr-btn" style="width:auto;margin:0;padding:10px 16px;white-space:nowrap" onclick="toggleCrash()">Поставить</button></div>' +
-      '<div id="cr-players" style="max-height:92px;overflow-y:auto;background:rgba(17,17,20,.75);border:1px solid #292932;border-radius:10px;padding:6px;font-size:11px"></div></div>';
+      '<div id="cr-players" style="max-height:86px;overflow-y:auto;background:rgba(17,17,20,.75);border:1px solid #292932;border-radius:10px;padding:6px;font-size:11px"></div></div>';
     startLiveCrashEngine();
-    return;
-  }
-
-  if (STATE.arcTab === 'top') {
-    const top = STATE.top10 || new Array();
-    b.innerHTML = '<div class="card"><div style="font-size:14px;font-weight:900;margin-bottom:8px">🏆 Топ-10 сезона</div>' +
-      (top.length ? top.map((u, i) =>
-        '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #26262c">' +
-        '<div style="display:flex;align-items:center;gap:8px"><b>#' + (i + 1) + '</b><span class="gr-' + (u.grad || 'none') + '" style="font-weight:800">' + u.nick + '</span>' +
-        (u.vip ? '<span class="pill" style="color:#facc15;font-size:9px">👑 VIP</span>' : '') +
-        (u.title ? '<span class="pill" style="color:' + (u.titleColor || '#38bdf8') + ';font-size:9px">' + u.title + '</span>' : '') +
-        '</div><div style="font-weight:800;color:#fbbf24">' + curHtml(12) + ' ' + u.seeds + '</div></div>'
-      ).join('') : '<div style="color:#71717a;font-size:12px">Рейтинг сезона обновится после первых тапов!</div>') + '</div>';
   }
 }
+
 async function doUpgrade(sub) {
   const pid = (STATE.profile && STATE.profile.pet && STATE.profile.pet.petId) || 'hamster';
   const d = await apiPost({ action: 'upgrade', sub, petId: pid });
@@ -1586,6 +1575,14 @@ function startLiveCrashEngine() {
       crState.crashAt = frac < 0.16 ? 1.08 : Math.min(50, Math.round((1.15 + Math.pow(frac, 2.5) * 24) * 100) / 100);
     }
 
+        const cvs = document.getElementById('cr-canvas');
+    const cctx = cvs ? cvs.getContext('2d') : null;
+    if (cvs && cctx) {
+      cvs.width = cvs.offsetWidth || 320;
+      cvs.height = cvs.offsetHeight || 180;
+      cctx.clearRect(0, 0, cvs.width, cvs.height);
+    }
+
     if (sec < 10) {
       crState.phase = 'wait';
       const left = 10 - sec;
@@ -1612,8 +1609,22 @@ function startLiveCrashEngine() {
         lblEl.textContent = 'В полёте!';
         multEl.style.color = '#38bdf8';
         multEl.textContent = cur.toFixed(2) + 'x';
-        const shift = Math.min(54, (cur - 1) * 18);
-        if (rEl) rEl.style.transform = 'translate(' + (shift * 0.5) + 'px,-' + shift + 'px)';
+        const progX = Math.min(1, (cur - 1) / 4);
+        const maxW = (cvs ? cvs.width : 300) - 70;
+        const maxH = (cvs ? cvs.height : 170) - 55;
+        const dx = Math.round(progX * maxW);
+        const dy = Math.round(Math.pow(progX, 1.35) * maxH);
+        if (rEl) rEl.style.transform = 'translate(' + dx + 'px,-' + dy + 'px)';
+        if (cvs && cctx) {
+          const sx = 34, sy = cvs.height - 30;
+          const ex = sx + dx, ey = sy - dy;
+          cctx.strokeStyle = '#38bdf8';
+          cctx.lineWidth = 3;
+          cctx.beginPath();
+          cctx.moveTo(sx, sy);
+          cctx.quadraticCurveTo(sx + dx * 0.55, sy, ex, ey);
+          cctx.stroke();
+        }
         if (btnEl) {
           if (crState.myBet > 0 && !crState.cashed) {
             btnEl.textContent = '💰 Забрать ' + Math.round(crState.myBet * cur);
@@ -1865,54 +1876,111 @@ function setProfTab(t, el) {
   drawProfile();
 }
 
+function getStyleColor(bgId) {
+  const map = { gold: '#facc15', cyber: '#a855f7', sunset: '#fb923c', tokyo: '#38bdf8' };
+  const custom = (STATE.customStyles || new Array()).find(x => x.id === bgId);
+  if (custom && custom.color) return custom.color;
+  return map[bgId] || '#f59e0b';
+}
+
 function drawProfile() {
   const p = STATE.profile;
   if (!p) return;
   document.getElementById('prof-bal2').innerHTML = curHtml(13) + ' ' + Math.floor(p.seeds || 0);
   const b = document.getElementById('prof-body');
-  const vip = (p.vipUntil || 0) > Date.now();
+  const vip = (p.vipUntil || 0) > Date.now() || p.fpassPaid;
+
+  const ptabs = document.querySelectorAll('#prof-tabs .tab');
+  if (ptabs.length >= 5) {
+    ptabs.at(0).textContent = T('pMain');
+    ptabs.at(1).textContent = T('pWard');
+    ptabs.at(2).textContent = T('pMkt');
+    ptabs.at(3).textContent = T('pRefs');
+    ptabs.at(4).textContent = T('pOrds');
+  }
 
   if (STATE.profTab === 'main') {
     const avaHtml = (p.ava && p.ava.startsWith('http')) ? '<img src="' + p.ava + '">' : (p.ava || '🐹');
-    const fpColor = STATE.fpassColor || '#f59e0b';
+    const fpColor = getStyleColor(p.bg);
     const fpLvl = Math.min(21, Math.max(1, p.fpassLvl || 1));
     const fpXp = p.fpassXp || 0;
-    const fpClaimed = p.fpassClaimed || new Array();
     const tLvl = isPrivileged() ? 3 : (p.trustLvl || 1);
     const tColor = tLvl === 3 ? '#facc15' : (tLvl === 2 ? '#22c55e' : '#38bdf8');
-    const daysArr = new Array();
+    const pct = Math.min(100, Math.round((fpXp / 550) * 100));
 
-    for (let d = 1; d <= 21; d++) {
-      const cfg = (STATE.fpassDays || new Array()).find(x => x.day === d) || {};
-      const defFree = d === 21 ? '+250 сем.' : (d === 20 ? '🧥 Новая коллекция' : (d === 15 ? '👕 Майка с питомцем' : (d === 10 ? '🎟 Промо + 250 сем.' : (d === 5 ? '🎅 Шапка сезона' : '+' + (30 + d * 10) + ' сем.'))));
-      const defPrem = d === 21 ? '+500 сем.' : (d === 20 ? '👑 Элит сет + Комната' : (d === 15 ? '🦊 Новый питомец' : (d === 10 ? '✨ Сезон. косметика' : (d === 5 ? '⚡ Титул сезона' : '+' + (80 + d * 20) + ' сем.'))));
-      const freeTxt = cfg.freeName || defFree;
-      const premTxt = cfg.premName || defPrem;
-      const freeImg = cfg.freeImg ? '<img src="' + imgSrc(cfg.freeImg) + '" style="width:22px;height:22px;object-fit:contain;display:block;margin:0 auto 2px">' : '';
-      const premImg = cfg.premImg ? '<img src="' + imgSrc(cfg.premImg) + '" style="width:22px;height:22px;object-fit:contain;display:block;margin:0 auto 2px">' : '';
-      const isOk = d <= fpLvl;
-      const gotF = fpClaimed.includes('f_' + d);
-      const gotP = fpClaimed.includes('p_' + d);
-      const xpLbl = d === 21 ? '∞ Фарм 550 XP' : (d < fpLvl ? '✓ Пройдено' : (d === fpLvl ? fpXp + ' / 550 XP' : '550 XP'));
+    let lowerHtml = '';
+    if (STATE.profStyleMode) {
+      const ownedT = p.titlesOwned || new Array();
+      const bgOpts = [
+        { id: 'default', ru: 'Графит', en: 'Graphite', c: '#a1a1aa' },
+        { id: 'gold', ru: 'Золото', en: 'Gold', c: '#facc15' },
+        { id: 'cyber', ru: 'Кибер', en: 'Cyber', c: '#a855f7' },
+        { id: 'sunset', ru: 'Закат', en: 'Sunset', c: '#fb923c' },
+        { id: 'tokyo', ru: 'Токио', en: 'Tokyo', c: '#38bdf8' },
+        ...(STATE.customStyles || new Array())
+      ];
+      const frameOpts = [
+        { id: 'none', ru: 'Без рамки', en: 'None', c: '#a1a1aa' },
+        { id: 'gold', ru: 'Золото', en: 'Gold', c: '#facc15' },
+        { id: 'fire', ru: 'Огонь', en: 'Fire', c: '#f97316' },
+        { id: 'neon', ru: 'Неон', en: 'Neon', c: '#38bdf8' },
+        { id: 'royal', ru: 'Королевская', en: 'Royal', c: '#a855f7' }
+      ];
+      const gradOpts = [
+        { id: 'none', ru: 'Обычный', en: 'Plain', c: '#e4e4e7' },
+        { id: 'gold', ru: 'Золото', en: 'Gold', c: '#facc15' },
+        { id: 'fire', ru: 'Огонь', en: 'Fire', c: '#ef4444' },
+        { id: 'neon', ru: 'Неон', en: 'Neon', c: '#38bdf8' }
+      ];
+      const appThemes = [
+        { ru: 'Графит', en: 'Graphite', c: '#111114' },
+        { ru: 'Бордо', en: 'Bordeaux', c: '#1a1114' },
+        { ru: 'Изумруд', en: 'Emerald', c: '#0f1815' },
+        { ru: 'Полночь', en: 'Midnight', c: '#0f1420' },
+        { ru: 'Аметист', en: 'Amethyst', c: '#17111f' }
+      ];
 
-      daysArr.push(
-        '<div class="fp-day" style="width:102px;padding:7px 6px;border-color:' + (isOk ? fpColor : '#2e2e36') + '">' +
-        '<div style="font-size:10px;font-weight:900;color:' + fpColor + ';margin-bottom:5px">' + (d === 21 ? 'ДЕНЬ 21 ∞' : 'ДЕНЬ ' + d) + '</div>' +
-        '<div onclick="openFpassPreview(' + d + ',\'prem\')" style="background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.35);border-radius:7px;padding:5px 3px;font-size:10px;margin-bottom:5px;opacity:' + (gotP ? '.45' : '1') + '">' + premImg + '👑 ' + premTxt + (gotP ? ' ✓' : '') + '</div>' +
-        '<div onclick="openFpassPreview(' + d + ',\'free\')" style="background:#1c1c22;border:1px solid #32323d;border-radius:7px;padding:5px 3px;font-size:10px;margin-bottom:5px;opacity:' + (gotF ? '.45' : '1') + '">' + freeImg + '🎁 ' + freeTxt + (gotF ? ' ✓' : '') + '</div>' +
-        '<div style="font-size:9px;font-weight:800;color:' + (d === fpLvl ? '#38bdf8' : '#71717a') + ';background:#18181d;border-radius:5px;padding:2px 3px">' + xpLbl + '</div></div>'
-      );
+      lowerHtml =
+        '<div class="card" style="margin-bottom:8px"><b>🏷 Мои титулы (выбор из списка)</b>' +
+        '<select class="inp" style="margin:6px 0 0;padding:8px;font-size:12px" onchange="buyCosm(\'title\',this.value)">' +
+        '<option value="">Без титула</option>' +
+        ownedT.map(t => '<option value="' + t + '" ' + (p.title === t ? 'selected' : '') + '>' + t + '</option>').join('') +
+        '</select></div>' +
+
+        '<div class="card" style="margin-bottom:8px"><b>🖼️ Аватарка (' + (p.hasAva ? 'Куплено' : '150') + ') & 📝 Статус (' + (p.hasBio ? 'Куплено' : '100') + ')</b>' +
+        '<div style="display:flex;gap:6px;margin-top:6px"><input class="inp" id="c-ava" style="margin:0" placeholder="Эмодзи или https://..."><button class="btn2" onclick="buyCosm(\'ava\',document.getElementById(\'c-ava\').value)">OK</button></div>' +
+        '<div style="display:flex;gap:6px;margin-top:6px"><input class="inp" id="c-bio" style="margin:0" placeholder="Ваш статус..."><button class="btn2" onclick="buyCosm(\'bio\',document.getElementById(\'c-bio\').value)">OK</button></div></div>' +
+
+        '<div class="card" style="margin-bottom:8px"><b>🎨 Стиль карточки и цвет F-PASS (' + (p.hasBg ? 'Куплено' : '250') + ')</b>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">' + bgOpts.map(x => '<button class="btn2" style="border-color:' + x.c + ';color:' + x.c + '" onclick="buyCosm(\'bg\',\'' + x.id + '\')">' + (STATE.lang === 'en' ? (x.en || x.ru) : x.ru) + '</button>').join('') + '</div></div>' +
+
+        '<div class="card" style="margin-bottom:8px"><b>💫 Рамка аватара (' + (p.hasFrame ? 'Куплено' : '200') + ')</b>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">' + frameOpts.map(x => '<button class="btn2" style="border-color:' + x.c + ';color:' + x.c + '" onclick="buyCosm(\'frame\',\'' + x.id + '\')">' + (STATE.lang === 'en' ? x.en : x.ru) + '</button>').join('') + '</div></div>' +
+
+        '<div class="card" style="margin-bottom:8px"><b>🌈 Градиент ника (' + (p.hasGrad ? 'Куплено' : '300') + ')</b>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">' + gradOpts.map(x => '<button class="btn2" style="border-color:' + x.c + ';color:' + x.c + '" onclick="buyCosm(\'grad\',\'' + x.id + '\')">' + (STATE.lang === 'en' ? x.en : x.ru) + '</button>').join('') + '</div></div>' +
+
+        '<div class="card"><b>🖌️ Фон всего приложения</b>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">' + appThemes.map(x => '<button class="btn2" style="background:' + x.c + '" onclick="applyAppTheme(\'' + x.c + '\');localStorage.setItem(\'f_theme\',\'' + x.c + '\')">' + (STATE.lang === 'en' ? x.en : x.ru) + '</button>').join('') + '</div></div>';
+    } else {
+      lowerHtml =
+        '<div class="card" style="margin-bottom:10px;border-color:' + fpColor + '">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+        '<div><b style="font-size:15px;color:' + fpColor + '">⚡ F-PASS · Сезон (21 дн.)</b><div style="font-size:11px;color:#a1a1aa">Уровень ' + fpLvl + ' / 20 · ' + fpXp + ' / 550 XP</div></div>' +
+        (p.fpassPaid ? '<span class="pill" style="color:#facc15;font-size:10px">👑 F-PASS + VIP</span>' : '<span class="pill" style="color:' + fpColor + ';font-size:10px">Базовый</span>') + '</div>' +
+        '<div style="height:6px;background:#111114;border-radius:6px;overflow:hidden;margin-bottom:8px"><div style="height:100%;width:' + pct + '%;background:' + fpColor + '"></div></div>' +
+        '<button class="buy" style="margin:0;padding:9px;font-size:12px;background:' + fpColor + ';color:#111114" onclick="openFpassPage()">' + T('fpOpen') + '</button></div>' +
+
+        '<div class="card" style="margin-bottom:10px">' +
+        '<div style="font-size:13px;font-weight:900;margin-bottom:6px">' + T('frTitle') + '</div>' +
+        '<div style="display:flex;gap:6px;margin-bottom:8px"><input class="inp" id="fr-inp" style="margin:0;padding:8px 10px;font-size:12px" placeholder="' + T('frPh') + '"><button class="buy" style="width:auto;margin:0;padding:8px 12px;font-size:12px;white-space:nowrap" onclick="addFriend()">' + T('frAdd') + '</button></div>' +
+        '<div id="fr-list"><div style="font-size:11px;color:#71717a;text-align:center;padding:8px">...</div></div></div>' +
+
+        '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">' +
+        '<button class="btn2" style="font-size:10px;padding:9px 4px" onclick="openParentModal()">' + T('btnParent') + '</button>' +
+        '<button class="btn2" style="font-size:10px;padding:9px 4px;border-color:rgba(56,189,248,.4);color:#7dd3fc" onclick="openApkModal()">' + T('btnApk') + '</button>' +
+        '<button class="btn2" style="font-size:10px;padding:9px 4px" onclick="openSafetyModal()">' + T('btnSafe') + '</button></div>';
     }
-
-    const tasks = (p.dailyList && p.dailyList.length) ? p.dailyList : [
-      { id: 't1', n: 'Сделать 50 тапов в тапалке', r: '+100 XP', done: false },
-      { id: 't2', n: 'Покормить или напоить питомца', r: '+100 XP', done: false },
-      { id: 't3', n: 'Помыть или уложить питомца спать', r: '+100 XP', done: false },
-      { id: 't4', n: 'Открыть ежедневный кейс', r: '+100 XP', done: false },
-      { id: 't5', n: 'Написать другу или заглянуть на рынок', r: '+100 XP', done: false },
-      { id: 't6', n: 'Сыграть партию в Дурака или Сапёра', r: '+150 XP', done: false },
-      { id: 't7', n: 'Забрать выигрыш в CRASH от 1.50x', r: '+150 XP', done: false }
-    ];
 
     b.innerHTML =
       '<div class="card bg-' + (p.bg || 'default') + '" style="margin-bottom:10px">' +
@@ -1924,27 +1992,13 @@ function drawProfile() {
       (p.role ? '<span class="pill" style="color:#38bdf8;font-size:10px">' + p.role + '</span>' : '') +
       (p.title ? '<span class="pill" style="color:' + (p.titleColor || '#38bdf8') + ';font-size:10px">' + p.title + '</span>' : '') + '</div>' +
       '<div style="font-size:12px;color:#d4d4d8;margin-top:3px">' + (p.bio || 'Игрок FERNESKO STORE') + '</div></div></div>' +
-      '<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:7px;margin-top:11px">' +
-      '<button class="btn2" style="background:#24242c;border-color:#383844;padding:9px 8px;font-size:12px" onclick="openSeedShop()">' + curHtml(13) + ' Пополнить / VIP</button>' +
-      '<button class="btn2" style="background:#24242c;border-color:#383844;padding:9px 8px;font-size:12px" onclick="openFriendsModal()">👥 Друзья</button></div></div>' +
-
-      '<div class="card" style="margin-bottom:10px;border-color:' + fpColor + '">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
-      '<div><b style="font-size:15px;color:' + fpColor + '">⚡ F-PASS · Сезон (21 дн.)</b><div style="font-size:10px;color:#a1a1aa">Уровень ' + fpLvl + ' из 20 · Прогресс: ' + fpXp + ' / 550 XP</div></div>' +
-      (p.fpassPaid ? '<span class="pill" style="color:#facc15;font-size:10px">👑 ПРЕМИУМ</span>' : '<button class="buy" style="width:auto;margin:0;padding:6px 10px;font-size:11px;background:' + fpColor + ';color:#111" onclick="buyFpass()">Купить 99 ₽</button>') + '</div>' +
-      '<div class="fp-track">' + daysArr.join('') + '</div>' +
-      '<div style="font-size:11px;font-weight:800;margin:6px 0 4px">📋 Ежедневные задания (7 из 30 · до 800 XP/день):</div>' +
-      tasks.map(t => '<div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid #26262c;opacity:' + (t.done ? '.5' : '1') + '"><span>' + (t.done ? '✅ ' : '• ') + t.n + '</span><b style="color:' + fpColor + '">' + t.r + '</b></div>').join('') +
-      '<div style="font-size:10px;color:#a1a1aa;margin-top:6px">На 21-м уровне за каждые 550 XP начисляется +250 семечек (+500 в VIP).</div></div>' +
-
-      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">' +
-      '<button class="btn2" style="font-size:10px;padding:9px 4px" onclick="openParentModal()">' + (isParentLocked() ? '🔐 Род. контр.' : '🛡️ Род. контр.') + '</button>' +
-      '<button class="btn2" style="font-size:10px;padding:9px 4px;border-color:rgba(56,189,248,.4);color:#7dd3fc" onclick="openApkModal()">📲 Скачать APK</button>' +
-      '<button class="btn2" style="font-size:10px;padding:9px 4px" onclick="openSafetyModal()">📖 Справочник</button></div>';
+      '<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:7px;margin-top:11px">' +
+      '<button class="btn2" style="background:#24242c;border-color:#383844;padding:9px 8px;font-size:12px" onclick="openSeedShop()">' + curHtml(13) + ' ' + T('btnTopup') + '</button>' +
+      '<button class="btn2" style="background:#24242c;border-color:' + (STATE.profStyleMode ? '#22c55e' : '#383844') + ';padding:9px 8px;font-size:12px" onclick="STATE.profStyleMode=!STATE.profStyleMode;drawProfile()">' + (STATE.profStyleMode ? T('btnDone') : T('btnStyle')) + '</button></div></div>' +
+      lowerHtml;
+    if (!STATE.profStyleMode) loadFriends();
     return;
   }
-
-
 
 if (STATE.profTab === 'wardrobe') {
     const cols = STATE.petCols || new Array();
@@ -2009,28 +2063,6 @@ if (STATE.profTab === 'wardrobe') {
     }).join('') : '<div style="text-align:center;color:#71717a;padding:24px;font-size:12px">На P2P-рынке пока нет активных лотов</div>';
 
     b.innerHTML = mySellHtml + lotsHtml;
-    return;
-  }
-
-  if (STATE.profTab === 'shop') {
-    const ownedT = p.titlesOwned || new Array();
-    const titlesHtml = ownedT.length
-      ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn2" onclick="buyCosm(\'title\',\'\')">Без титула</button>' +
-        ownedT.map(t => '<button class="btn2" onclick="buyCosm(\'title\',\'' + t + '\')">' + t + '</button>').join('') + '</div>'
-      : '<div style="font-size:11px;color:#71717a;margin-top:4px">Выбивайте уникальные титулы в кейсах и F-PASS!</div>';
-
-    b.innerHTML =
-      '<div class="card" style="margin-bottom:8px"><b>🏷 Мои титулы</b>' + titlesHtml + '</div>' +
-      '<div class="card" style="margin-bottom:8px"><b>🖼️ Аватарка (' + (p.hasAva ? 'Куплено' : '150') + ')</b>' +
-      '<div style="display:flex;gap:6px;margin-top:6px"><input class="inp" id="c-ava" style="margin:0" placeholder="Эмодзи или https://..."><button class="btn2" onclick="buyCosm(\'ava\',document.getElementById(\'c-ava\').value)">Применить</button></div></div>' +
-      '<div class="card" style="margin-bottom:8px"><b>📝 Статус / Био (' + (p.hasBio ? 'Куплено' : '100') + ')</b>' +
-      '<div style="display:flex;gap:6px;margin-top:6px"><input class="inp" id="c-bio" style="margin:0" placeholder="Ваш статус..."><button class="btn2" onclick="buyCosm(\'bio\',document.getElementById(\'c-bio\').value)">Сохранить</button></div></div>' +
-      '<div class="card" style="margin-bottom:8px"><b>💫 Рамка аватара (' + (p.hasFrame ? 'Куплено' : '200') + ')</b>' +
-      '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">' + ['none', 'gold', 'fire', 'neon', 'royal'].map(x => '<button class="btn2" onclick="buyCosm(\'frame\',\'' + x + '\')">' + x + '</button>').join('') + '</div></div>' +
-      '<div class="card" style="margin-bottom:8px"><b>🌈 Градиент ника (' + (p.hasGrad ? 'Куплено' : '300') + ')</b>' +
-      '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">' + ['none', 'gold', 'fire', 'neon'].map(x => '<button class="btn2" onclick="buyCosm(\'grad\',\'' + x + '\')">' + x + '</button>').join('') + '</div></div>' +
-      '<div class="card"><b>🎨 Фон карточки (' + (p.hasBg ? 'Куплено' : '250') + ')</b>' +
-      '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">' + ['default', 'gold', 'cyber', 'sunset', 'tokyo'].map(x => '<button class="btn2" onclick="buyCosm(\'bg\',\'' + x + '\')">' + x + '</button>').join('') + '</div></div>';
     return;
   }
 
