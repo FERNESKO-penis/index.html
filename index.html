@@ -22,11 +22,11 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
 #snow-box,#snow-front{position:fixed;inset:0;pointer-events:none;overflow:hidden}#snow-box{z-index:1}#snow-front{z-index:40}
 .flake{position:absolute;top:-50px;opacity:.92;animation:fall linear infinite}
 @keyframes fall{0%{transform:translateY(-40px) rotate(0deg)}100%{transform:translateY(108vh) rotate(360deg)}}
-#snow-pile{position:fixed;left:0;right:0;bottom:0;width:100%;height:72px;pointer-events:none;z-index:3;opacity:0;transition:opacity .8s linear}
-#snow-drift{position:fixed;bottom:10px;left:0;right:0;text-align:center;font-size:17px;font-weight:900;letter-spacing:6px;color:rgba(248,250,252,.95);text-shadow:0 0 12px rgba(255,255,255,.9),0 0 22px rgba(186,230,253,.75);pointer-events:none;z-index:4;opacity:0;transition:opacity .8s linear}
-.main{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px 14px 50px}
+#snow-pile{position:fixed;left:0;right:0;bottom:0;width:100%;height:58px;pointer-events:none;z-index:3;opacity:0;transition:opacity .6s ease}
+#snow-drift{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:15px;font-weight:900;letter-spacing:6px;color:rgba(248,250,252,.62);text-shadow:0 0 8px rgba(255,255,255,.45),0 0 16px rgba(186,230,253,.35);pointer-events:none;z-index:4;opacity:0;transition:opacity .6s ease}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px 14px 46px}
 .scroll{flex:1;overflow-y:auto;padding-bottom:12px}
-.hero{flex-shrink:0;background:linear-gradient(135deg,#2b2227,#1f1f27);border:1px solid #483840;border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.hero{flex-shrink:0;background:linear-gradient(135deg,#3a2730,#242230);border:1px solid #5c424e;border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:0 6px 20px rgba(0,0,0,.28)}
 .hero h1{font-size:16px;color:#fbbf24;margin-bottom:3px}.hero p{font-size:12px;color:#a1a1aa}
 .pl-card{flex-shrink:0;background:#18181d;border:1px solid #292932;border-radius:14px;padding:11px 13px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pl-t{font-size:13px;font-weight:800}.pl-s{font-size:11px;color:#a1a1aa;margin-top:2px;line-height:1.25}.pl-s b{color:#fbbf24}
@@ -729,35 +729,39 @@ async function renderSnow() {
     (i % 3 === 0 ? b2 : b1).appendChild(el);
   }
 
-  const W = pile.width = window.innerWidth;
-  const H = pile.height = 72;
+    const W = pile.width = window.innerWidth;
+  const H = pile.height = 58;
   const ctx = pile.getContext('2d');
   const bins = Math.ceil(W / 6);
   const heights = new Float32Array(bins);
   snowStartTs = Date.now();
-  pile.style.opacity = '1';
+  pile.style.opacity = '0.52';
+  drift.style.color = 'rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.68)';
+  drift.style.textShadow = '0 0 6px rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.65), 0 0 14px rgba(255,255,255,0.4)';
 
+  let lastStep = 0;
   const drawDriftLoop = () => {
     const elapsed = (Date.now() - snowStartTs) / 1000;
-    const prog = Math.min(1, elapsed / 240);
-    drift.style.opacity = (prog * 0.95).toFixed(2);
+    const prog = Math.min(1, elapsed / 420);
+    drift.style.opacity = (prog * 0.58).toFixed(2);
 
-    if (prog < 1 && Math.random() < 0.45) {
+    if (prog < 1 && elapsed - lastStep >= 0.35) {
+      lastStep = elapsed;
       const idx = Math.floor(Math.random() * bins);
-      for (let k = -4; k <= 4; k++) {
+      for (let k = -5; k <= 5; k++) {
         const j = idx + k;
         if (j >= 0 && j < bins) {
-          const bump = Math.cos((k / 5) * (Math.PI / 2)) * 0.65;
-          heights[j] = Math.min(54, heights[j] + bump);
+          const bump = Math.cos((k / 6) * (Math.PI / 2)) * 0.42;
+          heights[j] = Math.min(36, heights[j] + bump);
         }
       }
     }
 
     ctx.clearRect(0, 0, W, H);
-    const grad = ctx.createLinearGradient(0, 12, 0, H);
-    grad.addColorStop(0, 'rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.15)');
-    grad.addColorStop(0.55, 'rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.55)');
-    grad.addColorStop(1, 'rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.92)');
+    const grad = ctx.createLinearGradient(0, 14, 0, H);
+    grad.addColorStop(0, 'rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.04)');
+    grad.addColorStop(0.55, 'rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.24)');
+    grad.addColorStop(1, 'rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.52)');
     ctx.fillStyle = grad;
 
     ctx.beginPath();
@@ -773,12 +777,17 @@ async function renderSnow() {
   };
   drawDriftLoop();
 }
-  
+
 function showView(id) {
   ['home-view', 'cat-view', 'rev-view', 'arc-view', 'prof-view', 'fpass-view', 'chat-view'].forEach(v => {
     const el = document.getElementById(v);
     if (el) el.style.display = v === id ? 'flex' : 'none';
   });
+  const showSnowHere = (id === 'home-view' || id === 'prof-view') && STATE.snowOn && !STATE.snowUserOff;
+  const pile = document.getElementById('snow-pile');
+  const drift = document.getElementById('snow-drift');
+  if (pile) pile.style.display = showSnowHere ? 'block' : 'none';
+  if (drift) drift.style.display = showSnowHere ? 'block' : 'none';
 }
 
 function goHome() {
@@ -1340,9 +1349,9 @@ function drawArcade() {
     tabsEl.style.display = STATE.activeMiniGame ? 'none' : 'flex';
     const ts = tabsEl.querySelectorAll('.tab');
     if (ts.length >= 3) {
-      ts.at(0).textContent = T('tabPet');
-      ts.at(1).textContent = T('tabGames');
-      ts.at(2).textContent = T('tabTop');
+            ts.item(0).textContent = T('tabPet');
+      ts.item(1).textContent = T('tabGames');
+      ts.item(2).textContent = T('tabTop');
     }
   }
 
@@ -1887,13 +1896,13 @@ function drawProfile() {
   const b = document.getElementById('prof-body');
   const vip = (p.vipUntil || 0) > Date.now() || p.fpassPaid;
 
-  const ptabs = document.querySelectorAll('#prof-tabs .tab');
+    const ptabs = document.querySelectorAll('#prof-tabs .tab');
   if (ptabs.length >= 5) {
-    ptabs.at(0).textContent = T('pMain');
-    ptabs.at(1).textContent = T('pWard');
-    ptabs.at(2).textContent = T('pMkt');
-    ptabs.at(3).textContent = T('pRefs');
-    ptabs.at(4).textContent = T('pOrds');
+    ptabs.item(0).textContent = T('pMain');
+    ptabs.item(1).textContent = T('pWard');
+    ptabs.item(2).textContent = T('pMkt');
+    ptabs.item(3).textContent = T('pRefs');
+    ptabs.item(4).textContent = T('pOrds');
   }
 
   if (STATE.profTab === 'main') {
@@ -1992,7 +2001,17 @@ function drawProfile() {
       '<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:7px;margin-top:11px">' +
       '<button class="btn2" style="background:#24242c;border-color:#383844;padding:9px 8px;font-size:12px" onclick="openSeedShop()">' + curHtml(13) + ' ' + T('btnTopup') + '</button>' +
       '<button class="btn2" style="background:#24242c;border-color:' + (STATE.profStyleMode ? '#22c55e' : '#383844') + ';padding:9px 8px;font-size:12px" onclick="STATE.profStyleMode=!STATE.profStyleMode;drawProfile()">' + (STATE.profStyleMode ? T('btnDone') : T('btnStyle')) + '</button></div></div>' +
-      lowerHtml;
+      lowerHtml;(String(getTgUser().id) === ADMIN_ID
+        ? '<div class="card" style="margin-top:10px;border-color:rgba(245,158,11,.5);background:linear-gradient(135deg,#201b16,#18181d)">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:#fbbf24;font-size:13px">⚙️ Админ-панель владельца</b><span class="pill" style="font-size:10px;color:#22c55e">' + (STATE.isLive ? 'LIVE' : 'DEMO') + '</span></div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">' +
+          '<div style="background:#111114;border:1px solid #292932;border-radius:10px;padding:8px"><div style="font-size:10px;color:#a1a1aa">🟢 В сети сейчас</div><b style="font-size:15px;color:#22c55e">' + (STATE.onlineCount || 1) + ' чел.</b></div>' +
+          '<div style="background:#111114;border:1px solid #292932;border-radius:10px;padding:8px"><div style="font-size:10px;color:#a1a1aa">🌻 Средний баланс</div><b style="font-size:15px;color:#fbbf24">' + (STATE.avgSeeds || 0) + ' сем.</b><div style="font-size:9px;color:#71717a">Рек. цена сета: ~' + Math.max(150, Math.round((STATE.avgSeeds || 100) * 1.35)) + '</div></div>' +
+          '<div style="background:#111114;border:1px solid #292932;border-radius:10px;padding:8px"><div style="font-size:10px;color:#a1a1aa">👥 Всего игроков</div><b style="font-size:14px">' + (STATE.totalUsers || 1) + '</b></div>' +
+          '<div style="background:#111114;border:1px solid #292932;border-radius:10px;padding:8px"><div style="font-size:10px;color:#a1a1aa">📦 Заказов / Оплат</div><b style="font-size:14px;color:#38bdf8">' + (STATE.totalOrders || 0) + '</b></div></div>' +
+          '<div style="display:flex;gap:5px"><input class="inp" id="adm-grant-nick" style="margin:0;padding:7px;font-size:11px" placeholder="Ник"><input type="number" class="inp" id="adm-grant-amt" style="margin:0;padding:7px;font-size:11px;width:85px" placeholder="Сем.">' +
+          '<button class="buy" style="width:auto;margin:0;padding:7px 10px;font-size:11px;white-space:nowrap" onclick="adminQuickGrant()">+ Выдать</button></div></div>'
+        : '') +
     if (!STATE.profStyleMode) loadFriends();
     return;
   }
@@ -2402,7 +2421,7 @@ async function openChatPage(fUid, fNick) {
 }
 
 function sendChatPhoto(inp, fUid, fNick) {
-  const file = inp.files && inp.files.at(0);
+  const file = inp.files && inp.files(0);
   if (!file) return;
   const reader = new FileReader();
   reader.onload = ev => {
@@ -2436,6 +2455,14 @@ async function giftSeeds(fNick) {
   const d = await apiPost({ action: 'friend', sub: 'send_seeds', nick: fNick, amt });
   if (!d.ok) return toast('❌ ' + d.err);
   STATE.profile = d.profile; syncUI(); toast('🌻 Подарок отправлен!');
+}
+async function adminQuickGrant() {
+  const nick = (document.getElementById('adm-grant-nick').value || '').trim();
+  const amt = parseInt(document.getElementById('adm-grant-amt').value) || 0;
+  if (!nick || !amt) return toast('⚠️ Укажите ник и сумму');
+  const d = await apiPost({ action: 'admin_grant', nick, amt });
+  if (!d.ok) return toast('❌ ' + (d.err || 'Игрок не найден'));
+  toast('✅ Начислено +' + amt + ' семечек игроку ' + nick);
 }
 
 init();
