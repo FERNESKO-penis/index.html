@@ -1229,10 +1229,7 @@ function openSeedShop() {
       '<div style="display:flex;justify-content:space-between;align-items:center;background:#111114;border:1px solid #292932;border-radius:12px;padding:10px 12px;margin-bottom:8px">' +
       '<div><b>' + curHtml(14) + ' ' + pk.s + '</b> <span class="pill" style="color:#fbbf24;font-size:10px">' + pk.b + '</span></div>' +
       '<button class="buy" style="width:auto;margin:0;padding:7px 12px;font-size:12px" onclick="buySeedPack(' + pk.s + ',' + pk.r + ')">' + pk.r + ' ₽</button></div>'
-    ).join('') +
-    '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #26262c;display:flex;justify-content:space-between;align-items:center">' +
-    '<div><b>👑 VIP-статус (30 дней)</b><div style="font-size:11px;color:#a1a1aa">×2 к тапам, энергия ×1.5, значок VIP</div></div>' +
-    '<button class="buy" style="width:auto;margin:0;padding:7px 12px;font-size:12px;background:#facc15" onclick="buyVipPack()">99 ₽</button></div>';
+    ).join('') 
 }
 
 async function buySeedPack(seeds, rub) {
@@ -2000,7 +1997,7 @@ function drawProfile() {
     return;
   }
 
-if (STATE.profTab === 'wardrobe') {
+  if (STATE.profTab === 'wardrobe') {
     const cols = STATE.petCols || new Array();
     const cat = STATE.petCatalog || new Array();
     const inv = p.inv || new Array();
@@ -2027,15 +2024,15 @@ if (STATE.profTab === 'wardrobe') {
           ? '<button class="btn2" style="padding:5px 8px;font-size:11px;border-color:#22c55e;color:#22c55e" onclick="equipItem(\'' + it.slot + '\',\'\')">Снять</button>'
           : '<button class="buy" style="width:auto;margin:0;padding:5px 9px;font-size:11px" onclick="equipItem(\'' + it.slot + '\',\'' + it.id + '\')">Надеть</button>';
       } else if (it.caseOnly) {
-        actBtn = '<span class="pill" style="font-size:10px;color:#a855f7">Только из кейсов / F-PASS</span>';
+        actBtn = '<span class="pill" style="font-size:10px;color:#a855f7">F-PASS / Кейсы</span>';
       } else {
         actBtn = '<button class="buy" style="width:auto;margin:0;padding:5px 9px;font-size:11px" onclick="buyPetItem(\'' + it.id + '\')">' + curHtml(11) + ' ' + it.p + '</button>';
       }
       return '<div class="card"><div class="stk">' + limTxt + '</div>' + media + '<div class="title">' + it.n + '</div><div class="bot">' + actBtn + '</div></div>';
-    }).join('') + '</div>' : '<div style="text-align:center;color:#71717a;padding:20px;font-size:12px">Каталог гардероба скоро пополнится!</div>';
+    }).join('') + '</div>' : '<div style="text-align:center;color:#71717a;padding:24px;font-size:12px">Каталог гардероба скоро пополнится!</div>';
 
     b.innerHTML = colsHtml + itemsHtml +
-      '<div class="card" style="margin-top:10px"><div style="font-size:12px;font-weight:800;margin-bottom:5px">💡 Предложить идею одежды или питомца</div>' +
+      '<div class="card" style="margin-top:16px"><div style="font-size:12px;font-weight:800;margin-bottom:5px">💡 Предложить идею одежды или питомца</div>' +
       '<div style="display:flex;gap:6px"><input class="inp" id="idea-inp" style="margin:0" placeholder="Опишите вашу идею..."><button class="btn2" onclick="sendPetIdea()">Отправить</button></div></div>';
     return;
   }
@@ -2093,6 +2090,66 @@ if (STATE.profTab === 'wardrobe') {
   const d = await apiPost({ action: 'create_bill', billType: 'fpass', val: 1, total: 99, adminMsg: '⚡ Покупка F-PASS на текущий сезон (99 ₽)' });
   if (!d.ok) return toast('❌ ' + d.err);
   if (d.payUrl) { if (tg && tg.openLink) tg.openLink(d.payUrl); else window.open(d.payUrl, '_blank'); }
+}
+function openFpassPage() {
+  showView('fpass-view');
+  drawFpassPage();
+}
+
+function drawFpassPage() {
+  const p = STATE.profile;
+  if (!p) return;
+  const fpColor = getStyleColor(p.bg);
+  const fpLvl = Math.min(21, Math.max(1, p.fpassLvl || 1));
+  const fpXp = p.fpassXp || 0;
+  const fpClaimed = p.fpassClaimed || new Array();
+  document.getElementById('fp-page-lvl').textContent = 'Ур. ' + fpLvl + '/20';
+  document.getElementById('fp-page-lvl').style.color = fpColor;
+
+  const daysArr = new Array();
+  for (let d = 1; d <= 21; d++) {
+    const cfg = (STATE.fpassDays || new Array()).find(x => x.day === d) || {};
+    const defFree = d === 21 ? '+250 сем.' : (d === 20 ? '🧥 Новая коллекция' : (d === 15 ? '👕 Майка с питомцем' : (d === 10 ? '🎟 Промо + 250 сем.' : (d === 5 ? '🎅 Шапка сезона' : '+' + (30 + d * 10) + ' сем.'))));
+    const defPrem = d === 21 ? '+500 сем.' : (d === 20 ? '👑 Элит сет + Комната' : (d === 15 ? '🦊 Новый питомец' : (d === 10 ? '✨ Сезон. косметика' : (d === 5 ? '⚡ Титул сезона' : '+' + (80 + d * 20) + ' сем.'))));
+    const freeTxt = cfg.freeName || defFree;
+    const premTxt = cfg.premName || defPrem;
+    const freeImg = cfg.freeImg ? '<img src="' + imgSrc(cfg.freeImg) + '" style="width:34px;height:34px;object-fit:contain;display:block;margin:0 auto 3px">' : '<div style="font-size:20px;margin-bottom:2px">🎁</div>';
+    const premImg = cfg.premImg ? '<img src="' + imgSrc(cfg.premImg) + '" style="width:34px;height:34px;object-fit:contain;display:block;margin:0 auto 3px">' : '<div style="font-size:20px;margin-bottom:2px">👑</div>';
+    const isOk = d <= fpLvl;
+    const gotF = fpClaimed.includes('f_' + d);
+    const gotP = fpClaimed.includes('p_' + d);
+    const xpLbl = d === 21 ? '∞ Фарм 550 XP' : (d < fpLvl ? '✓ Пройдено' : (d === fpLvl ? fpXp + ' / 550 XP' : '550 XP'));
+
+    daysArr.push(
+      '<div class="fp-day" style="width:116px;padding:8px 6px;border-color:' + (isOk ? fpColor : '#2e2e36') + '">' +
+      '<div style="font-size:11px;font-weight:900;color:' + fpColor + ';margin-bottom:6px">' + (d === 21 ? 'ДЕНЬ 21 ∞' : 'ДЕНЬ ' + d) + '</div>' +
+      '<div onclick="openFpassPreview(' + d + ',\'prem\')" style="background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.35);border-radius:8px;padding:6px 4px;font-size:10px;margin-bottom:6px;opacity:' + (gotP ? '.45' : '1') + '">' + premImg + premTxt + (gotP ? ' ✓' : '') + '</div>' +
+      '<div onclick="openFpassPreview(' + d + ',\'free\')" style="background:#1c1c22;border:1px solid #32323d;border-radius:8px;padding:6px 4px;font-size:10px;margin-bottom:6px;opacity:' + (gotF ? '.45' : '1') + '">' + freeImg + freeTxt + (gotF ? ' ✓' : '') + '</div>' +
+      '<div style="font-size:10px;font-weight:800;color:' + (d === fpLvl ? '#38bdf8' : '#71717a') + ';background:#18181d;border-radius:6px;padding:3px 4px">' + xpLbl + '</div></div>'
+    );
+  }
+
+  const tasks = (p.dailyList && p.dailyList.length) ? p.dailyList : [
+    { id: 't1', n: 'Сделать 50 тапов в тапалке', r: '+100 XP', done: false },
+    { id: 't2', n: 'Покормить или напоить питомца', r: '+100 XP', done: false },
+    { id: 't3', n: 'Помыть или уложить питомца спать', r: '+100 XP', done: false },
+    { id: 't4', n: 'Открыть ежедневный кейс', r: '+100 XP', done: false },
+    { id: 't5', n: 'Написать другу или заглянуть на рынок', r: '+100 XP', done: false },
+    { id: 't6', n: 'Сыграть партию в Дурака или Сапёра', r: '+150 XP', done: false },
+    { id: 't7', n: 'Забрать выигрыш в CRASH от 1.50x', r: '+150 XP', done: false }
+  ];
+
+  const b = document.getElementById('fpass-page-body');
+  b.innerHTML =
+    '<div class="card" style="margin-bottom:10px;border-color:' + fpColor + '">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+    '<div><b style="font-size:15px;color:' + fpColor + '">Сезон · 21 день</b><div style="font-size:11px;color:#a1a1aa">Прогресс уровня: ' + fpXp + ' / 550 XP</div></div>' +
+    (p.fpassPaid ? '<span class="pill" style="color:#facc15;font-size:10px">👑 F-PASS + VIP АКТИВЕН</span>' : '<button class="buy" style="width:auto;margin:0;padding:7px 11px;font-size:11px;background:' + fpColor + ';color:#111" onclick="buyFpass()">' + T('fpBuy') + '</button>') + '</div>' +
+    '<div class="fp-track">' + daysArr.join('') + '</div></div>' +
+
+    '<div class="card"><div style="font-size:13px;font-weight:900;margin-bottom:8px">' + T('fpTasks') + '</div>' +
+    tasks.map(t => '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:7px 0;border-bottom:1px solid #26262c;opacity:' + (t.done ? '.5' : '1') + '"><span>' + (t.done ? '✅ ' : '• ') + t.n + '</span><b style="color:' + fpColor + ';margin-left:8px;white-space:nowrap">' + t.r + '</b></div>').join('') +
+    '<div style="font-size:11px;color:#a1a1aa;margin-top:8px">На 21-м уровне за каждые 550 XP начисляется +250 семечек (+500 в F-PASS + VIP).</div></div>';
 }
 
 async function claimFpass(day, track) {
@@ -2241,7 +2298,15 @@ async function addFriend() {
   STATE.profile = d.profile; inp.value = ''; loadFriends(); toast('✅ Друг добавлен!');
 }
 
-  async function loadFriends() {
+  async function removeFriend(fUid) {
+  const d = await apiPost({ action: 'friend', sub: 'del', uid: fUid });
+  if (!d.ok) return toast('❌ ' + (d.err || 'Ошибка удаления'));
+  STATE.profile = d.profile;
+  loadFriends();
+  toast('🗑 Удалено из друзей');
+}
+
+async function loadFriends() {
   const box = document.getElementById('fr-list');
   if (!box) return;
   const d = await apiPost({ action: 'friends_list' });
@@ -2250,8 +2315,9 @@ async function addFriend() {
   box.innerHTML = list.length ? list.map(f =>
     '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #26262c">' +
     '<div onclick="viewFriendProfile(\'' + f.nick + '\',' + (f.online ? 1 : 0) + ',' + f.seeds + ',\'' + (f.petName || 'Питомец') + '\',\'' + (f.bio || '') + '\')" style="display:flex;align-items:center;gap:8px;cursor:pointer"><span class="onl-dot" style="background:' + (f.online ? '#22c55e' : '#71717a') + '"></span>' +
-    '<div><b style="font-size:13px">' + f.nick + '</b><div style="font-size:10px;color:' + (f.online ? '#22c55e' : '#a1a1aa') + '">' + (f.online ? 'Онлайн · Нажми для профиля' : 'Не в сети') + '</div></div></div>' +
-    '<button class="btn2" style="padding:6px 10px;font-size:11px" onclick="openChatPage(\'' + f.uid + '\',\'' + f.nick + '\')">💬 Чат</button></div>'
+    '<div><b style="font-size:13px">' + f.nick + '</b><div style="font-size:10px;color:' + (f.online ? '#22c55e' : '#a1a1aa') + '">' + (f.online ? 'Онлайн' : 'Не в сети') + '</div></div></div>' +
+    '<div style="display:flex;gap:5px"><button class="btn2" style="padding:6px 10px;font-size:11px" onclick="openChatPage(\'' + f.uid + '\',\'' + f.nick + '\')">' + T('frChat') + '</button>' +
+    '<button class="btn-red-soft" style="padding:6px 8px;font-size:11px" onclick="removeFriend(\'' + f.uid + '\')">🗑</button></div></div>'
   ).join('') : '<div style="text-align:center;color:#71717a;padding:12px;font-size:12px">Список друзей пока пуст</div>';
 }
 
@@ -2304,6 +2370,7 @@ function openFullImg(src) {
 }
 
 async function openChatPage(fUid, fNick) {
+    document.getElementById('info-modal').classList.remove('open');
   showView('chat-view');
   document.getElementById('chat-peer-title').textContent = '💬 ' + fNick;
   const body = document.getElementById('chat-page-body');
