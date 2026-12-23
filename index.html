@@ -120,6 +120,7 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
 <div id="snow-box"></div>
 <div id="snow-front"></div>
 <canvas id="snow-pile"></canvas>
+  <div id="snow-drift">FERNESKO</div>
 <div class="toast" id="toast"></div>
 
 <div class="app">
@@ -1019,6 +1020,7 @@ function drawItems() {
     return '<div class="card"><div class="stk">' + st + '</div>' + media + '<div class="title" onclick="openItemPreview(\'' + it.id + '\')">' + it.n + '</div>' + descHtml + sizeSel +
       '<div class="bot"><div class="price">' + fmtMoney(it.p) + '</div><button class="add" onclick="addCart(\'' + it.id + '\')">' + T('addBtn') + '</button></div></div>';
   }).join('');
+}
 
 async function buyStarsDirect(rub, starsCnt) {
   if (!checkParentLock()) return;
@@ -1540,6 +1542,7 @@ function drawArcade() {
       '<button class="btn2" style="flex:1;padding:6px;font-size:11px;' + (mSel === '1v1' ? 'border-color:#22c55e;color:#22c55e' : '') + '" onclick="STATE.pvpModeSel=\'1v1\';drawArcade()">1 на 1</button>' +
       '<button class="btn2" style="flex:1;padding:6px;font-size:11px;' + (mSel === '2v2' ? 'border-color:#22c55e;color:#22c55e' : '') + '" onclick="STATE.pvpModeSel=\'2v2\';drawArcade()">2 на 2</button>' +
               (gSel === 'durak' ? '<button class="btn2" style="flex:1;padding:6px;font-size:11px;font-weight:800;' + (dSel === 'per' ? 'border-color:#38bdf8;color:#38bdf8;background:rgba(56,189,248,.12)' : 'border-color:#fbbf24;color:#fbbf24;background:rgba(251,191,36,.12)') + '" onclick="STATE.pvpDtypeSel=(STATE.pvpDtypeSel===\'per\'?\'pod\':\'per\');drawArcade()">' + (dSel === 'per' ? '🔄 Переводной' : '🃏 Подкидной') + '</button>' : '') +
+        '</div>' +
       '<div style="display:flex;gap:6px"><input type="number" id="pvp-bet" class="inp" style="margin:0;padding:8px;font-size:12px" placeholder="Ставка (0 = бесплатно)" value="0" min="0">' +
       '<button class="buy" style="width:auto;margin:0;padding:8px 14px;font-size:12px;white-space:nowrap" onclick="createPvpRoom()">+ Создать</button></div></div>' +
       '<div id="pvp-area" style="flex:1;display:flex;flex-direction:column"><div style="text-align:center;color:#a1a1aa;font-size:12px;padding:16px">Загрузка столов...</div></div>';
@@ -1802,10 +1805,11 @@ async function loadPvpLobby() {
     ? rooms.map(r => {
               const isCreator = r.players.length && String(r.players.at(0).uid) === myUid;
       const isJoined = r.players.some(p => String(p.uid) === myUid);
+            return '<div class="card" style="margin-bottom:6px"><div style="display:flex;justify-content:space-between;align-items:center">' +
           '<div><b>' + (gNames[r.game] || r.game) + ' (' + r.mode + ')</b><div style="font-size:11px;color:#a1a1aa">Игроки: ' + r.players.map(x => x.nick).join(', ') + ' · Ставка: ' + (r.bet || 'Бесплатно') + '</div></div>' +
           '<div style="display:flex;gap:5px">' +
                   (isCreator ? '<button class="btn-red-soft" style="padding:6px 9px;font-size:11px" onclick="deletePvpRoom(\'' + r.id + '\')">🗑</button>' : '') +
-        '<button class="buy" style="width:auto;margin:0;padding:7px 12px;font-size:12px;' + (isJoined ? 'background:#22c55e' : '') + '" onclick="' + (isJoined ? 'openPvpTable(\'' + r.id + '\')' : 'joinPvpRoom(\'' + r.id + '\')') + '">' + (isJoined ? '↩️ В игру' : 'Играть') + '</button></div></div>';
+        '<button class="buy" style="width:auto;margin:0;padding:7px 12px;font-size:12px;' + (isJoined ? 'background:#22c55e' : '') + '" onclick="' + (isJoined ? 'openPvpTable(\'' + r.id + '\')' : 'joinPvpRoom(\'' + r.id + '\')') + '">' + (isJoined ? '↩️ В игру' : 'Играть') + '</button></div></div></div>';
       }).join('')
     : '<div style="text-align:center;color:#71717a;font-size:12px;padding:18px">Активных столов пока нет — создай первый выше!</div>';
 }
@@ -2015,6 +2019,7 @@ function drawProfile() {
         { ru: 'Аметист', en: 'Amethyst', c: '#17111f' }
       ];
 
+      lowerHtml =
             '<div class="card" style="margin-bottom:8px"><b>🏷 Мои титулы</b>' +
       '<div class="title-chips">' +
       '<div class="title-chip' + (!p.title ? ' on' : '') + '" onclick="buyCosm(\'title\',\'\')">Без титула</div>' +
@@ -2072,8 +2077,8 @@ function drawProfile() {
           '<div style="background:#111114;border:1px solid #292932;border-radius:10px;padding:8px"><div style="font-size:10px;color:#a1a1aa">👥 Всего игроков</div><b style="font-size:14px">' + (STATE.totalUsers || 1) + '</b></div>' +
           '<div style="background:#111114;border:1px solid #292932;border-radius:10px;padding:8px"><div style="font-size:10px;color:#a1a1aa">📦 Заказов / Оплат</div><b style="font-size:14px;color:#38bdf8">' + (STATE.totalOrders || 0) + '</b></div></div>' +
           '<div style="display:flex;gap:5px"><input class="inp" id="adm-grant-nick" style="margin:0;padding:7px;font-size:11px" placeholder="Ник"><input type="number" class="inp" id="adm-grant-amt" style="margin:0;padding:7px;font-size:11px;width:85px" placeholder="Сем.">' +
-          '<button class="buy" style="width:auto;margin:0;padding:7px 10px;font-size:11px;white-space:nowrap" onclick="adminQuickGrant()">+ Выдать</button></div></div>'
-        : '') 
+          '<button class="buy" style="width:auto;margin:0;padding:7px 10px;font-size:11px;white-space:nowrap" onclick="adminQuickGrant()">+ Выдать</button></div></div>': '');
+        
     return;
   }
 
