@@ -65,7 +65,7 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
 .add{background:#38bdf8;color:#0f172a;border:none;width:28px;height:28px;border-radius:8px;font-size:17px;font-weight:900;cursor:pointer}
 .rev-card{background:#18181d;border:1px solid #292932;border-radius:14px;padding:12px;margin-bottom:9px}
 .rev-txt{font-size:13px;line-height:1.35;margin:6px 0;color:#e4e4e7;word-break:break-word}
-.rev-meta{display:flex;flex-wrap:wrap;gap:6px;alignmetems:center;font-size:11px}
+.rev-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px}
 .pill{border:1px solid #32323d;background:#111114;padding:3px 7px;border-radius:7px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.84);z-index:30;display:none;align-items:flex-end;justify-content:center;animation:fadeSlide .2s ease-out}
 .modal.open{display:flex}.modal.center{align-items:center;padding:14px}
@@ -2421,7 +2421,7 @@ async function openChatPage(fUid, fNick) {
 }
 
 function sendChatPhoto(inp, fUid, fNick) {
-  const file = inp.files && inp.files(0);
+const file = inp.files && inp.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = ev => {
