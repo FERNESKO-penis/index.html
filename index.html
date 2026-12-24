@@ -496,7 +496,7 @@ const I18N = {
     fpOpen: 'Открыть пропуск →', fpBuy: 'Купить 99 ₽ (F-PASS + VIP)', fpTasks: '📋 Ежедневные задания (7 из 30 · до 800 XP/день):',
     btnParent: '🛡️ Род. контр.', btnApk: '📲 Скачать APK', btnSafe: '📖 Справочник',
     frTitle: '👥 Друзья и чаты', frPh: 'Ник друга для добавления', frAdd: '+ Добавить', frChat: '💬 Чат',
-    cartTitle: '🛒 Оформление заказа', cartPay: 'Оформить и оплатить', cartTotal: 'Итого к оплате:'
+    cartTitle: '🛒 Оформление заказа', cartPay: 'Оформить и оплатить', cartTotal: 'Итого к оплате:',
         profTop: '👤 Профиль', noOrds: 'Заказов пока нет', wardEmpty: 'Каталог гардероба скоро откроется!', mktEmpty: 'На P2P-рынке пока нет активных лотов', affTitle: '🤝 Партнёрская программа', myTitles: '🏷 Мои титулы', saveStyleBtn: '💾 Сохранить',
   },
   en: {
@@ -510,7 +510,7 @@ const I18N = {
     fpOpen: 'Open Pass →', fpBuy: 'Buy $1.5 (F-PASS + VIP)', fpTasks: '📋 Daily Quests (7 of 30 · up to 800 XP/day):',
     btnParent: '🛡️ Parental Ctrl', btnApk: '📲 Download APK', btnSafe: '📖 Safety Guide',
     frTitle: '👥 Friends & Chats', frPh: 'Friend nickname to add', frAdd: '+ Add', frChat: '💬 Chat',
-    cartTitle: '🛒 Checkout', cartPay: 'Place & Pay Order', cartTotal: 'Total to pay:'
+    cartTitle: '🛒 Checkout', cartPay: 'Place & Pay Order', cartTotal: 'Total to pay:',
       profTop: '👤 Profile', noOrds: 'No orders yet', wardEmpty: 'Wardrobe catalog coming soon!', mktEmpty: 'No active lots on P2P market yet', affTitle: '🤝 Affiliate Program', myTitles: '🏷 My Titles', saveStyleBtn: '💾 Save',
   }
 };
@@ -650,6 +650,7 @@ function syncUI() {
   const revs = STATE.reviews || new Array();
   const avg = revs.length ? (revs.reduce((a, b) => a + (b.stars || 5), 0) / revs.length).toFixed(1) : '5.0';
   document.getElementById('rev-avg').textContent = '⭐ ' + avg;
+const p = STATE.profile;
 
     const topLbl = document.getElementById('prof-top-lbl');
   if (topLbl) topLbl.textContent = T('profTop');
@@ -934,7 +935,7 @@ function liveCalcUpdate(gid, mult) {
     if (pEl) pEl.textContent = fmtMoney(rub);
     if (x2El) x2El.textContent = safeVal + ' BC (в X2: ' + (safeVal * 2) + ' BC)';
     if (bEl) bEl.setAttribute('onclick', 'addBrCalc(' + safeVal + ',' + rub + ')');
-    }
+    
   } else {
     const rub = Math.ceil(val * mult);
     const pEl = document.getElementById('live-price-lbl');
@@ -2617,14 +2618,15 @@ async function adminQuickGrant() {
   if (!d.ok) return toast('❌ ' + (d.err || 'Игрок не найден'));
   toast('✅ Начислено +' + amt + ' семечек игроку ' + nick);
 }
-const _origGoBack = goBack;
-goBack = function() {
+const _origGoHome = goHome;
+goHome = function() {
   if (STATE.profStyleMode) {
     if (!confirm(STATE.lang === 'en' ? 'Exit style editor? Unsaved changes will be lost.' : 'Выйти из редактора стиля? Несохранённые изменения пропадут.')) return;
     STATE.profStyleMode = false;
   }
-  _origGoBack();
+  _origGoHome();
 };
+
 
 init();
 </script>
