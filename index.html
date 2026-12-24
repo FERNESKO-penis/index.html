@@ -2447,7 +2447,8 @@ function drawFpassPage() {
     '<div style="font-size:10.5px;color:#a1a1aa;margin-bottom:8px">' + (isEn ? 'Resets daily at 05:00 MSK' : 'Обновляются каждый день в 05:00 по МСК') + '</div>' +
     tasks.map(t => '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:7px 0;border-bottom:1px solid #26262c"><span>' + (t.done ? '✅ ' : '▫️ ') + escHtml(t.n) + '</span><span style="color:' + (t.done ? '#22c55e' : '#38bdf8') + ';font-weight:800">' + t.r + '</span></div>').join('') +
     '<div style="font-size:11px;color:#a1a1aa;margin-top:8px">' + (isEn ? 'At Level 21, every 550 XP grants +250 seeds (+500 with F-PASS + VIP).' : 'На 21-м уровне за каждые 550 XP начисляется +250 семечек (+500 с F-PASS + VIP).') + '</div></div>';
-
+}
+  
 async function claimFpass(day, track) {
   const d = await apiPost({ action: 'fpass_claim', day, track });
   if (!d.ok) return toast('⚠️ ' + (d.err || 'Награда пока недоступна'));
