@@ -1010,7 +1010,7 @@ function drawItems() {
     '<div class="calc-r"><input type="number" id="live-calc-inp" style="flex:1" value="' + bc + '" min="100" oninput="liveCalcUpdate(\'br\',1.15)">' +
     '<button class="buy" id="live-add-btn" style="width:auto;margin:0;padding:9px 14px" onclick="addBrCalc(' + bc + ',' + rub + ')">В корзину</button></div>' +
     '<div style="font-size:10.5px;color:#a1a1aa;line-height:1.35;margin-top:7px;background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.2);border-radius:9px;padding:6px 8px">💡 При наличии акции <b>X2</b> на сервере (обычно с Пт 12:00 до Пн 12:00 по МСК) вы получите удвоенную сумму BC, либо можете активировать <b>купон X2</b> перед оплатой.</div></div>';
-  }
+  
   } else {
     const calc = (STATE.customCalcs || {})[gid];
     if (calc && calc.rate) {
