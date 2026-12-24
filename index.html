@@ -1710,6 +1710,8 @@ function drawArcade() {
     startLiveCrashEngine();
     return;
   }
+}
+const switchArcTab = setArcTab;
 
 async function doUpgrade(sub) {
   const pid = (STATE.profile && STATE.profile.pet && STATE.profile.pet.petId) || 'hamster';
