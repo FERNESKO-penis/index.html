@@ -54,17 +54,17 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
 .calc{background:#18181d;border:1px solid #292932;border-radius:14px;padding:12px;margin-bottom:10px}
 .calc-r{display:flex;gap:8px;align-items:center;margin-top:6px}
 .calc input,.calc select{background:#111114;border:1px solid #32323d;color:#fff;padding:9px;border-radius:10px;font-size:14px;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.card{background:#18181d;border:1px solid #292932;border-radius:15px;padding:8px 8px 10px;display:flex;flex-direction:column;position:relative}
-.stk{position:absolute;top:7px;right:7px;background:rgba(17,17,20,.88);border:1px solid rgba(255,255,255,.1);padding:2px 6px;border-radius:6px;font-size:10px;font-weight:800;z-index:2}
-.cimg{width:100%;aspect-ratio:4/3;height:auto;border-radius:11px;object-fit:cover;margin-bottom:8px;background:#222229;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%}
+.card{background:#18181d;border:1px solid #292932;border-radius:14px;padding:6px 7px 7px;display:flex;flex-direction:column;position:relative;min-width:0;overflow:hidden}
+.stk{position:absolute;top:6px;right:6px;background:rgba(17,17,20,.88);border:1px solid rgba(255,255,255,.1);padding:2px 6px;border-radius:6px;font-size:10px;font-weight:800;z-index:2}
+.cimg{width:100%;aspect-ratio:4/3;height:auto;border-radius:10px;object-fit:cover;margin-bottom:5px;background:#222229;cursor:pointer}
 .cimg.tall{aspect-ratio:3/4}.cimg.sq{aspect-ratio:1/1}
-.emoji-box{width:100%;aspect-ratio:1/1;border-radius:11px;background:#222229;display:flex;align-items:center;justify-content:center;font-size:44px;margin-bottom:8px;cursor:pointer}
-.title{font-size:13px;font-weight:800;line-height:1.25;margin-bottom:4px;cursor:pointer}
-.cdesc{font-size:11px;color:#a1a1aa;line-height:1.3;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.bot{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.emoji-box{width:100%;aspect-ratio:4/3;border-radius:10px;background:#222229;display:flex;align-items:center;justify-content:center;font-size:40px;margin-bottom:5px;cursor:pointer}
+.title{font-size:12.5px;font-weight:800;line-height:1.2;margin-bottom:3px;cursor:pointer;word-break:break-word}
+.cdesc{font-size:10.5px;color:#a1a1aa;line-height:1.25;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:2px;gap:4px}
 .price{font-size:13px;font-weight:800;color:#fbbf24}
-.add{background:#38bdf8;color:#0f172a;border:none;width:28px;height:28px;border-radius:8px;font-size:17px;font-weight:900;cursor:pointer}
+.add{background:#38bdf8;color:#0f172a;border:none;width:28px;height:28px;flex-shrink:0;border-radius:8px;font-size:17px;font-weight:900;cursor:pointer}
 .rev-card{background:#18181d;border:1px solid #292932;border-radius:14px;padding:12px;margin-bottom:9px}
 .rev-txt{font-size:13px;line-height:1.35;margin:6px 0;color:#e4e4e7;word-break:break-word}
 .rev-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px}
@@ -93,7 +93,7 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
 .tabs{display:flex;gap:5px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .tab{flex:1;background:#18181d;border:1px solid #292932;color:#a1a1aa;padding:8px 6px;border-radius:10px;font-size:11px;font-weight:800;text-align:center;cursor:pointer;white-space:nowrap}.tab.on{background:#38bdf8;border-color:#38bdf8;color:#0f172a}
 .full-card{flex:1;display:flex;flex-direction:column;justify-content:space-between;background:#18181d;border:1px solid #292932;border-radius:16px;padding:12px;background-size:cover;background-position:center;position:relative;overflow:hidden}
-.pet-stage{position:relative;flex:1;width:100%;min-height:220px;margin:0 auto;border-radius:16px;overflow:hidden;background:#101420}
+.pet-stage{position:relative;flex:1;width:100%;min-height:220px;margin:0 auto;border-radius:16px;overflow:hidden;background:#101420;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center}
 .tap-bounce{transition:transform .12s cubic-bezier(.34,1.56,.64,1)}.tap-bounce:active{transform:scale(.88)}
 .pet-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .pet-dim{position:absolute;inset:0;background:rgba(10,10,12,.88);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:15;font-size:13px;font-weight:800;color:#38bdf8}
@@ -170,10 +170,10 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
             <b>🎮 <span id="t-games">Игры</span> <span class="game-pill">GAME</span></b>
             <span style="font-size:9px;color:#fbbf24" id="t-games-sub">То, чего нет в других магазинах!</span>
           </div>
-          <div class="dbtn" onclick="openProfile()">
+                    <div class="dbtn" onclick="openProfileMain()">
             <div class="dot" id="chat-dot" style="display:none"></div>
-            <b id="prof-seeds">🌻 0</b><span id="prof-nick">Профиль</span>
-          </div>
+            <b id="prof-top-lbl">👤 Профиль</b><span id="prof-nick">FERNESKO</span>
+                    </div>
         </div>
       </div>
     </div>
@@ -486,7 +486,7 @@ function fmtMoney(rub) {
 
 const I18N = {
   ru: {
-    heroH: 'По-настоящему игровой магазин!', heroP: 'Быстро, безопасно, надёжно — попробуй и убедись сам!',
+        heroH: 'По-настоящему игровой магазин!', heroP: 'Быстро, безопасно, надёжно — не веришь? А ты попробуй, а потом говори!',
     selGame: 'ВЫБЕРИТЕ ИГРУ', rev: 'Отзывы', games: 'Игры', gamesSub: 'То, чего нет в других магазинах!',
     back: '← Назад', toProf: '← В профиль', toGames: '← К играм',
     secClosed: 'Закрыто для обычных пользователей', secOpen: 'Раздел открыт для всех!',
@@ -497,9 +497,10 @@ const I18N = {
     btnParent: '🛡️ Род. контр.', btnApk: '📲 Скачать APK', btnSafe: '📖 Справочник',
     frTitle: '👥 Друзья и чаты', frPh: 'Ник друга для добавления', frAdd: '+ Добавить', frChat: '💬 Чат',
     cartTitle: '🛒 Оформление заказа', cartPay: 'Оформить и оплатить', cartTotal: 'Итого к оплате:'
+        profTop: '👤 Профиль', noOrds: 'Заказов пока нет', wardEmpty: 'Каталог гардероба скоро откроется!', mktEmpty: 'На P2P-рынке пока нет активных лотов', affTitle: '🤝 Партнёрская программа', myTitles: '🏷 Мои титулы', saveStyleBtn: '💾 Сохранить',
   },
   en: {
-    heroH: 'A truly gaming store!', heroP: 'Fast, safe, reliable — try it and see!',
+        heroH: 'A truly gaming store!', heroP: 'Fast, safe, reliable — don’t believe it? Try it first, then talk!',
     selGame: 'CHOOSE A GAME', rev: 'Reviews', games: 'Games', gamesSub: 'Features no other store has!',
     back: '← Back', toProf: '← To Profile', toGames: '← To Games',
     secClosed: 'Closed for regular users', secOpen: 'Open for everyone!',
@@ -510,6 +511,7 @@ const I18N = {
     btnParent: '🛡️ Parental Ctrl', btnApk: '📲 Download APK', btnSafe: '📖 Safety Guide',
     frTitle: '👥 Friends & Chats', frPh: 'Friend nickname to add', frAdd: '+ Add', frChat: '💬 Chat',
     cartTitle: '🛒 Checkout', cartPay: 'Place & Pay Order', cartTotal: 'Total to pay:'
+      profTop: '👤 Profile', noOrds: 'No orders yet', wardEmpty: 'Wardrobe catalog coming soon!', mktEmpty: 'No active lots on P2P market yet', affTitle: '🤝 Affiliate Program', myTitles: '🏷 My Titles', saveStyleBtn: '💾 Save',
   }
 };
 
@@ -623,6 +625,10 @@ async function doAuth() {
   }
 }
 
+  function escHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 function syncUI() {
   document.getElementById('demo-badge').style.display = STATE.isLive ? 'none' : 'inline-block';
   document.getElementById('snow-btn').style.display = STATE.snowOn ? 'flex' : 'none';
@@ -645,10 +651,9 @@ function syncUI() {
   const avg = revs.length ? (revs.reduce((a, b) => a + (b.stars || 5), 0) / revs.length).toFixed(1) : '5.0';
   document.getElementById('rev-avg').textContent = '⭐ ' + avg;
 
-  const p = STATE.profile;
-  const bal = Math.floor(p ? (p.seeds || 0) : 0);
-  document.getElementById('prof-seeds').innerHTML = curHtml(13) + ' ' + bal;
-  document.getElementById('prof-nick').textContent = p ? p.nick : (STATE.lang === 'en' ? 'Profile' : 'Профиль');
+    const topLbl = document.getElementById('prof-top-lbl');
+  if (topLbl) topLbl.textContent = T('profTop');
+  document.getElementById('prof-nick').textContent = p ? p.nick : 'FERNESKO';
   document.getElementById('chat-dot').style.display = (p && p.unread > 0) ? 'block' : 'none';
   document.getElementById('onl-badge').textContent = '● ' + (STATE.onlineCount || 1) + ' ' + T('online');
   document.getElementById('seed-plus-btn').style.display = STATE.seedShopOn ? 'inline-block' : 'none';
