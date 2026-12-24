@@ -922,7 +922,6 @@ function liveCalcUpdate(gid, mult) {
       bEl.textContent = '🐻 Оплатить ' + fmtMoney(rub) + ' и пополнить';
       bEl.setAttribute('onclick', 'buyBrDirect(' + safeVal + ',' + rub + ')');
     }
-  } else {
       
   } else {
     const rub = Math.ceil(val * mult);
