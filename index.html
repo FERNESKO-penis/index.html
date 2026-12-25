@@ -3659,29 +3659,29 @@ async function createOrJoinSquad() {
   if (!m) return;
   m.classList.add('open');
   const packs = [
-    { id: 'semka1', img: 'SEMKA1.PNG', amt: 500, bonus: 'Старт', price: 49 },
-    { id: 'semka2', img: 'SEMKA2.PNG', amt: 1500, bonus: '+16% бонус', price: 129 },
-    { id: 'semka3', img: 'SEMKA3.PNG', amt: 5000, bonus: '+43% бонус', price: 349 },
-    { id: 'semka4', img: 'SEMKA4.PNG', amt: 15000, bonus: '+68% бонус', price: 899 }
+    { id: 'semka1', img: 'SEMKA1.png', amt: 500, bonus: 'Старт', price: 49 },
+    { id: 'semka2', img: 'SEMKA2.png', amt: 1500, bonus: '+16% бонус', price: 129 },
+    { id: 'semka3', img: 'SEMKA3.png', amt: 5000, bonus: '+43% бонус', price: 349 },
+    { id: 'semka4', img: 'SEMKA4.png', amt: 15000, bonus: '+68% бонус', price: 899 }
   ];
   document.getElementById('info-body').innerHTML =
     '<div style="display:flex;align-items:center;gap:7px;font-size:16px;font-weight:900;margin-bottom:4px;">' + curHtml(18) + ' Пополнение игровой валюты</div>' +
     '<div style="font-size:12px;color:#a1a1aa;line-height:1.35;margin-bottom:12px;">Моментальное зачисление на баланс после оплаты через РФ-карты / СБП:</div>' +
     packs.map(pk =>
-      '<div style="display:flex;align-items:center;justify-content:space-between;background:#18181d;border:1px solid #292932;border-radius:14px;padding:10px 12px;margin-bottom:8px;">' +
-        '<div style="display:flex;align-items:center;gap:10px;">' +
-          '<div style="width:44px;height:44px;border-radius:11px;background:#222229;border:1px solid #32323d;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">' +
-            '<img src="' + imgSrc(pk.img) + '" style="width:36px;height:36px;object-fit:contain;" onerror="this.style.display=\'none\'">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#18181d;border:1px solid #292932;border-radius:14px;padding:9px 11px;margin-bottom:8px;">' +
+        '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+          '<div style="width:46px;height:46px;border-radius:12px;background:#222229;border:1px solid #32323d;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">' +
+            '<img src="' + imgSrc(pk.img) + '" style="width:40px;height:40px;object-fit:contain;" onerror="this.style.display=\'none\'">' +
           '</div>' +
-          '<div>' +
-            '<div style="font-size:15px;font-weight:900;color:#facc15;">' + pk.amt.toLocaleString('ru-RU') + '</div>' +
-            '<div style="font-size:11.5px;font-weight:800;color:#22c55e;margin-top:1px;">' + pk.bonus + '</div>' +
+          '<div style="min-width:0;">' +
+            '<div style="font-size:15px;font-weight:900;color:#facc15;line-height:1.15;">' + pk.amt.toLocaleString('ru-RU') + '</div>' +
+            '<div style="font-size:11px;font-weight:800;color:#22c55e;margin-top:2px;white-space:nowrap;">' + pk.bonus + '</div>' +
           '</div>' +
         '</div>' +
-        '<button class="buy" style="padding:9px 16px;font-size:12.5px;border-radius:11px;" onclick="buySeedPack(\'' + pk.id + '\',' + pk.amt + ',' + pk.price + ')">Оплатить ' + fmtMoney(pk.price) + '</button>' +
+        '<button class="buy" style="width:auto;padding:8px 13px;font-size:11.5px;font-weight:800;border-radius:12px;flex-shrink:0;white-space:nowrap;" onclick="buySeedPack(\'' + pk.id + '\',' + pk.amt + ',' + pk.price + ')">Оплатить ' + fmtMoney(pk.price) + '</button>' +
       '</div>'
     ).join('');
-}
+  }
 
 async function buySeedPack(packId, amt, rub) {
   if (!checkParentLock()) return;
