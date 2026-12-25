@@ -2798,7 +2798,7 @@ const tabsWrap = document.getElementById('prof-tabs');
         (p.title ? '<span class="pill" style="border-color:' + (p.titleColor || '#38bdf8') + ';font-size:10px">' + escHtml(p.title) + '</span>' : '') + '</div>' +
         '<div style="font-size:12px;color:#d4d4d8;margin-top:3px">' + (p.bio || 'Игрок FERNESKO STORE') + '</div></div></div>' +
         '<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:7px;margin-top:11px">' +
-        '<button class="btn2" style="background:#24242c;border-color:#383844;padding:9px 8px;font-size:11.5px;font-weight:800;white-space:nowrap" onclick="openPromoModal()">🎟️ Промокод</button>' +
+        '<button class="btn2" style="background:#24242c;border-color:#383844;padding:9px 8px;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:5px" onclick="openSeedShopModal()">' + curHtml(13) + ' + Пополнить</button>' +
         '<button class="btn2" style="background:#24242c;border-color:' + (STATE.profStyleMode ? 'rgba(56,189,248,.6)' : '#383844') + ';padding:9px 8px;font-size:11.5px;font-weight:800;white-space:nowrap" onclick="toggleProfileStyleMode()">🎨 Изменить стиль</button></div></div>' +
         lowerHtml + (!STATE.profStyleMode && String(getTgUser().id) === ADMIN_ID
           ? '<div class="card" style="margin-top:10px;border-color:rgba(245,158,11,.5);background:linear-gradient(145deg,#1d1912,#141418)">' +
@@ -3652,6 +3652,45 @@ async function createOrJoinSquad() {
   document.getElementById('info-modal').classList.remove('open');
   syncUI();
   toast('✅ Вы в скваде: ' + name);
+}
+
+  function openSeedShopModal() {
+  const m = document.getElementById('info-modal');
+  if (!m) return;
+  m.classList.add('open');
+  const packs = [
+    { id: 'semka1', img: 'SEMKA1.PNG', amt: 500, bonus: 'Старт', price: 49 },
+    { id: 'semka2', img: 'SEMKA2.PNG', amt: 1500, bonus: '+16% бонус', price: 129 },
+    { id: 'semka3', img: 'SEMKA3.PNG', amt: 5000, bonus: '+43% бонус', price: 349 },
+    { id: 'semka4', img: 'SEMKA4.PNG', amt: 15000, bonus: '+68% бонус', price: 899 }
+  ];
+  document.getElementById('info-body').innerHTML =
+    '<div style="display:flex;align-items:center;gap:7px;font-size:16px;font-weight:900;margin-bottom:4px;">' + curHtml(18) + ' Пополнение игровой валюты</div>' +
+    '<div style="font-size:12px;color:#a1a1aa;line-height:1.35;margin-bottom:12px;">Моментальное зачисление на баланс после оплаты через РФ-карты / СБП:</div>' +
+    packs.map(pk =>
+      '<div style="display:flex;align-items:center;justify-content:space-between;background:#18181d;border:1px solid #292932;border-radius:14px;padding:10px 12px;margin-bottom:8px;">' +
+        '<div style="display:flex;align-items:center;gap:10px;">' +
+          '<div style="width:44px;height:44px;border-radius:11px;background:#222229;border:1px solid #32323d;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">' +
+            '<img src="' + imgSrc(pk.img) + '" style="width:36px;height:36px;object-fit:contain;" onerror="this.style.display=\'none\'">' +
+          '</div>' +
+          '<div>' +
+            '<div style="font-size:15px;font-weight:900;color:#facc15;">' + pk.amt.toLocaleString('ru-RU') + '</div>' +
+            '<div style="font-size:11.5px;font-weight:800;color:#22c55e;margin-top:1px;">' + pk.bonus + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<button class="buy" style="padding:9px 16px;font-size:12.5px;border-radius:11px;" onclick="buySeedPack(\'' + pk.id + '\',' + pk.amt + ',' + pk.price + ')">Оплатить ' + fmtMoney(pk.price) + '</button>' +
+      '</div>'
+    ).join('');
+}
+
+async function buySeedPack(packId, amt, rub) {
+  if (!checkParentLock()) return;
+  const d = await apiPost({ action: 'buy_seeds', packId, amt, rub });
+  if (!d.ok) return toast('❌ ' + (d.err || 'Оплата семечек временно в демо-режиме'));
+  if (d.profile) STATE.profile = d.profile;
+  document.getElementById('info-modal').classList.remove('open');
+  syncUI();
+  toast('✅ Зачислено ' + amt.toLocaleString('ru-RU') + ' семечек!');
 }
 
 init();
