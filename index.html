@@ -1845,7 +1845,7 @@ async function petAct(sub, extra = {}) {
     if (!STATE.activeCaseId) {
             b.innerHTML = lockBanner +
         '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' + allList.map(cs => {
-        '<div class="grid">' + allList.map(cs => {
+       
           const pLbl = cs.id === 'daily' ? freeTxt : (cs.cur === 'rub' ? fmtMoney(cs.price) : curHtml(12) + ' ' + cs.price);
           const media = cs.img ? '<img class="cimg" src="' + imgSrc(cs.img) + '">' : '<div class="emoji-box" style="font-size:36px">🎁</div>';
           return '<div class="card" style="cursor:pointer;text-align:center" onclick="STATE.activeCaseId=\'' + cs.id + '\';drawArcade()">' +
@@ -1886,54 +1886,95 @@ async function petAct(sub, extra = {}) {
       '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
       '<button class="btn2" style="padding:5px 10px;font-size:11px" onclick="STATE.activeCaseId=null;drawArcade()">← Все кейсы</button>' +
       '<div style="font-size:14px;font-weight:900">🎁 ' + escHtml(curCase.name) + '</div><div style="width:60px"></div></div>' +
-      '<div class="cs-strip-wrap"><div class="cs-ptr"></div><div class="cs-track" id="cs-track">' +
-      repeated.map(x => '<div class="cs-item">' + (x.img ? '<img src="' + imgSrc(x.img) + '" style="width:36px;height:36px;object-fit:contain;margin-bottom:3px">' : '<div style="font-size:22px">🎁</div>') + '<div>' + escHtml(x.n) + '</div></div>').join('') +
-      '</div></div>' + openBtns + '</div>' + rewardsGrid;
-    return;
-  }
+              '<div class="cs-strip-wrap"><div class="cs-ptr"></div><div class="cs-track" id="cs-track">' +
+        repeated.map(x => '<div class="cs-item">' + (x.img ? '<img src="' + imgSrc(x.img) + '" style="width:36px;height:36px;object-fit:contain">' : '🎁') + '<div style="font-size:9px;margin-top:3px;font-weight:800">' + escHtml(x.n) + '</div></div>').join('') +
+        '</div></div>' + openBtns + '</div>' + rewardsGrid;
+      if (typeof startCaseIdleDrift === 'function') startCaseIdleDrift();
+      return;
+    }
 
-  if (STATE.activeMiniGame === 'quiz') {
-    const qGames = (STATE.quizGames && STATE.quizGames.length) ? STATE.quizGames : [
-      { id: 'so2', n: 'Standoff 2', cnt: 25 }, { id: 'br', n: 'Black Russia', cnt: 25 },
-      { id: 'cs2', n: 'Counter-Strike 2', cnt: 20 }, { id: 'gtav', n: 'GTA V', cnt: 20 },
-      { id: 'bs', n: 'Brawl Stars', cnt: 20 }, { id: 'mc', n: 'Minecraft', cnt: 20 },
-      { id: 'dota2', n: 'Dota 2', cnt: 15 }, { id: 'rb', n: 'Roblox', cnt: 15 }
-    ];
-    const qStr = (STATE.quizSearch || '').trim().toLowerCase();
-    const filtered = qStr ? qGames.filter(g => g.n.toLowerCase().startsWith(qStr) || g.n.toLowerCase().includes(qStr)) : qGames;
-    const selGame = qGames.find(g => g.id === STATE.quizGameId) || filtered.at(0) || qGames.at(0);
-    b.innerHTML = lockBanner +
-      '<div class="card" style="margin-bottom:8px"><div style="font-size:14px;font-weight:900;margin-bottom:6px">🧠 Баттл знатоков</div>' +
-      '<input class="inp" id="quiz-search-inp" style="margin:0 0 8px" placeholder="🔍 Начните вводить название игры..." value="' + escHtml(STATE.quizSearch || '') + '" oninput="STATE.quizSearch=this.value;drawArcade()">' +
-      '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">' + filtered.slice(0, 8).map(g =>
-        '<button class="btn2" style="padding:6px 10px;font-size:11px;' + (selGame && selGame.id === g.id ? 'border-color:#38bdf8;color:#38bdf8;background:rgba(56,189,248,.12)' : '') + '" onclick="STATE.quizGameId=\'' + g.id + '\';drawArcade()">' + escHtml(g.n) + ' (' + g.cnt + ')</button>'
-      ).join('') + '</div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
-      '<button class="buy" style="margin:0;font-size:12px" onclick="startQuizSolo(\'' + (selGame ? selGame.id : 'so2') + '\')">🎯 Соло-блиц</button>' +
-      '<button class="btn2" style="font-size:12px;border-color:#a855f7;color:#d8b4fe" onclick="openQuizRoomModal(\'' + (selGame ? selGame.id : 'so2') + '\')">⚔️ PvP-дуэль</button></div></div>' +
-      '<div class="card"><div style="font-size:12px;font-weight:800;margin-bottom:5px">💡 Предложить свой вопрос (+50 🌻 за одобрение)</div>' +
-      '<button class="btn2" style="width:100%;font-size:11.5px" onclick="openQuizSuggestModal(\'' + (selGame ? selGame.id : 'so2') + '\')">➕ Добавить вопрос по игре «' + escHtml(selGame ? selGame.n : 'Standoff 2') + '»</button></div>';
-    return;
-  }
+    if (STATE.activeMiniGame === 'quiz') {
+      const qGames = (STATE.quizGames && STATE.quizGames.length) ? STATE.quizGames : [
+        { id: 'so2', n: 'Standoff 2', cnt: 25 }, { id: 'br', n: 'Black Russia', cnt: 25 },
+        { id: 'cs2', n: 'Counter-Strike 2', cnt: 20 }, { id: 'gtav', n: 'GTA V', cnt: 20 },
+        { id: 'bs', n: 'Brawl Stars', cnt: 20 }, { id: 'mc', n: 'Minecraft', cnt: 20 },
+        { id: 'dota2', n: 'Dota 2', cnt: 15 }, { id: 'rb', n: 'Roblox', cnt: 15 }
+      ];
+      const qStr = (STATE.quizSearch || '').trim().toLowerCase();
+      const filtered = qStr ? qGames.filter(g => g.n.toLowerCase().includes(qStr)) : qGames;
+      const selGame = qGames.find(g => g.id === STATE.quizGameId) || filtered.at(0) || qGames.at(0);
+      b.innerHTML = lockBanner +
+        '<div class="card" style="margin-bottom:8px"><div style="font-size:13px;font-weight:900;margin-bottom:6px">🧠 Баттл знатоков</div>' +
+        '<input class="inp" id="quiz-search-inp" style="margin:0 0 8px" value="' + escHtml(STATE.quizSearch || '') + '" placeholder="🔍 Начните вводить название игры..." oninput="filterQuizGames(this.value)">' +
+        '<div id="quiz-games-list" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">' + filtered.map(g =>
+          '<button class="btn2" style="padding:6px 10px;font-size:11px;' + (selGame && selGame.id === g.id ? 'border-color:#38bdf8;color:#38bdf8;' : '') + '" onclick="STATE.quizGameId=\'' + g.id + '\';drawArcade()">' + escHtml(g.n) + '</button>'
+        ).join('') + '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+        '<button class="buy" style="margin:0;font-size:12px" onclick="startQuizSolo(\'' + (selGame ? selGame.id : 'so2') + '\')">🎮 Играть соло</button>' +
+        '<button class="btn2" style="font-size:12px;border-color:#a855f7;color:#d8b4fe" onclick="openQuizRoomModal(\'' + (selGame ? selGame.id : 'so2') + '\')">⚔️ С другом</button></div></div>' +
+        '<div class="card"><div style="font-size:12px;font-weight:800;margin-bottom:5px">💡 Предложить свой вопрос (+50 🌻 за одобрение)</div>' +
+        '<button class="btn2" style="width:100%;font-size:11.5px" onclick="openQuizSuggestModal(\'' + (selGame ? selGame.id : 'so2') + '\')">✍️ Написать вопрос по игре</button></div>';
+      return;
+    }
 
-  if (STATE.activeMiniGame === 'crash') {
-    const bgStyle = 'background:url(\'' + (STATE.bgCrash ? imgSrc(STATE.bgCrash) : 'RAKETKA.jpeg') + '\') center/cover no-repeat';
-    const ricon = STATE.rocketIcon ? '<img src="' + imgSrc(STATE.rocketIcon) + '" style="width:38px;height:38px;object-fit:contain">' : '🚀';
-    b.innerHTML = lockBanner +
-      '<div class="card" style="padding:10px;margin-bottom:8px">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;margin-bottom:8px"><b>🚀 CRASH (до 50.00x)</b><span class="pill" id="cr-state" style="color:#fbbf24">Старт через 7с</span></div>' +
-      '<div class="crash-box" style="' + bgStyle + ';height:225px;min-height:225px;max-height:225px;margin-bottom:8px">' +
-      '<canvas id="cr-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>' +
-      '<div id="cr-rocket" style="position:absolute;left:22px;bottom:22px;font-size:32px;z-index:2;transition:transform .08s linear;will-change:transform">' + ricon + '</div>' +
-      '<div id="cr-mult" style="font-size:36px;font-weight:900;color:#38bdf8;z-index:3;text-shadow:0 2px 12px rgba(0,0,0,.9)">1.00x</div></div>' +
-      '<div style="display:flex;gap:6px"><input type="number" id="cr-bet" class="inp" style="margin:0;flex:1" placeholder="Ставка (мин. 10)" value="50" min="10">' +
-      '<button class="buy" id="cr-btn" style="width:auto;margin:0;padding:10px 16px;white-space:nowrap" onclick="crashAction()">Ставка</button></div></div>' +
-      '<div class="card"><div style="font-size:12px;font-weight:800;margin-bottom:6px">👥 Ставки раунда</div>' +
-      '<div id="cr-players" style="max-height:130px;overflow-y:auto;font-size:11.5px;color:#a1a1aa">Ожидание ставок игроков...</div></div>';
-    startLiveCrashEngine();
-    return;
-  }
-}
+    if (STATE.activeMiniGame === 'crash') {
+      const bgStyle = 'background:url(\'' + (STATE.bgCrash ? imgSrc(STATE.bgCrash) : 'RAKETKA.jpeg') + '\') center/cover no-repeat;';
+      const ricon = STATE.rocketIcon ? '<img src="' + imgSrc(STATE.rocketIcon) + '" style="width:38px;height:38px;object-fit:contain">' : '🚀';
+      b.innerHTML = lockBanner +
+        '<div class="card" style="padding:10px;margin-bottom:8px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:14px">🚀 CRASH</b><span id="cr-state" style="font-size:12px;font-weight:800;color:#fbbf24">Ожидание...</span></div>' +
+        '<div class="crash-box" style="' + bgStyle + ';height:225px;min-height:225px;max-height:225px;border-radius:14px;position:relative;overflow:hidden;margin-bottom:8px">' +
+        '<canvas id="cr-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>' +
+        '<div id="cr-rocket" style="position:absolute;left:22px;bottom:22px;font-size:32px;z-index:2;transition:transform .04s linear">' + ricon + '</div>' +
+        '<div id="cr-mult" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#38bdf8;z-index:3;text-shadow:0 2px 12px rgba(0,0,0,.85)">1.00x</div></div>' +
+        '<div style="display:flex;gap:6px"><input type="number" id="cr-bet" class="inp" style="margin:0;flex:1" placeholder="Ставка 🌻" value="50">' +
+        '<button class="buy" id="cr-btn" style="width:auto;margin:0;padding:10px 16px;white-space:nowrap" onclick="crashAction()">Поставить</button></div></div>';
+      startLiveCrashEngine();
+      return;
+    }
+
+    if (STATE.activeMiniGame === 'mines') {
+      const ms = STATE.minesState || { active: false, bet: 50, bombs: 5, grid: [], opened: [], mult: 1.0 };
+      STATE.minesState = ms;
+      const cells = Array.from({ length: 25 }, (_, i) => {
+        const isOpen = ms.opened.includes(i);
+        const isBomb = ms.grid[i] === 1;
+        let bg = '#1c1c22', bd = '#2e2e38', txt = '';
+        if (isOpen && isBomb) { bg = 'rgba(239,68,68,.25)'; bd = '#ef4444'; txt = '💣'; }
+        else if (isOpen) { bg = 'rgba(16,185,129,.22)'; bd = '#10b981'; txt = '💎'; }
+        else if (!ms.active && ms.grid.length && isBomb) { bg = 'rgba(239,68,68,.1)'; bd = '#3f3f46'; txt = '💣'; }
+        return '<button onclick="clickMineCell(' + i + ')" style="aspect-ratio:1/1;border-radius:10px;background:' + bg + ';border:1px solid ' + bd + ';font-size:18px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center">' + txt + '</button>';
+      }).join('');
+      b.innerHTML = lockBanner +
+        '<div class="card" style="padding:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:14px">💣 Сапёр</b><span style="font-size:13px;font-weight:900;color:#34d399">Коэф: x' + ms.mult.toFixed(2) + '</span></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px">' + cells + '</div>' +
+        (!ms.active
+          ? '<div style="display:flex;gap:6px;margin-bottom:8px">' +
+            '<input type="number" id="ms-bet" class="inp" style="margin:0;flex:1" value="' + ms.bet + '" placeholder="Ставка 🌻">' +
+            '<select id="ms-bombs" class="inp" style="margin:0;width:115px"><option value="3"' + (ms.bombs === 3 ? ' selected' : '') + '>3 бомбы</option><option value="5"' + (ms.bombs === 5 ? ' selected' : '') + '>5 бомб</option><option value="10"' + (ms.bombs === 10 ? ' selected' : '') + '>10 бомб</option></select></div>' +
+            '<button class="buy" style="margin:0" onclick="startMinesGame()">Начать игру</button>'
+          : '<button class="buy" style="margin:0" onclick="cashoutMinesGame()">Забрать ' + Math.floor(ms.bet * ms.mult) + ' 🌻</button>') + '</div>';
+      return;
+    }
+
+    if (STATE.activeMiniGame === 'blackjack') {
+      const bj = STATE.bjState || { active: false, bet: 50, player: [], dealer: [], msg: 'Сделайте ставку и нажмите «Раздать»' };
+      STATE.bjState = bj;
+      const fmtCards = (arr, hideSecond) => arr.map((c, idx) =>
+        '<span style="display:inline-block;background:#f8fafc;color:' + ((c.s === '♥' || c.s === '♦') ? '#dc2626' : '#09090b') + ';padding:6px 9px;border-radius:8px;font-weight:900;font-size:14px;margin-right:5px;box-shadow:0 2px 6px rgba(0,0,0,.4)">' +
+        (hideSecond && idx === 1 ? '🂠' : (c.r + c.s)) + '</span>'
+      ).join('');
+      b.innerHTML = lockBanner +
+        '<div class="bj-wrap"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:14px;color:#ecfdf5">🃏 Блэкджек (21 очко)</b><span style="font-size:11px;color:#a7f3d0">Блэкджек 2.5×</span></div>' +
+        '<div style="margin-bottom:10px"><div style="font-size:11px;color:#a7f3d0;margin-bottom:4px">Дилер: ' + (bj.dealer.length ? (bj.active ? bjCardScore([bj.dealer[0]]) + ' + ?' : bjCardScore(bj.dealer)) : '—') + '</div><div style="min-height:34px">' + fmtCards(bj.dealer, bj.active) + '</div></div>' +
+        '<div style="margin-bottom:10px"><div style="font-size:11px;color:#a7f3d0;margin-bottom:4px">Ваша рука: ' + (bj.player.length ? bjCardScore(bj.player) : '—') + '</div><div style="min-height:34px">' + fmtCards(bj.player, false) + '</div></div>' +
+        '<div style="font-size:12px;font-weight:800;color:#fef08a;text-align:center;margin-bottom:8px">' + bj.msg + '</div>' +
+        (!bj.active
+          ? '<div style="display:flex;gap:6px"><input type="number" id="bj-bet" class="inp" style="margin:0;flex:1" value="' + bj.bet + '" placeholder="Ставка 🌻"><button class="buy" style="margin:0;width:auto;padding:10px 18px" onclick="startBjGame()">Раздать</button></div>'
+          : '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="buy" style="margin:0" onclick="hitBjGame()">Ещё карту</button><button class="btn2" style="font-weight:800;background:#18181b" onclick="standBjGame()">Хватит</button></div>') + '</div>';
+      return;
+    }
+
 const switchArcTab = setArcTab;
 
 async function doUpgrade(sub) {
@@ -2053,31 +2094,8 @@ function startLiveCrashEngine() {
           }
         }
       }
-    }
+    }; 
 
-        if (listEl) {
-      const roundBets = (STATE.crashBets && STATE.crashBets.length) ? STATE.crashBets.slice() : new Array();
-      if (crState.myBet > 0) {
-        roundBets.unshift({
-          nick: (STATE.profile && STATE.profile.nick) || 'Вы',
-          bet: crState.myBet,
-          cashed: crState.cashed,
-          mult: crState.cashedAt || cur,
-          win: crState.winAmt || 0
-        });
-      }
-      if (roundBets.length) {
-        listEl.innerHTML = roundBets.map(rb => {
-          const stTxt = rb.cashed
-            ? '<span style="color:#22c55e;font-weight:800">✅ ' + Number(rb.mult).toFixed(2) + 'x (+' + rb.win + ' 🌻)</span>'
-            : (crState.phase === 'boom' ? '<span style="color:#ef4444">💥 Улетела</span>' : '<span style="color:#38bdf8">🚀 В полёте</span>');
-          return '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #26262c"><span><b>' + escHtml(rb.nick) + '</b> · ' + rb.bet + ' 🌻</span>' + stTxt + '</div>';
-        }).join('');
-      } else {
-        listEl.innerHTML = '<div style="text-align:center;color:#71717a;padding:6px">Сделайте ставку до взлёта, чтобы участвовать в раунде</div>';
-      }
-        }
-  };
   runTick();
     STATE.crashLoopTimer = setInterval(runTick, 33);
 }
