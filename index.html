@@ -1197,7 +1197,7 @@ function liveCalcUpdate(gid, mult) {
         '<div style="font-size:10.5px;color:#a1a1aa;line-height:1.35;margin-top:7px;background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.22);border-radius:10px;padding:6px 8px">ℹ️ После нажатия «Оплатить» откроется окно ввода вашего <b>Сервера</b> и игрового <b>Nick_Name</b>.</div></div>';
       box.innerHTML = '';
       return;
-      
+    }
     
     const calc = (STATE.customCalcs || {})[gid];
     if (calc && calc.rate) {
