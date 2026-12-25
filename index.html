@@ -23,7 +23,7 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
 #snow-box{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 #snow-front{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}
 .flake{position:absolute;top:-50px;opacity:.92;animation:fall0 ease-in-out infinite;will-change:transform;backface-visibility:hidden}
-@keyframes fall0{0%{transform:translate3d(-8px,0,0) rotate(0deg)}50%{transform:translate3d(10px,54vh,0) rotate(180deg)}100%{transform:translate3d(-6px,106vh,0) rotate(360deg)}}
+@keyframes fall0{0%{transform:translate3d(-8px,0,0) rotate(0deg);opacity:0}8%{opacity:.92}50%{transform:translate3d(10px,52vh,0) rotate(180deg);opacity:.92}92%{opacity:.85}100%{transform:translate3d(-6px,101vh,0) rotate(360deg);opacity:0}}
 #snow-pile{position:fixed;left:0;right:0;bottom:0;width:100%;height:68px;pointer-events:none;z-index:2;display:none}
 #snow-drift{position:fixed;bottom:14px;left:0;right:0;text-align:center;font-size:11.5px;font-weight:900;letter-spacing:2.8px;pointer-events:none;z-index:3;color:#7dd3fc;text-shadow:0 0 10px rgba(56,189,248,.95),0 0 22px rgba(125,211,252,.75);display:none;transition:color .4s,text-shadow .4s}
 .main{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px 14px 46px}
@@ -857,7 +857,7 @@ function renderSnow() {
     if (b2 && i % 3 === 0) f2.appendChild(el);
     else f1.appendChild(el);
 
-    flakesMeta.push({ xPct: leftPct / 100, dur, lastCycle: -1 });
+    flakesMeta.push({ xPct: leftPct / 100, sz, dur, lastCycle: Math.floor((i * 0.65) / dur) });
   }
   b1.appendChild(f1);
   if (b2) b2.appendChild(f2);
@@ -867,10 +867,7 @@ function renderSnow() {
   const ctx = pile.getContext('2d');
   const bins = 72;
   const heights = new Float32Array(bins);
-  for (let i = 0; i < bins; i++) {
-    const edge = Math.sin((i / (bins - 1)) * Math.PI);
-    heights[i] = 16 + edge * 14 + Math.sin(i * 0.22) * 3;
-  }
+  const targetHeights = new Float32Array(bins);
 
   const startTs = performance.now();
   let lastTs = startTs;
@@ -891,48 +888,58 @@ function renderSnow() {
         if (cycle > fm.lastCycle) {
           fm.lastCycle = cycle;
           const center = Math.max(2, Math.min(bins - 3, Math.floor(fm.xPct * bins)));
-          for (let r = -4; r <= 4; r++) {
+          const sizeRatio = (fm.sz - 8) / 12;
+          const radius = fm.sz >= 17 ? 5 : (fm.sz >= 14 ? 4 : 3);
+          const gain = 1.6 + sizeRatio * 4.2;
+
+          for (let r = -radius; r <= radius; r++) {
             const idx = center + r;
             if (idx >= 0 && idx < bins) {
-              const boost = Math.cos((r / 5) * (Math.PI / 2)) * 5.2;
-              heights[idx] = Math.min(54, heights[idx] + boost);
+              const boost = Math.cos((r / (radius + 1)) * (Math.PI / 2)) * gain;
+              targetHeights[idx] = Math.min(52, targetHeights[idx] + boost);
             }
           }
         }
       }
 
-      for (let i = 1; i < bins - 1; i++) {
-        heights[i] = heights[i] * 0.96 + (heights[i - 1] + heights[i + 1]) * 0.02;
-        if (heights[i] > 38) heights[i] -= dt * 0.8;
+      let maxH = 0;
+      for (let i = 0; i < bins; i++) {
+        if (i > 0 && i < bins - 1) {
+          targetHeights[i] = targetHeights[i] * 0.97 + (targetHeights[i - 1] + targetHeights[i + 1]) * 0.015;
+        }
+        if (targetHeights[i] > 38) targetHeights[i] -= dt * 0.45;
+        heights[i] += (targetHeights[i] - heights[i]) * Math.min(1, dt * 2.4);
+        if (heights[i] > maxH) maxH = heights[i];
       }
 
-      const tint = getSnowThemeTint();
       ctx.clearRect(0, 0, w, h);
 
-      ctx.save();
-      ctx.filter = 'blur(6px)';
-      const grad = ctx.createLinearGradient(0, 8, 0, h);
-      grad.addColorStop(0, hexToRgba(tint, 0.05));
-      grad.addColorStop(0.45, hexToRgba(tint, 0.34));
-      grad.addColorStop(1, 'rgba(241,245,249,0.72)');
-      ctx.fillStyle = grad;
+      if (maxH > 0.3) {
+        const tint = getSnowThemeTint();
+        const fadeAlpha = Math.min(1, maxH / 14);
+        const grad = ctx.createLinearGradient(0, Math.max(0, h - maxH - 12), 0, h);
+        grad.addColorStop(0, hexToRgba(tint, 0));
+        grad.addColorStop(0.35, hexToRgba(tint, 0.28 * fadeAlpha));
+        grad.addColorStop(1, 'rgba(241,245,249,' + (0.76 * fadeAlpha).toFixed(3) + ')');
 
-      ctx.beginPath();
-      ctx.moveTo(-10, h + 6);
-      for (let i = 0; i < bins; i++) {
-        const x = (i / (bins - 1)) * w;
-        const y = h - heights[i];
-        if (i === 0) ctx.lineTo(x, y);
-        else {
-          const px = ((i - 1) / (bins - 1)) * w;
-          const py = h - heights[i - 1];
-          ctx.quadraticCurveTo(px, py, (px + x) * 0.5, (py + y) * 0.5);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (let i = 0; i < bins; i++) {
+          const x = (i / (bins - 1)) * w;
+          const y = h - heights[i];
+          if (i === 0) ctx.lineTo(x, y);
+          else {
+            const px = ((i - 1) / (bins - 1)) * w;
+            const py = h - heights[i - 1];
+            ctx.quadraticCurveTo(px, py, (px + x) * 0.5, (py + y) * 0.5);
+          }
         }
+        ctx.lineTo(w, h - heights[bins - 1]);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
       }
-      ctx.lineTo(w + 10, h + 6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
     }
     _snowPileRaf = requestAnimationFrame(drawPile);
   };
