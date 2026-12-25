@@ -947,7 +947,7 @@ function openGame(gid) {
   STATE.game = gid;
   STATE.cat = 'all';
   const g = gid === 'secret'
-    ? { id: 'secret', n: '⛓️ TOP SECRET · БРЕНД FERNESKO', cats: new Array() }
+            ? { id: 'secret', n: 'МАГАЗИН ОДЕЖДЫ', cats: new Array() }
     : (allGames().find(x => x.id === gid) || { id: gid, n: gid, cats: new Array() });
   document.getElementById('cat-title').textContent = g.n;
   showView('cat-view');
@@ -992,70 +992,176 @@ function liveCalcUpdate(gid, mult) {
     const pEl = document.getElementById('live-price-lbl');
     const bEl = document.getElementById('live-pay-btn');
     if (pEl) pEl.textContent = fmtMoney(rub);
-    if (bEl) {
-      bEl.textContent = '⭐ Оплатить ' + fmtMoney(rub) + ' и получить ' + safeVal + ' ⭐';
-      bEl.setAttribute('onclick', 'buyStarsDirect(' + rub + ',' + safeVal + ')');
+          if (bEl) {
+        bEl.textContent = 'Оплатить ' + fmtMoney(rub);
+        bEl.setAttribute('onclick', 'buyStarsDirect(' + rub + ',' + safeVal + ')');
+      }
+    } else if (gid === 'steam') {
+      const safeVal = Math.min(15000, Math.max(100, val));
+      const rub = Math.max(115, Math.ceil(safeVal * mult));
+      const sym = document.getElementById('live-sym-lbl').textContent;
+      const pEl = document.getElementById('live-price-lbl');
+      const bEl = document.getElementById('live-pay-btn');
+      if (pEl) pEl.textContent = fmtMoney(rub);
+      if (bEl) {
+        bEl.textContent = 'Оплатить ' + fmtMoney(rub);
+        bEl.setAttribute('onclick', 'buySteamDirect(' + rub + ',\'' + safeVal + sym + '\')');
+      }
+    } else if (gid === 'br') {
+      const safeVal = Math.min(40000, Math.max(100, val));
+      const rub = Math.max(115, Math.ceil(safeVal * 1.15));
+      const pEl = document.getElementById('live-price-lbl');
+      const bEl = document.getElementById('live-pay-btn');
+      const x2El = document.getElementById('br-x2-lbl');
+      if (pEl) pEl.textContent = fmtMoney(rub);
+      if (x2El) x2El.textContent = safeVal + ' BC';
+      if (bEl) {
+        bEl.textContent = 'Оплатить ' + fmtMoney(rub);
+        bEl.setAttribute('onclick', 'buyBrDirect(' + safeVal + ',' + rub + ')');
+      }
+    } else {
+      const rub = Math.ceil(val * mult);
+      const pEl = document.getElementById('live-price-lbl');
+      if (pEl) pEl.textContent = fmtMoney(rub);
     }
-  } else if (gid === 'steam') {
-    const safeVal = Math.min(15000, Math.max(100, val));
-    const rub = Math.max(115, Math.ceil(safeVal * mult));
-    const sym = document.getElementById('live-sym-lbl').textContent;
-    const pEl = document.getElementById('live-price-lbl');
-    const bEl = document.getElementById('live-pay-btn');
-    if (pEl) pEl.textContent = fmtMoney(rub);
-    if (bEl) {
-      bEl.textContent = '🎮 Оплатить ' + fmtMoney(rub) + ' и пополнить';
-      bEl.setAttribute('onclick', 'buySteamDirect(' + rub + ',\'' + safeVal + ' ' + sym + '\')');
-    }
-  } else if (gid === 'br') {
-    const safeVal = Math.min(40000, Math.max(100, val));
-    const rub = Math.max(115, Math.ceil(safeVal * 1.15));
-    const pEl = document.getElementById('live-price-lbl');
-        const bEl = document.getElementById('live-pay-btn');
-    const x2El = document.getElementById('br-x2-lbl');
-    if (pEl) pEl.textContent = fmtMoney(rub);
-    if (x2El) x2El.textContent = safeVal + ' BC (в X2: ' + (safeVal * 2) + ' BC)';
-    if (bEl) {
-      bEl.textContent = '🐻 Оплатить ' + fmtMoney(rub) + ' и пополнить';
-      bEl.setAttribute('onclick', 'buyBrDirect(' + safeVal + ',' + rub + ')');
-    }
-      
-  } else {
-    const rub = Math.ceil(val * mult);
-    const pEl = document.getElementById('live-price-lbl');
-    if (pEl) pEl.textContent = fmtMoney(rub);
   }
-}
 
-function drawItems() {
-  const gid = STATE.game;
-  const cb = document.getElementById('calc-box');
-  const box = document.getElementById('items');
+  function allTgGifts() {
+    return [...(STATE.tgLimitedGifts || TG_LIMITED_GIFTS), ...TG_BASE_GIFTS];
+  }
+  function getGiftSelSummary() {
+    const all = allTgGifts();
+    const list = [];
+    let totalRub = 0, totalQty = 0;
+    for (const [id, q] of Object.entries(STATE.giftSel || { bear: 1 })) {
+      if (q > 0) {
+        const g = all.find(x => x.id === id) || TG_BASE_GIFTS[0];
+        list.push({ ...g, qty: q, sum: g.p * q });
+        totalRub += g.p * q;
+        totalQty += q;
+      }
+    }
+    if (!list.length) {
+      const defG = TG_LIMITED_GIFTS[0] || TG_BASE_GIFTS[0];
+      list.push({ ...defG, qty: 1, sum: defG.p });
+      totalRub = defG.p; totalQty = 1;
+    }
+    return { list, totalRub, totalQty };
+  }
+  function openGiftPickerModal() {
+    playSfx('click');
+    const m = document.getElementById('info-modal');
+    m.classList.add('open');
+    const renderGiftRow = (g) => {
+      const q = (STATE.giftSel && STATE.giftSel[g.id]) || 0;
+      const sel = q > 0;
+      return '<div onclick="toggleGiftPick(\'' + g.id + '\')" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:12px;background:' + (sel ? 'rgba(16,185,129,.14)' : '#141418') + ';border:1px solid ' + (sel ? '#10b981' : '#26262e') + ';transition:all .15s;cursor:pointer">' +
+        '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
+        '<div style="font-size:28px;line-height:1;flex-shrink:0">' + g.ico + '</div>' +
+        '<div style="min-width:0"><div style="font-size:13px;font-weight:800">' + g.n + '</div>' +
+        '<div style="font-size:11px;color:#a1a1aa">' + g.stars + ' ⭐ · ' + fmtMoney(g.p) + (g.left ? ' · ост. ' + g.left : '') + '</div></div></div>' +
+        (sel ? '<div onclick="event.stopPropagation()" style="display:flex;align-items:center;gap:6px;flex-shrink:0">' +
+          '<button class="btn2" style="padding:4px 9px;font-weight:900" onclick="stepGiftPick(\'' + g.id + '\',-1)">−</button>' +
+          '<b style="font-size:13px;min-width:16px;text-align:center">' + q + '</b>' +
+          '<button class="btn2" style="padding:4px 9px;font-weight:900" onclick="stepGiftPick(\'' + g.id + '\',1)">+</button></div>'
+        : '<span style="font-size:11px;color:#38bdf8;font-weight:800;flex-shrink:0">+ Выбрать</span>') + '</div>';
+    };
+    const lims = (STATE.tgLimitedGifts || TG_LIMITED_GIFTS);
+    document.getElementById('info-body').innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+      '<h3 style="font-size:15px;font-weight:900">🎁 Выбор подарков Telegram</h3>' +
+      '<span style="font-size:11px;color:#a1a1aa">Можно выбрать несколько</span></div>' +
+      '<div style="max-height:56vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px">' +
+      (lims.length ? '<div style="font-size:10px;font-weight:800;color:#fbbf24;text-transform:uppercase">🔥 Лимитированные</div>' + lims.map(renderGiftRow).join('') +
+      '<div style="height:1px;background:#27272f;margin:6px 0"></div>' : '') +
+      '<div style="font-size:10px;font-weight:800;color:#a1a1aa;text-transform:uppercase">✨ Обычные подарки (11 шт.)</div>' +
+      TG_BASE_GIFTS.map(renderGiftRow).join('') + '</div>' +
+      '<button class="buy" style="margin-top:10px" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\');drawItems()">Выбрать (' + fmtMoney(getGiftSelSummary().totalRub) + ')</button>';
+  }
+  function toggleGiftPick(id) {
+    if (!STATE.giftSel) STATE.giftSel = {};
+    STATE.giftSel[id] = STATE.giftSel[id] ? 0 : 1;
+    if (!STATE.giftSel[id]) delete STATE.giftSel[id];
+    openGiftPickerModal();
+  }
+  function stepGiftPick(id, d) {
+    if (!STATE.giftSel) STATE.giftSel = {};
+    const nxt = (STATE.giftSel[id] || 0) + d;
+    if (nxt <= 0) delete STATE.giftSel[id];
+    else STATE.giftSel[id] = Math.min(50, nxt);
+    openGiftPickerModal();
+  }
+  function openGiftCheckoutModal() {
+    playSfx('click');
+    const sum = getGiftSelSummary();
+    const m = document.getElementById('info-modal');
+    m.classList.add('open');
+    document.getElementById('info-body').innerHTML =
+      '<h3 style="font-size:16px;font-weight:900;margin-bottom:8px;text-align:center">🎁 Отправка подарков Telegram</h3>' +
+      '<div style="background:#141418;border:1px solid #26262e;border-radius:12px;padding:10px;margin-bottom:8px;max-height:150px;overflow-y:auto">' +
+      sum.list.map(g => '<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:12.5px"><span>' + g.ico + ' <b>' + g.n + '</b> × ' + g.qty + '</span><b>' + fmtMoney(g.sum) + '</b></div>').join('') +
+      '</div>' +
+      '<input class="inp" id="gift-to-user" placeholder="Введите @username получателя" style="margin-bottom:8px">' +
+      '<input class="inp" id="gift-sign-inp" maxlength="120" value="' + escHtml(STATE.giftMsg || '') + '" oninput="STATE.giftMsg=this.value" placeholder="Подпись / пожелание (необязательно)" style="margin-bottom:8px">' +
+      '<label style="display:flex;align-items:center;justify-content:space-between;background:#141418;border:1px solid #26262e;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:10px;cursor:pointer">' +
+      '<span>🕵️ Отправить анонимно (без вашего ника)</span>' +
+      '<input type="checkbox" ' + (STATE.giftAnon ? 'checked' : '') + ' onchange="STATE.giftAnon=this.checked;localStorage.setItem(\'f_gift_anon\',this.checked?\'1\':\'0\')">' +
+      '</label>' +
+      '<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px">' +
+      '<button class="btn2" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">Назад</button>' +
+      '<button class="buy" style="margin:0" onclick="payGiftsOrder()">Оплатить ' + fmtMoney(sum.totalRub) + '</button></div>';
+  }
+  function payGiftsOrder() {
+    const to = (document.getElementById('gift-to-user').value || '').trim();
+    if (!to) return toast('⚠️ Введите @username получателя!');
+    const sum = getGiftSelSummary();
+    document.getElementById('info-modal').classList.remove('open');
+    const desc = sum.list.map(g => g.ico + ' ' + g.n + ' ×' + g.qty).join(', ') + ' → ' + to + (STATE.giftAnon ? ' (Анонимно)' : '');
+    buyStarsDirect(sum.totalRub, desc, to);
+  }
 
-  if (gid === 'stars') {
-    const mode = STATE.starsTab || 'st';
-    const val = Math.max(50, STATE.calcVal || 100);
+  function drawItems() {
+    const gid = STATE.game;
+    const cb = document.getElementById('calc-box');
+    const box = document.getElementById('items');
+
+    if (gid === 'stars') {
+      const mode = STATE.starsTab || 'st';
+      const val = Math.max(50, STATE.calcVal || 100);
       const rub = Math.max(85, Math.ceil(val * 1.7));
-    cb.innerHTML = '<div class="calc">' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">' +
-      '<button class="btn2" style="' + (mode === 'st' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.starsTab=\'st\';drawItems()">⭐ Звёзды (своё кол-во)</button>' +
-      '<button class="btn2" style="' + (mode === 'pr' ? 'border-color:#fbbf24;color:#fbbf24' : '') + '" onclick="STATE.starsTab=\'pr\';drawItems()">👑 Telegram Premium</button></div>' +
-      (mode === 'st'
-              ? '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>⭐ Введите свою сумму (мин. 50)</span><span id="live-price-lbl" style="color:#fbbf24">' + fmtMoney(rub) + '</span></div>' +
-          '<div class="calc-r"><input type="number" id="live-calc-inp" style="flex:1" value="' + val + '" min="50" oninput="liveCalcUpdate(\'stars\',1.68)"><span style="font-weight:900;color:#fbbf24">⭐</span></div>' +
-          '<input class="inp" id="st-user" placeholder="Введите @username получателя" style="margin-top:8px">' +
-          '<button class="buy" id="live-pay-btn" onclick="buyStarsDirect(' + rub + ',' + val + ')">💳 Оплатить ' + fmtMoney(rub) + ' и получить ' + val + ' ⭐</button>'
-        : '<div style="font-size:12px;color:#a1a1aa">Выберите подходящий срок подписки Telegram Premium ниже:</div>') +
-      '</div>';
+      const gSum = getGiftSelSummary();
+      const giftLines = gSum.list.map(g => g.ico + ' ' + g.n + ' ×' + g.qty).join(' · ');
+      cb.innerHTML = '<div class="calc">' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">' +
+        '<button class="btn2" style="' + (mode === 'st' ? 'border-color:#38bdf8;color:#38bdf8;' : '') + '" onclick="STATE.starsTab=\'st\';drawItems()">⭐ Звёзды и Подарки</button>' +
+        '<button class="btn2" style="' + (mode === 'pr' ? 'border-color:#fbbf24;color:#fbbf24;' : '') + '" onclick="STATE.starsTab=\'pr\';drawItems()">👑 Telegram Premium</button></div>' +
+        (mode === 'st'
+          ? '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>⭐ Введите своё кол-во (мин. 50)</span><span id="live-price-lbl" style="color:#fbbf24">' + fmtMoney(rub) + '</span></div>' +
+            '<div class="calc-r"><input type="number" id="live-calc-inp" style="flex:1" value="' + val + '" min="50" oninput="liveCalcUpdate(\'stars\',1.7)"><span style="font-weight:900;color:#fbbf24">⭐</span></div>' +
+            '<input class="inp" id="st-user" placeholder="Введите @username получателя" style="margin-top:8px">' +
+            '<button class="buy" id="live-pay-btn" onclick="buyStarsDirect(' + rub + ',' + val + ')">Оплатить ' + fmtMoney(rub) + '</button>' +
+            '<div style="margin-top:12px;padding-top:10px;border-top:1px solid #26262e;display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+            '<div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">' +
+            '<div style="font-size:32px;line-height:1;flex-shrink:0">' + gSum.list[0].ico + '</div>' +
+            '<div style="min-width:0;flex:1">' +
+            '<div style="font-size:12px;font-weight:800;line-height:1.35;margin-bottom:5px">' + giftLines + '</div>' +
+            '<button class="btn2" style="padding:5px 10px;font-size:11px" onclick="openGiftPickerModal()">Выбрать другой подарок</button>' +
+            '</div></div>' +
+            '<div style="text-align:right;flex-shrink:0">' +
+            '<div style="font-size:14px;font-weight:900;color:#fbbf24;margin-bottom:4px">' + fmtMoney(gSum.totalRub) + '</div>' +
+            '<button class="buy" style="margin:0;padding:7px 14px;font-size:12px;width:auto" onclick="openGiftCheckoutModal()">Оплатить</button>' +
+            '</div></div>'
+          : '<div style="font-size:12px;color:#a1a1aa">Выберите подходящий срок подписки Telegram Premium ниже:</div>') +
+        '</div>';
 
-    if (mode === 'st') { box.innerHTML = '<div style="grid-column:1/-1">' + renderGameHistory('stars') + '</div>'; return; }
-    const prList = allItems().filter(x => x.g === 'stars' && x.c === 'pr');
-    box.innerHTML = prList.map(it =>
-      '<div class="card"><div class="emoji-box">' + (it.e || '👑') + '</div><div class="title">' + it.n + '</div>' +
-      '<div class="bot"><div class="price">' + fmtMoney(it.p) + '</div><button class="add" onclick="addCart(\'' + it.id + '\')">+</button></div></div>'
-    ).join('') + '<div style="grid-column:1/-1">' + renderGameHistory('stars') + '</div>';
-    return;
-  }
+      if (mode === 'st') { box.innerHTML = ''; return; }
+      const prList = allItems().filter(x => x.g === 'stars' && x.c === 'pr');
+      box.innerHTML = prList.map(it =>
+        '<div class="card"><div class="emoji-box">' + (it.img ? '<img src="' + imgSrc(it.img) + '">' : '👑') + '</div><div class="title">' + it.n + '</div>' +
+        '<div class="bot"><div class="price">' + fmtMoney(it.p) + '</div><button class="add" onclick="addCart(\'' + it.id + '\')">+</button></div></div>'
+      ).join('');
+      return;
+    }
 
   if (gid === 'steam') {
     const rates = {
@@ -1079,22 +1185,25 @@ function drawItems() {
     '<div class="calc-r"><input type="number" id="live-calc-inp" style="flex:1" value="' + val + '" min="100" max="15000" oninput="liveCalcUpdate(\'steam\',' + rObj.mult + ')"><span id="live-sym-lbl" style="font-weight:900;color:#fbbf24">' + rObj.sym + '</span></div>' +
     '<input class="inp" id="st-login" placeholder="Введите ЛОГИН входа в Steam (не ник!)" style="margin-top:8px">' +
     '<div style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);border-radius:10px;padding:8px;font-size:11px;color:#fca5a5;line-height:1.3;margin-bottom:8px">⚠️ <b>Внимание!</b> Указывайте именно <b>логин аккаунта Steam</b>, а не никнейм профиля. При ошибке в логине средства уйдут другому человеку — <b>возврат средств невозможен!</b></div>' +
-    '<button class="buy" id="live-pay-btn" onclick="buySteamDirect(' + rub + ',\'' + val + ' ' + rObj.sym + '\')">🎮 Оплатить ' + fmtMoney(rub) + ' и пополнить</button></div>' +
-    renderGameHistory('steam');
-    box.innerHTML = '';
-    return;
-  }
+    '<button class="buy" id="live-pay-btn" onclick="buySteamDirect(' + rub + ',\'' + val + robj.sym + '\')">Оплатить ' + fmtMoney(rub) + '</button></div>';
+      box.innerHTML = '';
+      return;
+    }
 
-  if (gid === 'br') {
-    const bc = Math.min(40000, Math.max(100, STATE.calcVal || 500));
-    const rub = Math.max(115, Math.ceil(bc * 1.15));
-    cb.innerHTML = '<div class="calc">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800"><span>💎 Введите свою сумму (мин. 100 BC)</span><span id="live-price-lbl" style="color:#fbbf24">' + fmtMoney(rub) + '</span></div>' +
-      '<div id="br-x2-lbl" style="font-size:11px;color:#38bdf8;font-weight:700;margin-top:3px">' + bc + ' BC (в X2: ' + (bc * 2) + ' BC)</div>' +
-      '<div class="calc-r"><input type="number" id="live-calc-inp" style="flex:1" value="' + bc + '" min="100" max="40000" oninput="liveCalcUpdate(\'br\',1.15)"></div>' +
-      '<button class="buy" id="live-pay-btn" style="margin-top:8px" onclick="buyBrDirect(' + bc + ',' + rub + ')">🐻 Оплатить ' + fmtMoney(rub) + ' и пополнить</button>' +
-      '<div style="font-size:10.5px;color:#a1a1aa;line-height:1.35;margin-top:7px;background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.2);border-radius:9px;padding:6px 8px">💡 При наличии акции <b>X2</b> на сервере (обычно с Пт 12:00 до Пн 12:00 по МСК) вы получите удвоенную сумму BC, либо можете активировать <b>купон X2</b> перед оплатой.</div></div>';
-  } else {
+    if (gid === 'br') {
+      const bc = Math.min(40000, Math.max(100, STATE.calcVal || 500));
+      const rub = Math.max(115, Math.ceil(bc * 1.15));
+      cb.innerHTML = '<div class="calc">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800"><span>🐻 Введите кол-во Black Coins (мин. 100)</span><span id="live-price-lbl" style="color:#fbbf24">' + fmtMoney(rub) + '</span></div>' +
+        '<div id="br-x2-lbl" style="font-size:11px;color:#38bdf8;font-weight:700;margin-top:3px">' + bc + ' BC</div>' +
+        '<div class="calc-r"><input type="number" id="live-calc-inp" style="flex:1" value="' + bc + '" min="100" max="40000" oninput="liveCalcUpdate(\'br\',1.15)"><span style="font-weight:900;color:#fb7185">BC</span></div>' +
+        '<button class="buy" id="live-pay-btn" style="margin-top:8px" onclick="buyBrDirect(' + bc + ',' + rub + ')">Оплатить ' + fmtMoney(rub) + '</button>' +
+        '<div style="font-size:10.5px;color:#a1a1aa;line-height:1.35;margin-top:7px;background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.22);border-radius:10px;padding:6px 8px">ℹ️ После нажатия «Оплатить» откроется окно ввода вашего <b>Сервера</b> и игрового <b>Nick_Name</b>.</div></div>';
+      box.innerHTML = '';
+      return;
+    }
+    
+      } else {
     const calc = (STATE.customCalcs || {})[gid];
     if (calc && calc.rate) {
       const val = STATE.calcVal || calc.min || 100;
@@ -1119,15 +1228,17 @@ function drawItems() {
   }).join('');
 }
 
-async function buyStarsDirect(rub, starsCnt) {
-  if (!checkParentLock()) return;
-  if (!STATE.profile) return openAuthModal();
-  const user = document.getElementById('st-user').value.trim();
-  if (user.length < 3) return toast('⚠️ Введите корректный @username получателя!');
-  const d = await apiPost({
-    action: 'create_bill', billType: 'stars', val: starsCnt, info: user, total: rub,
-    adminMsg: '⭐ Telegram Stars: ' + starsCnt + ' шт.\nПолучатель: ' + user + '\nСумма: ' + rub + ' ₽'
-  });
+  async function buyStarsDirect(rub, starsCnt, giftTo) {
+    if (!checkParentLock()) return;
+    if (!STATE.profile) return openAuthModal();
+    const el = document.getElementById('st-user');
+    const user = (giftTo || (el ? el.value : '') || '').trim();
+    if (user.length < 3) return toast('⚠️ Введите корректный @username получателя!');
+    playSfx('coin');
+    const d = await apiPost({
+      action: 'create_bill', billType: 'stars', val: starsCnt, info: user, total: rub,
+      adminMsg: '⭐ Telegram Stars / Подарки: ' + starsCnt + '\nПолучатель: ' + user + '\nСумма: ' + rub + ' ₽'
+    });
   if (!d.ok) return toast('❌ ' + (d.err || 'Ошибка создания счёта'));
   if (d.payUrl) {
     if (tg && tg.openLink) tg.openLink(d.payUrl);
@@ -1151,25 +1262,25 @@ function buyBrDirect(bc, rub) {
   m.classList.add('open');
   document.getElementById('info-body').innerHTML =
     '<h3 style="font-size:16px;font-weight:900;margin-bottom:6px">🐻 Пополнение Black Russia</h3>' +
-    '<div style="font-size:12px;color:#38bdf8;font-weight:700;margin-bottom:10px">' + bc + ' BC (в X2: ' + (bc * 2) + ' BC) · К оплате: ' + fmtMoney(rub) + '</div>' +
-    '<input class="inp" id="br-srv-inp" placeholder="Номер / название сервера (например: RED / 01)">' +
-    '<input class="inp" id="br-nick-inp" placeholder="Ваш игровой Nick_Name (например: Ivan_Ivanov)">' +
-    '<input class="inp" id="br-promo-inp" placeholder="Промокод на скидку или купон X2 (если есть)">' +
-    '<div style="display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:6px">' +
-    '<button class="btn2" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">Отмена</button>' +
-    '<button class="buy" style="margin:0" onclick="submitBrDirect(' + bc + ',' + rub + ')">💳 Оплатить ' + fmtMoney(rub) + '</button></div>';
-}
+          '<div style="font-size:12px;color:#38bdf8;font-weight:700;margin-bottom:10px">' + bc + ' BC</div>' +
+      '<input class="inp" id="br-srv-inp" placeholder="Номер / название сервера (например: RED / 01)">' +
+      '<input class="inp" id="br-nick-inp" placeholder="Ваш игровой Nick_Name (например: Ivan_Ivanov)">' +
+      '<input class="inp" id="br-promo-inp" placeholder="Промокод на скидку (если есть)">' +
+      '<div style="display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:6px">' +
+      '<button class="btn2" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">Отмена</button>' +
+      '<button class="buy" style="margin:0" onclick="submitBrDirect(' + bc + ',' + rub + ')">Оплатить ' + fmtMoney(rub) + '</button></div>';
+  }
 
-async function submitBrDirect(bc, rub) {
-  const srv = (document.getElementById('br-srv-inp').value || '').trim();
-  const nick = (document.getElementById('br-nick-inp').value || '').trim();
-  const promo = (document.getElementById('br-promo-inp').value || '').trim();
-  if (!srv || !nick) return toast('⚠️ Укажите сервер и Nick_Name');
-  document.getElementById('info-modal').classList.remove('open');
-  const d = await apiPost({
-    action: 'create_bill', billType: 'br', val: bc, info: srv + ' | ' + nick, total: rub, promo,
-    adminMsg: '🐻 Black Russia: ' + bc + ' BC (X2: ' + (bc * 2) + ')\nСервер: ' + srv + ' | Ник: ' + nick + '\nСумма: ' + rub + ' ₽'
-  });
+  async function submitBrDirect(bc, rub) {
+    const srv = (document.getElementById('br-srv-inp').value || '').trim();
+    const nick = (document.getElementById('br-nick-inp').value || '').trim();
+    const promo = (document.getElementById('br-promo-inp').value || '').trim();
+    if (!srv || !nick) return toast('⚠️ Укажите сервер и Nick_Name!');
+    document.getElementById('info-modal').classList.remove('open');
+    const d = await apiPost({
+      action: 'create_bill', billType: 'br', val: bc + ' BC', info: srv + ' | ' + nick, total: rub, promo,
+      adminMsg: '🐻 Black Russia: ' + bc + ' BC\nСервер: ' + srv + ' | Ник: ' + nick + '\nСумма: ' + rub + ' ₽'
+    });
   if (!d.ok) return toast('❌ ' + (d.err || 'Ошибка создания счёта'));
   if (d.payUrl) {
     if (tg && tg.openLink) tg.openLink(d.payUrl);
@@ -1266,7 +1377,7 @@ function closeCart() { document.getElementById('cart-modal').classList.remove('o
 function resolveCartMeta(k) {
   if (k.startsWith('brcalc_')) {
     const parts = k.split('_');
-    return { name: parts.at(1) + ' Black Coins (X2)', price: parseInt(parts.at(2)) || 50, isCloth: false };
+        return { name: parts.at(1) + ' Black Coins', price: parseInt(parts.at(2)) || 50, isCloth: false };
   }
   if (k.startsWith('calc_')) {
     const parts = k.split('_');
@@ -1307,7 +1418,7 @@ function drawCart() {
     '<div style="display:flex;gap:6px;margin-top:10px"><input class="inp" id="promo-inp" style="margin:0" placeholder="Промокод" value="' + pVal + '"><button class="btn2" onclick="applyPromo()">Применить</button></div>' +
     '<input class="inp" id="ord-data" placeholder="' + placeholderTxt + '">' +
     '<div style="display:flex;justify-content:space-between;font-size:14px;font-weight:900;margin:8px 0"><span>Итого к оплате:</span><span style="color:#38bdf8">' + fmtMoney(finalSum) + ' ' + dTxt + '</span></div>' +
-    '<button class="buy" onclick="sendOrder(' + finalSum + ')">Оформить и оплатить</button>';
+          '<button class="buy" onclick="sendOrder(' + finalSum + ')">Оплатить</button>';
 }
 
 function chgCart(k, d) {
@@ -1362,13 +1473,22 @@ function openReviews(gid = 'all') {
   STATE.revBack = document.getElementById('cat-view').style.display === 'flex' ? 'cat' : 'home';
   STATE.revGame = gid;
   showView('rev-view');
-  const games = [{ id: 'all', n: 'Все игры' }, ...allGames()];
+    const games = [{ id: 'all', n: 'Все игры' }, ...allGames()];
   document.getElementById('rev-game-cats').innerHTML = games.map(g =>
     '<div class="cat ' + (STATE.revGame === g.id ? 'on' : '') + '" onclick="openReviews(\'' + g.id + '\')">' + g.n + '</div>'
   ).join('');
   const list = (STATE.reviews || new Array()).filter(r => STATE.revGame === 'all' || r.game === STATE.revGame);
   document.getElementById('rev-list').innerHTML = list.length
-    ? list.map(r => '<div class="rev-card"><div class="rev-meta"><b>' + (r.nick || 'Покупатель') + '</b><span>' + '⭐'.repeat(r.stars || 5) + '</span><span class="pill">' + (r.gameName || 'Магазин') + '</span><span style="color:#71717a;margin-left:auto">' + (r.date || '') + '</span></div><div class="rev-txt">' + (r.text || '') + '</div></div>').join('')
+    ? list.map(r => {
+        const gObj = allGames().find(x => x.id === r.game);
+        const stars = '★'.repeat(Math.min(5, Math.max(1, Number(r.stars) || 5)));
+        return '<div class="rev-card" style="background:#141418;border:1px solid #26262e;border-radius:14px;padding:11px 12px;margin-bottom:8px">' +
+          '<div class="rev-meta" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
+          '<div><b>' + escHtml(r.nick || 'Покупатель') + '</b> <span style="font-size:10px;color:#34d399;font-weight:800">✓ Покупка</span></div>' +
+          '<span style="color:#fbbf24;font-weight:900;letter-spacing:1px">' + stars + '</span></div>' +
+          '<div style="font-size:10.5px;color:#38bdf8;font-weight:700;margin-bottom:4px">' + escHtml(gObj ? gObj.n : (r.game || 'Магазин')) + (r.date ? ' · <span style="color:#71717a">' + escHtml(r.date) + '</span>' : '') + '</div>' +
+          '<div style="font-size:12.5px;color:#e4e4e7;line-height:1.4">' + escHtml(r.text || '') + '</div></div>';
+      }).join('')
     : '<div style="text-align:center;color:#71717a;padding:30px">Отзывов пока нет</div>';
 }
 
@@ -1379,9 +1499,12 @@ function canPlayGames() {
 
 function openArcade() {
   if (STATE.hubClosed && !isPrivileged()) {
-    return toast('🛠 Игровой хаб на техработах — скоро откроем!');
+    return toast('🛠️ Игровой хаб на техработах — скоро откроем!');
   }
   if (!STATE.profile) return openAuthModal();
+  STATE.arcTab = 'games';
+  STATE.activeMiniGame = '';
+  document.querySelectorAll('#arc-tabs .tab').forEach((x, idx) => x.classList.toggle('on', idx === 0));
   showView('arc-view');
   drawArcade();
 }
@@ -1448,7 +1571,7 @@ function openSeedShop() {
     packs.map(pk =>
       '<div style="display:flex;justify-content:space-between;align-items:center;background:#111114;border:1px solid #292932;border-radius:12px;padding:8px 10px;margin-bottom:8px;gap:10px">' +
       '<div style="display:flex;align-items:center;gap:10px"><img src="' + pk.img + '" style="width:42px;height:42px;border-radius:10px;object-fit:cover"><div><b style="font-size:15px;color:#fbbf24">' + pk.s.toLocaleString('ru-RU') + '</b><div style="font-size:11px;color:#22c55e;font-weight:700">' + pk.b + '</div></div></div>' +
-      '<button class="buy" style="width:auto;margin:0;padding:7px 12px;font-size:12px;white-space:nowrap" onclick="buySeedPack(' + pk.s + ',' + pk.r + ')">' + fmtMoney(pk.r) + '</button></div>'
+            '<button class="buy" style="width:auto;margin:0;padding:7px 12px;font-size:12px;white-space:nowrap" onclick="buySeedPack(' + pk.s + ',' + pk.r + ')">Оплатить</button></div>'
     ).join('');
 }
 
