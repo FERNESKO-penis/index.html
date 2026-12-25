@@ -2136,25 +2136,168 @@ async function buyCaseTicket(caseId, price, name) {
   if (d.payUrl) { if (tg && tg.openLink) tg.openLink(d.payUrl); else window.open(d.payUrl, '_blank'); }
 }
 
-function animateCsStrip(wonText, isDemo) {
-  const track = document.getElementById('cs-track');
-  if (track) {
-    track.style.transition = 'none';
-    track.style.transform = 'translateX(0px)';
-    void track.offsetWidth;
-    track.style.transition = 'transform 4.4s cubic-bezier(.12,.82,.18,1)';
-    track.style.transform = 'translateX(-1680px)';
+  let _csIdleRaf = null, _csIdleX = 0;
+  function startCaseIdleDrift() {
+    if (_csIdleRaf) cancelAnimationFrame(_csIdleRaf);
+    _csIdleX = 0;
+    const step = () => {
+      const tr = document.getElementById('cs-track');
+      if (!tr || tr.dataset.spinning === '1') return;
+      _csIdleX -= 0.45;
+      if (_csIdleX < -520) _csIdleX = 0;
+      tr.style.transform = 'translateX(' + _csIdleX.toFixed(1) + 'px)';
+      _csIdleRaf = requestAnimationFrame(step);
+    };
+    _csIdleRaf = requestAnimationFrame(step);
   }
-  setTimeout(() => {
-    drawArcade();
-    const m = document.getElementById('info-modal');
-    m.classList.add('open');
-          document.getElementById('info-body').innerHTML =
+
+  function animateCsStrip(wonText, isDemo) {
+    playSfx('spin');
+    const track = document.getElementById('cs-track');
+    if (track) {
+      track.dataset.spinning = '1';
+      if (_csIdleRaf) cancelAnimationFrame(_csIdleRaf);
+      const targetX = -1520 - Math.floor(Math.random() * 260);
+      track.style.transition = 'transform 4.4s cubic-bezier(.12,.82,.18,1)';
+      track.style.transform = 'translateX(' + targetX + 'px)';
+    }
+    setTimeout(() => {
+      playSfx('win');
+      drawArcade();
+      const m = document.getElementById('info-modal');
+      m.classList.add('open');
+      document.getElementById('info-body').innerHTML =
         '<div style="text-align:center"><div style="font-size:44px;margin-bottom:6px">🎉</div>' +
         '<h3 style="font-size:17px;font-weight:900;color:#facc15">Ваш выигрыш!</h3>' +
         '<div style="font-size:16px;font-weight:800;margin:10px 0">' + escHtml(wonText) + '</div>' +
         '<button class="buy" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">Забрать награду</button></div>';
     }, 4500);
+  }
+
+  function filterQuizGames(q) {
+    STATE.quizSearch = q;
+    const qGames = (STATE.quizGames && STATE.quizGames.length) ? STATE.quizGames : [
+      { id: 'so2', n: 'Standoff 2' }, { id: 'br', n: 'Black Russia' },
+      { id: 'cs2', n: 'Counter-Strike 2' }, { id: 'gtav', n: 'GTA V' },
+      { id: 'bs', n: 'Brawl Stars' }, { id: 'mc', n: 'Minecraft' },
+      { id: 'dota2', n: 'Dota 2' }, { id: 'rb', n: 'Roblox' }
+    ];
+    const s = (q || '').trim().toLowerCase();
+    const filtered = s ? qGames.filter(g => g.n.toLowerCase().includes(s)) : qGames;
+    const box = document.getElementById('quiz-games-list');
+    if (box) {
+      box.innerHTML = filtered.map(g =>
+        '<button class="btn2" style="padding:6px 10px;font-size:11px;' + (STATE.quizGameId === g.id ? 'border-color:#38bdf8;color:#38bdf8;' : '') + '" onclick="STATE.quizGameId=\'' + g.id + '\';drawArcade()">' + escHtml(g.n) + '</button>'
+      ).join('');
+    }
+  }
+
+  function startMinesGame() {
+    if (!canPlayGames()) return toast('🔒 Игры откроются со стартом сезона!');
+    const p = STATE.profile;
+    const bet = Math.max(10, Math.min(5000, parseInt(document.getElementById('ms-bet').value) || 50));
+    const bombs = parseInt(document.getElementById('ms-bombs').value) || 5;
+    if ((p.seeds || 0) < bet) return toast('❌ Не хватает семечек!');
+    p.seeds -= bet;
+    const grid = Array(25).fill(0);
+    let placed = 0;
+    while (placed < bombs) {
+      const idx = Math.floor(Math.random() * 25);
+      if (!grid[idx]) { grid[idx] = 1; placed++; }
+    }
+    STATE.minesState = { active: true, bet, bombs, grid, opened: [], mult: 1.0 };
+    playSfx('click'); syncUI(); drawArcade();
+  }
+  function clickMineCell(i) {
+    const ms = STATE.minesState;
+    if (!ms || !ms.active || ms.opened.includes(i)) return;
+    ms.opened.push(i);
+    if (ms.grid[i] === 1) {
+      ms.active = false;
+      playSfx('boom');
+      toast('💥 Вы попали на бомбу!');
+    } else {
+      const step = 1 + (ms.bombs / (25 - ms.opened.length + 1)) * 0.85;
+      ms.mult = +(ms.mult * step).toFixed(2);
+      playSfx('coin');
+    }
+    drawArcade();
+  }
+  function cashoutMinesGame() {
+    const ms = STATE.minesState;
+    if (!ms || !ms.active || !ms.opened.length) return;
+    const win = Math.floor(ms.bet * ms.mult);
+    ms.active = false;
+    STATE.profile.seeds = (STATE.profile.seeds || 0) + win;
+    playSfx('win'); syncUI(); drawArcade();
+    toast('💎 Вы забрали ' + win + ' 🌻!');
+  }
+
+  function bjCardScore(hand) {
+    let sum = 0, aces = 0;
+    for (const c of hand) {
+      if (c.r === 'A') { sum += 11; aces++; }
+      else if (['K', 'Q', 'J', '10'].includes(c.r)) sum += 10;
+      else sum += parseInt(c.r);
+    }
+    while (sum > 21 && aces > 0) { sum -= 10; aces--; }
+    return sum;
+  }
+  function bjDrawCard() {
+    const ranks = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+    const suits = ['♠', '♥', '♦', '♣'];
+    return { r: ranks[Math.floor(Math.random() * ranks.length)], s: suits[Math.floor(Math.random() * suits.length)] };
+  }
+  function startBjGame() {
+    if (!canPlayGames()) return toast('🔒 Игры откроются со стартом сезона!');
+    const p = STATE.profile;
+    const bet = Math.max(10, Math.min(5000, parseInt(document.getElementById('bj-bet').value) || 50));
+    if ((p.seeds || 0) < bet) return toast('❌ Не хватает семечек!');
+    p.seeds -= bet;
+    const player = [bjDrawCard(), bjDrawCard()];
+    const dealer = [bjDrawCard(), bjDrawCard()];
+    const bj = { active: true, bet, player, dealer, msg: 'Ваш ход: возьмите карту или остановитесь' };
+    STATE.bjState = bj;
+    playSfx('card');
+    if (bjCardScore(player) === 21) {
+      bj.active = false;
+      const win = Math.floor(bet * 2.5);
+      p.seeds += win;
+      bj.msg = '🔥 Блэкджек 21! Выигрыш: +' + win + ' 🌻';
+      playSfx('win');
+    }
+    syncUI(); drawArcade();
+  }
+  function hitBjGame() {
+    const bj = STATE.bjState;
+    if (!bj || !bj.active) return;
+    bj.player.push(bjDrawCard());
+    playSfx('card');
+    if (bjCardScore(bj.player) > 21) {
+      bj.active = false;
+      bj.msg = '💥 Перебор (' + bjCardScore(bj.player) + ') — победа дилера';
+      playSfx('boom');
+    }
+    drawArcade();
+  }
+  function standBjGame() {
+    const bj = STATE.bjState;
+    if (!bj || !bj.active) return;
+    bj.active = false;
+    while (bjCardScore(bj.dealer) < 17) bj.dealer.push(bjDrawCard());
+    const ps = bjCardScore(bj.player), ds = bjCardScore(bj.dealer);
+    if (ds > 21 || ps > ds) {
+      const win = bj.bet * 2;
+      STATE.profile.seeds = (STATE.profile.seeds || 0) + win;
+      bj.msg = '🎉 Победа! Выигрыш: +' + win + ' 🌻';
+      playSfx('win');
+    } else if (ps === ds) {
+      STATE.profile.seeds = (STATE.profile.seeds || 0) + bj.bet;
+      bj.msg = '🤝 Ничья — ставка возвращена';
+    } else {
+      bj.msg = '😔 Дилер набрал ' + ds + ' очков';
+    }
+    syncUI(); drawArcade();
   }
 
   async function spinWheel(mode) {
@@ -2200,17 +2343,24 @@ function animateCsStrip(wonText, isDemo) {
       '<div style="display:flex;gap:6px"><input class="inp" id="qz-code-inp" style="margin:0" placeholder="Код комнаты друга"><button class="btn2" onclick="joinQuizByCode()">Войти</button></div>';
   }
 
-  function openQuizSuggestModal(gameId) {
+    function openQuizSuggestModal(gameId) {
     const m = document.getElementById('info-modal');
     m.classList.add('open');
+    const qGames = (STATE.quizGames && STATE.quizGames.length) ? STATE.quizGames : [
+      { id: 'so2', n: 'Standoff 2' }, { id: 'br', n: 'Black Russia' },
+      { id: 'cs2', n: 'Counter-Strike 2' }, { id: 'gtav', n: 'GTA V' },
+      { id: 'bs', n: 'Brawl Stars' }, { id: 'mc', n: 'Minecraft' },
+      { id: 'dota2', n: 'Dota 2' }, { id: 'rb', n: 'Roblox' }
+    ];
     document.getElementById('info-body').innerHTML =
-      '<h3 style="font-size:15px;font-weight:900;margin-bottom:6px">💡 Предложить вопрос в викторину</h3>' +
+      '<h3 style="font-size:15px;font-weight:900;margin-bottom:6px">✍️ Предложить вопрос в викторину</h3>' +
+      '<select class="inp" id="qzs-game">' + qGames.map(g => '<option value="' + g.id + '"' + (g.id === gameId ? ' selected' : '') + '>' + escHtml(g.n) + '</option>').join('') + '</select>' +
       '<input class="inp" id="qzs-q" placeholder="Текст вопроса">' +
       '<input class="inp" id="qzs-a1" placeholder="Правильный ответ">' +
       '<input class="inp" id="qzs-a2" placeholder="Неверный вариант 1">' +
       '<input class="inp" id="qzs-a3" placeholder="Неверный вариант 2">' +
-      '<button class="buy" onclick="submitQuizSuggest(\'' + gameId + '\')">Отправить на проверку (+50 🌻)</button>';
-  }
+      '<button class="buy" onclick="submitQuizSuggest(document.getElementById(\'qzs-game\').value)">Отправить на проверку (+50 🌻)</button>';
+    }
 async function loadPvpLobby() {
   const crBox = document.getElementById('pvp-create-box');
   if (crBox) crBox.style.display = 'block';
@@ -2349,20 +2499,19 @@ async function sendPvpMove(payload) {
   pollPvpTable();
 }
 
-function openProfile() {
-  if (!STATE.profile) return openAuthModal();
-  showView('prof-view');
-  drawProfile();
-}
+  function openProfile() {
+    openProfileMain();
+  }
 
 function openProfileMain() {
-  if (!STATE.profile) return openAuthModal();
-  STATE.profTab = 'main';
-  STATE.profStyleMode = false;
-  showView('prof-view');
-  drawProfile();
-  updateSnowVisibility();
-}
+    if (!STATE.profile) return openAuthModal();
+    STATE.profTab = 'main';
+    STATE.profStyleMode = false;
+    document.querySelectorAll('#prof-tabs .tab').forEach((x, idx) => x.classList.toggle('on', idx === 0));
+    showView('prof-view');
+    drawProfile();
+    updateSnowVisibility();
+  }
 
 function openProfTabDirect(tabName) {
   if (!STATE.profile) return openAuthModal();
@@ -2383,29 +2532,30 @@ function setProfTab(t, el) {
   updateSnowVisibility();
 }
 
-function getStyleColor(bgId) {
-  const map = { gold: '#facc15', cyber: '#a855f7', sunset: '#fb923c', tokyo: '#38bdf8' };
-  const custom = (STATE.customStyles || new Array()).find(x => x.id === bgId);
-  if (custom && custom.color) return custom.color;
-  return map[bgId] || '#f59e0b';
-}
+  function getStyleColor(bgId) {
+    const map = { gold: '#facc15', cyber: '#a855f7', sunset: '#fb923c', tokyo: '#38bdf8', metallic: '#94a3b8' };
+    const custom = (STATE.customStyles || new Array()).find(x => x.id === bgId);
+    if (custom && custom.color) return custom.color;
+    return map[bgId] || '#94a3b8';
+  }
 
-function drawProfile() {
-  const p = STATE.profile;
-  if (!p) return;
-  document.getElementById('prof-bal2').innerHTML = curHtml(13) + ' ' + Math.floor(p.seeds || 0);
-  const b = document.getElementById('prof-body');
-  const vip = (p.vipUntil || 0) > Date.now() || p.fpassPaid;
+  function drawProfile() {
+    const p = STATE.profile;
+    if (!p) return;
+    document.getElementById('prof-bal').innerHTML = curHtml(13) + ' ' + Math.floor(p.seeds || 0);
+    const b = document.getElementById('prof-body');
+    const vip = (p.vipUntil || 0) > Date.now() || p.fpassPaid;
 
     const ptabs = document.querySelectorAll('#prof-tabs .tab');
-  if (ptabs.length >= 6) {
-  ptabs.item(0).textContent = T('pMain');
-  ptabs.item(1).textContent = T('pFr');
-  ptabs.item(2).textContent = T('pWard');
-  ptabs.item(3).textContent = T('pMkt');
-  ptabs.item(4).textContent = T('pRefs');
-  ptabs.item(5).textContent = T('pOrds');
-  }
+    if (ptabs.length >= 7) {
+      ptabs.item(0).textContent = T('pMain');
+      ptabs.item(1).textContent = T('pFr');
+      ptabs.item(2).textContent = T('tabPet');
+      ptabs.item(3).textContent = T('pWard');
+      ptabs.item(4).textContent = T('pMkt');
+      ptabs.item(5).textContent = T('pRefs');
+      ptabs.item(6).textContent = '📦 Покупки';
+    }
 const tabsWrap = document.getElementById('prof-tabs');
   if (tabsWrap) tabsWrap.style.display = STATE.profStyleMode ? 'none' : 'flex';
   
@@ -2431,46 +2581,50 @@ const tabsWrap = document.getElementById('prof-tabs');
       ...(STATE.customStyles || new Array())
     ];
     const frameOpts = [
-      { id: 'none', ru: 'Без рамки', en: 'None', c: '#a1a1aa' },
-      { id: 'gold', ru: 'Золото', en: 'Gold', c: '#facc15' },
-      { id: 'fire', ru: 'Огонь', en: 'Fire', c: '#f97316' },
-      { id: 'neon', ru: 'Неон', en: 'Neon', c: '#38bdf8' },
-      { id: 'royal', ru: 'Королевская', en: 'Royal', c: '#a855f7' }
-    ];
-    const gradOpts = [
-      { id: 'none', ru: 'Обычный', en: 'Plain', c: '#e4e4e7' },
-      { id: 'gold', ru: 'Золото', en: 'Gold', c: '#facc15' },
-      { id: 'fire', ru: 'Огонь', en: 'Fire', c: '#ef4444' },
-      { id: 'neon', ru: 'Неон', en: 'Neon', c: '#38bdf8' }
-    ];
-    const appThemes = [
-      { ru: 'Графит', en: 'Graphite', c: '#111114' },
-      { ru: 'Тёмный металлик', en: 'Dark Metallic', c: '#1c1e24' },
-      { ru: 'Бордо', en: 'Bordeaux', c: '#1a1114' },
-      { ru: 'Изумруд', en: 'Emerald', c: '#0f1815' },
-      { ru: 'Полночь', en: 'Midnight', c: '#0f1420' },
-      { ru: 'Аметист', en: 'Amethyst', c: '#17111f' }
-    ];
+        { id: 'none', ru: 'Без рамки', en: 'None', c: '#a1a1aa' },
+        { id: 'metal', ru: 'Металлик', en: 'Metallic', c: '#cbd5e1' },
+        { id: 'gold', ru: 'Золото', en: 'Gold', c: '#facc15' },
+        { id: 'fire', ru: 'Огонь', en: 'Fire', c: '#f97316' },
+        { id: 'neon', ru: 'Неон', en: 'Neon', c: '#38bdf8' },
+        { id: 'royal', ru: 'Королевская', en: 'Royal', c: '#a855f7' }
+      ];
+      const gradOpts = [
+        { id: 'none', ru: 'Обычный', en: 'Plain', c: '#e4e4e7' },
+        { id: 'metal', ru: 'Металлик', en: 'Metallic', c: '#cbd5e1' },
+        { id: 'gold', ru: 'Золото', en: 'Gold', c: '#facc15' },
+        { id: 'fire', ru: 'Огонь', en: 'Fire', c: '#ef4444' },
+        { id: 'neon', ru: 'Неон', en: 'Neon', c: '#38bdf8' }
+      ];
+      const appThemes = [
+        { ru: 'Графит', en: 'Graphite', c: '#111114' },
+        { ru: 'Тёмный металлик', en: 'Dark Metallic', c: '#1c1e24' },
+        { ru: 'Бордо', en: 'Bordeaux', c: '#1a1114' },
+        { ru: 'Изумруд', en: 'Emerald', c: '#0f1815' },
+        { ru: 'Полночь', en: 'Midnight', c: '#0f1420' },
+        { ru: 'Аметист', en: 'Amethyst', c: '#17111f' }
+      ];
 
-    lowerHtml =
-      '<div class="card" style="margin-bottom:8px"><b>' + T('myTitles') + '</b>' +
-      '<div class="title-chips">' +
-      '<div class="title-chip' + (!p.title ? ' on' : '') + '" onclick="STATE.styleDirty=true;buyCosm(\'title\',\'\')">' + (STATE.lang === 'en' ? 'No title' : 'Без титула') + '</div>' +
-      ownedT.map(t => '<div class="title-chip' + (p.title === t ? ' on' : '') + '" onclick="STATE.styleDirty=true;buyCosm(\'title\',\'' + escHtml(t) + '\')">' + escHtml(t) + '</div>').join('') +
-      '</div></div>' +
-      '<div class="card" style="margin-bottom:8px"><b>🖼 ' + (STATE.lang === 'en' ? 'Avatar' : 'Аватарка') + ' (' + (p.hasAva ? (STATE.lang === 'en' ? 'Owned' : 'Куплено') : '150') + ') & 📝 ' + (STATE.lang === 'en' ? 'Status' : 'Статус') + ' (' + (p.hasBio ? (STATE.lang === 'en' ? 'Owned' : 'Куплено') : '100') + ')</b>' +
-      '<div style="display:flex;gap:6px;margin-top:6px"><input class="inp" id="c-ava" style="margin:0" placeholder="' + (STATE.lang === 'en' ? 'Emoji or https://...' : 'Эмодзи или https://...') + '"><button class="btn2" onclick="STATE.styleDirty=true;buyCosm(\'ava\',document.getElementById(\'c-ava\').value)">OK</button></div>' +
-      '<div style="display:flex;gap:6px;margin-top:6px"><input class="inp" id="c-bio" style="margin:0" placeholder="' + (STATE.lang === 'en' ? 'Your status...' : 'Ваш статус...') + '"><button class="btn2" onclick="STATE.styleDirty=true;buyCosm(\'bio\',document.getElementById(\'c-bio\').value)">OK</button></div></div>' +
-      '<div class="card" style="margin-bottom:8px"><b>🎨 ' + (STATE.lang === 'en' ? 'Card Style & F-PASS' : 'Стиль карточки и цвет F-PASS') + ' (' + (p.hasBg ? (STATE.lang === 'en' ? 'Owned' : 'Куплено') : '250') + ')</b>' +
-      '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">' + bgOpts.map(x => '<button class="btn2" style="border-color:' + x.c + ';color:' + x.c + '" onclick="STATE.styleDirty=true;buyCosm(\'bg\',\'' + x.id + '\')">' + (STATE.lang === 'en' ? (x.en || x.ru) : x.ru) + '</button>').join('') + '</div></div>' +
-      '<div class="card" style="margin-bottom:8px"><b>👑 ' + (STATE.lang === 'en' ? 'Avatar Frame' : 'Рамка аватара') + ' (' + (p.hasFrame ? (STATE.lang === 'en' ? 'Owned' : 'Куплено') : '200') + ')</b>' +
-      '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">' + frameOpts.map(x => '<button class="btn2" style="border-color:' + x.c + ';color:' + x.c + '" onclick="STATE.styleDirty=true;buyCosm(\'frame\',\'' + x.id + '\')">' + (STATE.lang === 'en' ? x.en : x.ru) + '</button>').join('') + '</div></div>' +
-      '<div class="card" style="margin-bottom:8px"><b>🌈 ' + (STATE.lang === 'en' ? 'Nick Gradient' : 'Градиент ника') + ' (' + (p.hasGrad ? (STATE.lang === 'en' ? 'Owned' : 'Куплено') : '300') + ')</b>' +
-      '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">' + gradOpts.map(x => '<button class="btn2" style="border-color:' + x.c + ';color:' + x.c + '" onclick="STATE.styleDirty=true;buyCosm(\'grad\',\'' + x.id + '\')">' + (STATE.lang === 'en' ? x.en : x.ru) + '</button>').join('') + '</div></div>' +
-      '<div class="card"><b>' + (STATE.lang === 'en' ? 'App Background' : 'Фон всего приложения') + '</b>' +
-      '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">' + appThemes.map(x => '<button class="btn2" style="background:' + x.c + '" onclick="STATE.styleDirty=true;applyAppTheme(\'' + x.c + '\');localStorage.setItem(\'f_theme\',\'' + x.c + '\')">' + (STATE.lang === 'en' ? x.en : x.ru) + '</button>').join('') + '</div></div>' +
-      '<button class="btn2" style="width:100%;margin-top:8px;padding:11px;font-size:13px;background:linear-gradient(135deg,#1e293b,#0f172a);border-color:rgba(56,189,248,.45);color:#38bdf8" onclick="saveProfileStyle()">' + T('saveStyleBtn') + '</button>';
-  } else {
+      lowerHtml =
+        '<div class="card" style="margin-bottom:8px"><b>' + T('myTitles') + '</b>' +
+        '<div class="title-chips">' +
+        '<div class="title-chip ' + (!p.title ? 'on' : '') + '" onclick="STATE.styleDirty=true;buyOrEquipTitle(\'\')">Без титула</div>' +
+        ownedT.map(t => '<div class="title-chip ' + (p.title === t ? 'on' : '') + '" onclick="STATE.styleDirty=true;buyOrEquipTitle(\'' + escHtml(t) + '\')">' + escHtml(t) + '</div>').join('') +
+        '</div></div>' +
+        '<div class="card" style="margin-bottom:8px"><b>🖼️ ' + (STATE.lang === 'en' ? 'Avatar & Bio' : 'Аватар и статус') + '</b>' +
+        '<div style="display:flex;gap:6px;margin-top:6px"><input class="inp" id="c-ava" style="margin:0;flex:1" value="' + escHtml(p.ava && p.ava.startsWith('http') ? p.ava : '') + '" placeholder="Ссылка на фото http..."><button class="btn2" style="padding:8px 12px" onclick="saveProfileAva()">OK</button></div>' +
+        '<div style="display:flex;gap:6px;margin-top:6px"><input class="inp" id="c-bio" style="margin:0;flex:1" maxlength="40" value="' + escHtml(p.bio || '') + '" placeholder="Подпись в профиле"><button class="btn2" style="padding:8px 12px" onclick="saveProfileBio()">OK</button></div></div>' +
+        '<div class="card" style="margin-bottom:8px"><b>🎨 ' + (STATE.lang === 'en' ? 'Card Style' : 'Стиль карточки') + '</b>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">' + bgOpts.map(x => '<button class="btn2" style="padding:6px 10px;font-size:11px;border-color:' + (p.bg === x.id ? x.c : '#27272f') + ';color:' + x.c + '" onclick="setProfileStyle(\'bg\',\'' + x.id + '\')">' + (STATE.lang === 'en' ? x.en : x.ru) + '</button>').join('') + '</div></div>' +
+        '<div class="card" style="margin-bottom:8px"><b>✨ ' + (STATE.lang === 'en' ? 'Avatar Frame' : 'Рамка аватара') + '</b>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">' + frameOpts.map(x => '<button class="btn2" style="padding:6px 10px;font-size:11px;border-color:' + (p.frame === x.id ? x.c : '#27272f') + ';color:' + x.c + '" onclick="setProfileStyle(\'frame\',\'' + x.id + '\')">' + (STATE.lang === 'en' ? x.en : x.ru) + '</button>').join('') + '</div></div>' +
+        '<div class="card" style="margin-bottom:8px"><b>🌈 ' + (STATE.lang === 'en' ? 'Nick Gradient' : 'Градиент ника') + '</b>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">' + gradOpts.map(x => '<button class="btn2" style="padding:6px 10px;font-size:11px;border-color:' + (p.grad === x.id ? x.c : '#27272f') + ';color:' + x.c + '" onclick="setProfileStyle(\'grad\',\'' + x.id + '\')">' + (STATE.lang === 'en' ? x.en : x.ru) + '</button>').join('') + '</div></div>' +
+        '<div class="card"><b>🖌️ ' + (STATE.lang === 'en' ? 'App Background' : 'Фон всего приложения') + '</b>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">' + appThemes.map(x => '<button class="btn2" style="padding:6px 10px;font-size:11px;background:' + x.c + ';border-color:' + (p.appBg === x.c ? '#38bdf8' : '#2c2c35') + '" onclick="setProfileStyle(\'appBg\',\'' + x.c + '\')">' + (STATE.lang === 'en' ? x.en : x.ru) + '</button>').join('') + '</div>' +
+        '<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="color" id="hex-pick" value="' + escHtml(p.appBg || '#111114') + '" oninput="document.getElementById(\'hex-inp\').value=this.value" style="width:38px;height:34px;border:none;background:none;cursor:pointer"><input class="inp" id="hex-inp" style="margin:0;flex:1" maxlength="7" value="' + escHtml(p.appBg || '#111114') + '" placeholder="#111114"><button class="btn2" style="padding:8px 12px" onclick="setProfileStyle(\'appBg\',document.getElementById(\'hex-inp\').value)">OK</button></div></div>' +
+        '<button class="btn2" style="width:100%;margin-top:8px;padding:11px;font-size:13px;background:#1e1e26" onclick="finishStyleEdit()">✅ Готово</button>';
+        
+      } else {
     lowerHtml =
       '<div class="card bg-' + (p.bg || 'default') + '" style="margin-bottom:10px;border-color:' + fpColor + '">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
@@ -2487,31 +2641,40 @@ const tabsWrap = document.getElementById('prof-tabs');
     '<div class="ava fr-' + (p.frame || 'none') + '">' + avaHtml + '</div>' +
     '<div style="min-width:0;flex:1"><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><b class="gr-' + (p.nickGrad || 'none') + '" style="font-size:17px">' + p.nick + '</b>' +
     '<span class="pill" onclick="openTrustModal()" style="color:' + tColor + ';border-color:' + tColor + ';font-size:10px;cursor:pointer">🛡 Ур. ' + tLvl + '/3</span>' +
-    (vip ? '<span class="pill" style="color:#facc15;font-size:10px">👑 VIP</span>' : '') +
-    (p.role ? '<span class="pill" style="color:#38bdf8;font-size:10px">' + p.role + '</span>' : '') +
-    (p.title ? '<span class="pill" style="color:' + (p.titleColor || '#38bdf8') + ';font-size:10px">' + p.title + '</span>' : '') + '</div>' +
-    '<div style="font-size:12px;color:#d4d4d8;margin-top:3px">' + (p.bio || 'Игрок FERNESKO STORE') + '</div></div></div>' +
-    '<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:7px;margin-top:11px">' +
-    '<button class="btn2" style="background:#24242c;border-color:#383844;padding:9px 8px;font-size:12px" onclick="openSeedShop()">' + curHtml(13) + ' + ' + T('btnTopup') + '</button>' +
-    '<button class="btn2" style="background:#24242c;border-color:' + (STATE.profStyleMode ? 'rgba(56,189,248,.45)' : '#383844') + ';color:' + (STATE.profStyleMode ? '#38bdf8' : '#f4f4f6') + ';padding:9px 8px;font-size:12px" onclick="toggleProfileStyleMode()">' + (STATE.profStyleMode ? T('saveStyleBtn') : T('btnStyle')) + '</button></div></div></div>' +
-    lowerHtml + (!STATE.profStyleMode && String(getTgUser().id) === ADMIN_ID
-      ? '<div class="card" style="margin-top:10px;border-color:rgba(245,158,11,.5);background:linear-gradient(135deg,#201b16,#18181d)">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:13px;color:#fbbf24">👑 Админ-панель владельца</b><span class="pill" style="font-size:10px;color:#22c55e">' + (STATE.isLive ? 'LIVE' : 'DEMO') + '</span></div>' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">' +
-        '<div style="background:#111114;border:1px solid #292932;border-radius:10px;padding:8px"><div style="font-size:10px;color:#a1a1aa">🟢 В сети сейчас</div><b style="font-size:15px;color:#22c55e">' + (STATE.onlineCount || 1) + ' чел.</b></div>' +
-        '<div style="background:#111114;border:1px solid #292932;border-radius:10px;padding:8px"><div style="font-size:10px;color:#a1a1aa">🌻 Средний баланс</div><b style="font-size:15px;color:#fbbf24">' + (STATE.avgSeeds || 0) + ' сем.</b><div style="font-size:9px;color:#71717a">Рек. цена сета: ~' + Math.max(150, Math.round((STATE.avgSeeds || 100) * 1.35)) + '</div></div>' +
-        '<div style="background:#111114;border:1px solid #292932;border-radius:10px;padding:8px"><div style="font-size:10px;color:#a1a1aa">👥 Всего игроков</div><b style="font-size:14px">' + (STATE.totalUsers || 1) + '</b></div>' +
-        '<div style="background:#111114;border:1px solid #292932;border-radius:10px;padding:8px"><div style="font-size:10px;color:#a1a1aa">📦 Заказов / Оплат</div><b style="font-size:14px;color:#38bdf8">' + (STATE.totalOrders || 0) + '</b></div></div>' +
-        '<div style="display:flex;gap:5px"><input class="inp" id="adm-grant-nick" style="margin:0;padding:7px;font-size:11px" placeholder="Ник"><input type="number" class="inp" id="adm-grant-amt" style="margin:0;padding:7px;font-size:11px;width:85px" placeholder="Сем.">' +
-        '<button class="buy" style="width:auto;margin:0;padding:7px 10px;font-size:11px;white-space:nowrap" onclick="adminQuickGrant()">+ Выдать</button></div></div>'
-      : '') +
-    (!STATE.profStyleMode
-      ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;margin-top:10px">' +
-        '<button class="btn2" style="width:100%;font-size:10.5px;padding:10px 4px" onclick="openParentModal()">' + T('btnParent') + '</button>' +
-        '<button class="btn2" style="width:100%;font-size:10.5px;padding:10px 4px;border-color:rgba(56,189,248,.4);color:#7dd3fc" onclick="openApkModal()">' + T('btnApk') + '</button>' +
-        '<button class="btn2" style="width:100%;font-size:10.5px;padding:10px 4px" onclick="openSafetyModal()">' + T('btnSafe') + '</button></div>'
-      : '');
-    return;
+            (vip ? '<span class="pill" style="border-color:#facc15;font-size:10px">👑 VIP</span>' : '') +
+        (p.isCreator ? '<span class="pill" style="border-color:#38bdf8;color:#7dd3fc;font-size:10px">🎬 Контент-мейкер</span>' : '') +
+        (p.role ? '<span class="pill" style="border-color:#38bdf8;font-size:10px">' + p.role + '</span>' : '') +
+        (p.title ? '<span class="pill" style="border-color:' + (p.titleColor || '#38bdf8') + ';font-size:10px">' + escHtml(p.title) + '</span>' : '') + '</div>' +
+        '<div style="font-size:12px;color:#d4d4d8;margin-top:3px">' + (p.bio || 'Игрок FERNESKO STORE') + '</div></div></div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:7px;margin-top:11px">' +
+        '<button class="btn2" style="background:#24242c;border-color:#383844;padding:9px 8px;font-size:11.5px;font-weight:800;white-space:nowrap" onclick="openPromoModal()">🎟️ Промокод</button>' +
+        '<button class="btn2" style="background:#24242c;border-color:' + (STATE.profStyleMode ? 'rgba(56,189,248,.6)' : '#383844') + ';padding:9px 8px;font-size:11.5px;font-weight:800;white-space:nowrap" onclick="toggleProfStyleMode()">🎨 Изменить стиль</button></div></div>' +
+        lowerHtml + (!STATE.profStyleMode && String(getTgUser().id) === ADMIN_ID
+          ? '<div class="card" style="margin-top:10px;border-color:rgba(245,158,11,.5);background:linear-gradient(145deg,#1d1912,#141418)">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:14px;color:#facc15">👑 Центр управления</b><button class="buy" style="width:auto;margin:0;padding:6px 14px;font-size:12px" onclick="openAdminCenter()">Далее →</button></div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+            '<div style="background:#111114;border:1px solid #292932;border-radius:10px;padding:8px"><div style="font-size:10px;color:#a1a1aa">🟢 В сети сейчас</div><b style="font-size:13px">' + (STATE.onlineNow || 1) + ' чел.</b></div>' +
+            '<div style="background:#111114;border:1px solid #292932;border-radius:10px;padding:8px"><div style="font-size:10px;color:#a1a1aa">👥 Всего игроков</div><b style="font-size:13px">' + (STATE.totalUsers || 1) + ' чел.</b></div>' +
+            '<div style="background:#111114;border:1px solid #292932;border-radius:10px;padding:8px"><div style="font-size:10px;color:#a1a1aa">💰 Сегодня (грязн. / чист.)</div><b style="font-size:12.5px;color:#34d399">' + fmtMoney(STATE.revGrossToday || 0) + ' / ' + fmtMoney(STATE.revNetToday || 0) + '</b></div>' +
+            '<div style="background:#111114;border:1px solid #292932;border-radius:10px;padding:8px"><div style="font-size:10px;color:#a1a1aa">🛡️ Авто-щит</div><b style="font-size:13px;color:#38bdf8">' + (STATE.shieldOn !== false ? 'Активен' : 'Выкл') + '</b></div>' +
+            '</div></div>'
+          : '') +
+        (!STATE.profStyleMode && (p.isCreator || p.role) && String(getTgUser().id) !== ADMIN_ID
+          ? '<div class="card" style="margin-top:10px;border-color:rgba(56,189,248,.4)">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px;color:#38bdf8">' + (p.role ? '🎤 Кабинет партнёра' : '🎬 Кабинет автора') + '</b>' +
+            '<div style="display:flex;gap:6px"><button class="btn2" style="padding:5px 9px;font-size:11px" onclick="STATE.hideCreatorBox=!STATE.hideCreatorBox;drawProfile()">' + (STATE.hideCreatorBox ? 'Развернуть' : 'Свернуть') + '</button>' +
+            (p.role ? '<button class="buy" style="width:auto;margin:0;padding:5px 11px;font-size:11px" onclick="openCreatorStudio()">Далее →</button>' : '') + '</div></div>' +
+            (!STATE.hideCreatorBox ? '<div style="font-size:11.5px;color:#d4d4d8;margin-top:8px">Уровень автора: <b>Ур. ' + (p.creatorLvl || 1) + '</b> · Приведено: <b>' + (p.refsCount || 0) + ' чел.</b> · Доход с трат: <b>1%</b></div>' : '') +
+            '</div>'
+          : '') +
+        (!STATE.profStyleMode
+          ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;margin-top:8px">' +
+            '<button class="btn2" style="width:100%;font-size:10.5px;padding:10px 4px" onclick="openSafetyModal()">📖 Справочник</button>' +
+            '<button class="btn2" style="width:100%;font-size:10.5px;padding:10px 4px;border-color:rgba(56,189,248,.4);color:#7dd3fc" onclick="openParentModal()">🛡️ Род. контр.</button>' +
+            '<button class="btn2" style="width:100%;font-size:10.5px;padding:10px 4px" onclick="openSquadsModal()">⚔️ Сквады</button>' +
+            '</div>'
+          : '');
+      return;
   }
 
     if (STATE.profTab === 'friends') {
