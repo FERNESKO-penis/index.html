@@ -3499,6 +3499,189 @@ async function createOrJoinSquad() {
   syncUI();
   toast('✅ Вы в скваде: ' + name);
 }
+(function () {
+  function runSnow() {
+    ['snow-box', 'snow-front', 'snow-pile', 'snow-drift'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    document.querySelectorAll('.snow-front, .flake').forEach(function (el) {
+      el.style.display = 'none';
+    });
+
+    var cvs = document.getElementById('custom-snow-cvs');
+    if (!cvs) {
+      cvs = document.createElement('canvas');
+      cvs.id = 'custom-snow-cvs';
+      document.body.appendChild(cvs);
+    }
+    cvs.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9998;';
+    var ctx = cvs.getContext('2d');
+
+    var W = window.innerWidth;
+    var H = window.innerHeight;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var BINS = 90;
+    var drift = new Float32Array(BINS);
+
+    function resetDrift() {
+      for (var i = 0; i < BINS; i++) {
+        var edge = Math.sin((i / (BINS - 1)) * Math.PI);
+        var wave = Math.sin(i * 0.28) * 3.5 + Math.cos(i * 0.13) * 2.5;
+        drift[i] = Math.max(5, 11 + edge * 12 + wave);
+      }
+    }
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cvs.width = Math.floor(W * dpr);
+      cvs.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (drift[0] === 0) resetDrift();
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    var COUNT = Math.min(65, Math.max(38, Math.floor(W / 8)));
+    var flakes = [];
+
+    function makeFlake(randomY) {
+      return {
+        x: Math.random() * W,
+        y: randomY ? Math.random() * H : -10 - Math.random() * 40,
+        r: 1.4 + Math.random() * 2.7,
+        vy: 34 + Math.random() * 46,
+        swayAmp: 5 + Math.random() * 9,
+        swayFreq: 0.8 + Math.random() * 1.4,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.45 + Math.random() * 0.5,
+        star: Math.random() > 0.65
+      };
+    }
+
+    for (var i = 0; i < COUNT; i++) flakes.push(makeFlake(true));
+
+    function drawStar(x, y, r, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = 'rgba(255,255,255,' + alpha + ')';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      for (var k = 0; k < 3; k++) {
+        var a = (k * Math.PI) / 3;
+        var dx = Math.cos(a) * r * 1.5;
+        var dy = Math.sin(a) * r * 1.5;
+        ctx.moveTo(-dx, -dy);
+        ctx.lineTo(dx, dy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function addSnow(x, amount) {
+      var idx = Math.max(0, Math.min(BINS - 1, Math.floor((x / W) * BINS)));
+      drift[idx] = Math.min(48, drift[idx] + amount);
+      if (idx > 0) drift[idx - 1] = Math.min(46, drift[idx - 1] + amount * 0.55);
+      if (idx < BINS - 1) drift[idx + 1] = Math.min(46, drift[idx + 1] + amount * 0.55);
+    }
+
+    function smoothDrift() {
+      var maxH = 0;
+      for (var i = 1; i < BINS - 1; i++) {
+        drift[i] = drift[i] * 0.92 + (drift[i - 1] + drift[i + 1]) * 0.04;
+        if (drift[i] > maxH) maxH = drift[i];
+      }
+      if (maxH > 38) {
+        for (var j = 0; j < BINS; j++) drift[j] = Math.max(12, drift[j] - 0.14);
+      }
+    }
+
+    function drawDrift() {
+      var step = W / (BINS - 1);
+      ctx.save();
+      var grad = ctx.createLinearGradient(0, H - 50, 0, H);
+      grad.addColorStop(0, 'rgba(241, 245, 249, 0.94)');
+      grad.addColorStop(0.55, 'rgba(226, 232, 240, 0.98)');
+      grad.addColorStop(1, 'rgba(203, 213, 225, 1)');
+      ctx.fillStyle = grad;
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.35)';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      for (var i = 0; i < BINS; i++) {
+        var px = i * step;
+        var py = H - drift[i];
+        if (i === 0) {
+          ctx.lineTo(px, py);
+        } else {
+          var prevX = (i - 1) * step;
+          var prevY = H - drift[i - 1];
+          ctx.quadraticCurveTo(prevX, prevY, (prevX + px) * 0.5, (prevY + py) * 0.5);
+        }
+      }
+      ctx.lineTo(W, H - drift[BINS - 1]);
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (window._customSnowRaf) cancelAnimationFrame(window._customSnowRaf);
+    var lastTime = performance.now();
+    var smoothTimer = 0;
+
+    function loop(now) {
+      var dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (window.STATE && window.STATE.snowOn === false) {
+        ctx.clearRect(0, 0, W, H);
+        window._customSnowRaf = requestAnimationFrame(loop);
+        return;
+      }
+
+      ctx.clearRect(0, 0, W, H);
+
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.vy * dt;
+        var drawX = f.x + Math.sin(now * 0.001 * f.swayFreq + f.phase) * f.swayAmp;
+        var bin = Math.max(0, Math.min(BINS - 1, Math.floor((drawX / W) * BINS)));
+        var groundY = H - drift[bin] + 2;
+
+        if (f.y >= groundY) {
+          addSnow(drawX, f.r * 0.28);
+          flakes[i] = makeFlake(false);
+          continue;
+        }
+
+        if (f.star) {
+          drawStar(drawX, f.y, f.r, f.alpha);
+        } else {
+          ctx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
+          ctx.beginPath();
+          ctx.arc(drawX, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      smoothTimer += dt;
+      if (smoothTimer >= 0.35) {
+        smoothDrift();
+        smoothTimer = 0;
+      }
+
+      drawDrift();
+      window._customSnowRaf = requestAnimationFrame(loop);
+    }
+
+    window._customSnowRaf = requestAnimationFrame(loop);
+  }
+
+  setTimeout(runSnow, 150);
+})();
 
 init();
 </script>
