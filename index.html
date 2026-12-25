@@ -2688,46 +2688,51 @@ const tabsWrap = document.getElementById('prof-tabs');
     return;
   }
 
-  if (STATE.profTab === 'wardrobe') {
-    const cols = STATE.petCols || new Array();
-    const cat = STATE.petCatalog || new Array();
-    const inv = p.inv || new Array();
-    const eq = (p.pet && p.pet.eq) || {};
-    const slotNames = { pet: 'Питомец', hat: 'Головной убор', top: 'Верх', bottom: 'Низ', shoes: 'Обувь', room: 'Комната', furniture: 'Мебель' };
+      if (STATE.profTab === 'pet') {
+      b.innerHTML = renderPetRoomHtml(p, '');
+      return;
+    }
 
-    const colsHtml = cols.map(c => {
-      if (!c.open) {
-        return '<div class="card" style="margin-bottom:8px;opacity:.75"><div style="display:flex;justify-content:space-between;align-items:center"><b>🧥 ' + c.n + '</b><span class="pill" style="color:#fbbf24">🔒 СКОРО</span></div></div>';
-      }
-      return '<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><div><b>🧥 Коллекция: ' + c.n + '</b><div style="font-size:11px;color:#a1a1aa">Забрать всю коллекцию целиком</div></div>' +
-        '<div style="display:flex;gap:5px"><button class="btn2" style="padding:6px 8px;font-size:11px" onclick="buyColSeeds(\'' + c.id + '\')">' + curHtml(11) + ' ' + (c.packSeeds || 1000) + '</button>' +
-        '<button class="buy" style="width:auto;margin:0;padding:6px 9px;font-size:11px" onclick="buyColRub(\'' + c.id + '\',' + (c.packRub || 149) + ',\'' + c.n + '\')">' + (c.packRub || 149) + ' ₽</button></div></div></div>';
-    }).join('');
+    if (STATE.profTab === 'wardrobe') {
+      const cols = STATE.petCols || new Array();
+      const cat = STATE.petCatalog || new Array();
+      const inv = p.inv || new Array();
+      const eq = (p.pet && p.pet.eq) || {};
+      const slotNames = { pet: 'Питомец', hat: 'Головной убор', top: 'Верх', bottom: 'Низ', shoes: 'Обувь', room: 'Комната' };
 
-    const itemsHtml = cat.length ? '<div class="grid">' + cat.map(it => {
-      const owned = it.slot === 'pet' ? (p.petsOwned || new Array()).includes(it.id) : inv.some(x => x.id === it.id);
-      const isEq = it.slot === 'pet' ? (p.pet && p.pet.petId === it.id) : (eq[it.slot] === it.id);
-      const limTxt = it.limit > 0 ? 'Лимит: ' + (it.limit - (it.sold || 0)) + '/' + it.limit : (slotNames[it.slot] || it.slot);
-      const media = it.img ? '<img class="cimg sq" src="' + imgSrc(it.img) + '">' : '<div class="emoji-box">👕</div>';
-      let actBtn = '';
-      if (owned) {
-        actBtn = isEq
-          ? '<button class="btn2" style="padding:5px 8px;font-size:11px;border-color:#22c55e;color:#22c55e" onclick="equipItem(\'' + it.slot + '\',\'\')">Снять</button>'
-          : '<button class="buy" style="width:auto;margin:0;padding:5px 9px;font-size:11px" onclick="equipItem(\'' + it.slot + '\',\'' + it.id + '\')">Надеть</button>';
-      } else if (it.caseOnly) {
-        actBtn = '<span class="pill" style="font-size:10px;color:#a855f7">F-PASS / Кейсы</span>';
-      } else {
-        actBtn = '<button class="buy" style="width:auto;margin:0;padding:5px 9px;font-size:11px" onclick="buyPetItem(\'' + it.id + '\')">' + curHtml(11) + ' ' + it.p + '</button>';
-      }
-      return '<div class="card"><div class="stk">' + limTxt + '</div>' + media + '<div class="title">' + it.n + '</div><div class="bot">' + actBtn + '</div></div>';
-        }).join('') + '</div>' : '<div style="text-align:center;color:#71717a;padding:24px;font-size:12px">' + T('wardEmpty') + '</div>';
+      const colsHtml = cols.map(c => {
+        if (!c.open) {
+          return '<div class="card" style="margin-bottom:8px;opacity:.75"><div style="display:flex;justify-content:space-between;align-items:center"><b>🔒 ' + escHtml(c.n) + '</b><span class="pill" style="font-size:10px">Скоро в продаже</span></div></div>';
+        }
+        return '<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center">' +
+          '<div><b>✨ ' + escHtml(c.n) + '</b><div style="font-size:11px;color:#a1a1aa">' + escHtml(c.desc || 'Новая коллекция') + '</div></div>' +
+          '<div style="display:flex;gap:5px"><button class="btn2" style="padding:6px 8px;font-size:11px" onclick="buyColSeeds(\'' + c.id + '\')">' + curHtml(11) + ' ' + c.pSeeds + '</button>' +
+          '<button class="buy" style="width:auto;margin:0;padding:6px 9px;font-size:11px" onclick="buyColRub(\'' + c.id + '\',' + c.pRub + ',\'' + escHtml(c.n) + '\')">' + fmtMoney(c.pRub) + '</button></div></div></div>';
+      }).join('');
 
-    b.innerHTML = colsHtml + itemsHtml +
-      '<div class="card" style="margin-top:16px"><div style="font-size:12px;font-weight:800;margin-bottom:3px">💡 ' + (STATE.lang === 'en' ? 'Suggest outfit or pet item' : 'Предложить идею одежды или питомца') + '</div>' +
-      '<div style="font-size:10.5px;color:#a1a1aa;margin-bottom:6px">' + (STATE.lang === 'en' ? 'Format: PNG with transparent background (1:1 or 3:4)' : 'Формат: PNG на прозрачном фоне, пропорции 1:1 или 3:4') + '</div>' +
-      '<div style="display:flex;gap:6px"><input class="inp" id="idea-inp" style="margin:0" placeholder="' + (STATE.lang === 'en' ? 'Describe your idea...' : 'Опишите вашу идею...') + '"><button class="btn2" onclick="sendPetIdea()">' + (STATE.lang === 'en' ? 'Send' : 'Отправить') + '</button></div></div>';
-    return;
-  }
+      const itemsHtml = cat.length ? '<div class="grid">' + cat.map(it => {
+        const owned = it.slot === 'pet' ? (p.petsOwned || new Array()).includes(it.id) : inv.some(x => x.id === it.id);
+        const isEq = it.slot === 'pet' ? (p.pet && p.pet.petId === it.id) : (eq[it.slot] === it.id);
+        const limTxt = it.limit > 0 ? 'Лимит: ' + (it.limit - (it.sold || 0)) + '/' + it.limit : (slotNames[it.slot] || 'Вещь');
+        const media = it.img ? '<img class="cimg sq" src="' + imgSrc(it.img) + '">' : '<div class="emoji-box">' + (it.e || '👕') + '</div>';
+        let actBtn = '';
+        if (owned) {
+          actBtn = isEq
+            ? '<button class="btn2" style="padding:5px 8px;font-size:11px;border-color:#22c55e;color:#22c55e" onclick="equipItem(\'' + it.slot + '\',\'\')">Надето ✓</button>'
+            : '<button class="buy" style="width:auto;margin:0;padding:5px 9px;font-size:11px" onclick="equipItem(\'' + it.slot + '\',\'' + it.id + '\')">Надеть</button>';
+        } else if (it.caseOnly) {
+          actBtn = '<span class="pill" style="font-size:10px;color:#a855f7">F-PASS / Кейсы</span>';
+        } else {
+          actBtn = '<button class="buy" style="width:auto;margin:0;padding:5px 9px;font-size:11px" onclick="buyPetItem(\'' + it.id + '\')">' + curHtml(11) + ' ' + it.p + '</button>';
+        }
+        return '<div class="card"><div class="stk">' + limTxt + '</div>' + media + '<div class="title">' + it.n + '</div><div class="bot"><div></div>' + actBtn + '</div></div>';
+      }).join('') + '</div>' : '<div style="text-align:center;color:#71717a;padding:24px;font-size:12px">' + T('wEmpty') + '</div>';
+
+      b.innerHTML = colsHtml + itemsHtml +
+        '<div style="display:flex;justify-content:flex-end;margin-top:12px">' +
+        '<button class="btn2" style="padding:7px 12px;font-size:11.5px;border-color:rgba(56,189,248,.45);color:#7dd3fc" onclick="openDesignIdeaModal()">🎨 Предложить дизайн</button></div>';
+      return;
+    }
 
   if (STATE.profTab === 'market') {
     const mkt = STATE.market || new Array();
@@ -2755,37 +2760,67 @@ const tabsWrap = document.getElementById('prof-tabs');
     return;
   }
 
-  if (STATE.profTab === 'refs') {
-    const mode = p.refMode || 'seeds';
-    const refs = p.refs || new Array();
-    const codes = p.codes || new Array();
-    const refsListHtml = refs.length
-      ? '<div class="card" style="margin-top:10px"><b>👥 ' + (STATE.lang === 'en' ? 'Invited Friends' : 'Приглашённые друзья') + ' (' + refs.length + ')</b>' +
-        refs.map(r => {
-          const rNick = typeof r === 'string' ? r : (r.nick || ('ID ' + (r.uid || '')));
-          return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #26262c;font-size:12px"><b>' + escHtml(rNick) + '</b><span style="color:#22c55e;font-size:11px">+150 🌻</span></div>';
-        }).join('') + '</div>'
-      : '';
-    b.innerHTML = '<div class="card" style="margin-bottom:10px"><div style="font-size:14px;font-weight:900;margin-bottom:6px">' + T('affTitle') + '</div>' +
-      '<p style="font-size:12px;color:#a1a1aa;margin-bottom:8px">' + (STATE.lang === 'en' ? 'Invited friend enters your nick at registration: ' : 'Приглашённый друг при регистрации указывает твой ник: ') + '<b style="color:#38bdf8">' + p.nick + '</b></p>' +
-      '<div style="font-size:11px;font-weight:800;margin-bottom:5px">' + (STATE.lang === 'en' ? 'Choose reward per invited friend:' : 'Выбери свою награду за приглашённого друга:') + '</div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">' +
-      '<button class="btn2" style="' + (mode === 'seeds' ? 'border-color:#22c55e;color:#22c55e' : '') + '" onclick="setRefMode(\'seeds\')">🌻 ' + (STATE.lang === 'en' ? 'Seeds per friend' : 'Семечки за друга') + '</button>' +
-      '<button class="btn2" style="' + (mode === 'promo' ? 'border-color:#fbbf24;color:#fbbf24' : '') + '" onclick="setRefMode(\'promo\')">🎟 ' + (STATE.lang === 'en' ? 'Promo 5%' : 'Промокод 5%') + '</button></div>' +
-      '<div style="font-size:12px">' + (STATE.lang === 'en' ? 'Invited friends: ' : 'Приглашено друзей: ') + '<b>' + refs.length + '</b></div></div>' +
-      refsListHtml +
-      (codes.length ? '<div class="card" style="margin-top:10px"><b>🎟 ' + (STATE.lang === 'en' ? 'Your personal promo codes:' : 'Твои персональные промокоды:') + '</b>' + codes.map(c => '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #26262c;font-size:12px"><code>' + c.code + '</code><span style="color:#22c55e">-' + c.pct + '% (' + c.reason + ')</span></div>').join('') + '</div>' : '');
-    return;
-  }
+      if (STATE.profTab === 'refs') {
+      const mode = p.refMode || 'seeds';
+      const refs = p.refs || new Array();
+      const codes = p.codes || new Array();
+      const refsListHtml = refs.length
+        ? '<div class="card" style="margin-top:10px"><b>👥 Приглашённые друзья (' + refs.length + ')</b>' +
+          refs.map(r => {
+            const rNick = typeof r === 'string' ? r : (r.nick || ('ID ' + (r.uid || '')));
+            return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #222228;font-size:12px"><span>' + escHtml(rNick) + '</span><span style="color:#4ade80;font-weight:800">+100 🌻</span></div>';
+          }).join('') + '</div>'
+        : '';
 
-  if (STATE.profTab === 'orders') {
-    const ords = p.orders || new Array();
-    b.innerHTML = ords.length
-      ? ords.map(o => '<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:12px"><b>' + (STATE.lang === 'en' ? 'Order #' : 'Заказ #') + o.id + '</b><span style="color:#38bdf8">' + o.status + '</span></div><div style="font-size:11px;color:#a1a1aa;margin:4px 0">' + o.items + '</div><div style="font-size:12px;font-weight:800">' + fmtMoney(o.total) + '</div></div>').join('')
-      : '<div style="text-align:center;color:#71717a;padding:24px;font-size:12px">' + T('noOrds') + '</div>';
-    return;
-  }
-      }
+      const cLvl = refs.length >= 300 ? 4 : refs.length >= 150 ? 3 : refs.length >= 50 ? 2 : 1;
+      const nextGoal = cLvl === 1 ? 50 : cLvl === 2 ? 150 : cLvl === 3 ? 300 : 300;
+      const creatorHtml = p.isCreator
+        ? '<div class="card" style="margin-top:10px;border-color:rgba(56,189,248,.45)">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:14px;color:#38bdf8">🎬 Программа контент-мейкера</b><span class="pill" style="border-color:#38bdf8;font-size:10px">Ур. ' + cLvl + ' / 4</span></div>' +
+          '<div style="font-size:11.5px;color:#d4d4d8;line-height:1.4;margin-bottom:8px">Ваш тариф 1-го уровня: <b>+150 🌻</b> за каждого нового игрока и <b>1%</b> семечками с любых его трат. До следующего уровня: <b>' + refs.length + ' / ' + nextGoal + '</b> чел.</div>' +
+          '<div style="display:flex;gap:6px"><input class="inp" id="vid-url-inp" style="margin:0;flex:1" placeholder="Ссылка на ролик (TikTok / Shorts)"><button class="buy" style="width:auto;margin:0;padding:8px 12px;font-size:11.5px" onclick="submitCreatorVideo()">Отправить</button></div></div>'
+        : '<div class="card" style="margin-top:10px;border-color:rgba(56,189,248,.35)">' +
+          '<div style="font-size:14px;font-weight:900;margin-bottom:4px">🎬 Программа для авторов</div>' +
+          '<div style="font-size:11.5px;color:#a1a1aa;line-height:1.4;margin-bottom:8px">Снимай ролики про наш бот, собирай свой Сквад, зови игроков в мини-игры и забирай Топ-1! После одобрения заявки: <b>повышенные семечки за каждого игрока + 1% с его трат</b> и уровни наград (50 / 150 / 300 чел.).</div>' +
+          '<div style="display:flex;gap:6px"><input class="inp" id="cr-app-inp" style="margin:0;flex:1" placeholder="Ссылка на ваш TikTok / Shorts / канал"><button class="buy" style="width:auto;margin:0;padding:8px 12px;font-size:11.5px" onclick="applyCreatorProgram()">Подать заявку</button></div></div>';
+
+      b.innerHTML = '<div class="card" style="margin-bottom:10px"><div style="font-size:14px;font-weight:900;margin-bottom:4px">' + T('refTit') + '</div>' +
+        '<p style="font-size:12px;color:#a1a1aa;margin-bottom:8px">' + (STATE.lang === 'en' ? 'Invited friend enters your nick at registration!' : 'Приглашённый друг указывает ваш ник при регистрации!') + '</p>' +
+        '<div style="font-size:11px;font-weight:800;margin-bottom:5px">' + (STATE.lang === 'en' ? 'Choose reward per friend:' : 'Выберите награду за каждого друга:') + '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">' +
+        '<button class="btn2" style="' + (mode === 'seeds' ? 'border-color:#22c55e;color:#22c55e;' : '') + '" onclick="setRefMode(\'seeds\')">🌻 +100 семечек</button>' +
+        '<button class="btn2" style="' + (mode === 'promo' ? 'border-color:#fbbf24;color:#fbbf24;' : '') + '" onclick="setRefMode(\'promo\')">🎟️ Промокод 5%</button></div>' +
+        '<div style="font-size:12px">' + (STATE.lang === 'en' ? 'Invited friends: ' : 'Приглашено друзей: ') + '<b>' + refs.length + '</b></div></div>' +
+        refsListHtml + creatorHtml +
+        (codes.length ? '<div class="card" style="margin-top:10px"><b>🎁 ' + (STATE.lang === 'en' ? 'Your personal promo codes:' : 'Ваши личные промокоды (нажмите чтобы скопировать):') + '</b>' +
+        codes.map(c => '<div class="pill" style="margin-top:6px;margin-right:6px;cursor:pointer;border-color:#fbbf24;color:#fbbf24" onclick="copyText(\'' + c + '\')">🎟️ ' + c + '</div>').join('') + '</div>' : '');
+      return;
+    }
+
+    if (STATE.profTab === 'orders') {
+      const ords = p.orders || new Array();
+      const gCats = [{ id: 'all', n: 'Все игры' }, ...allGames()];
+      const selG = STATE.profOrderGame || 'all';
+      const filtered = ords.filter(o => selG === 'all' || (o.game || 'stars') === selG);
+      b.innerHTML =
+        '<div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px">' +
+        gCats.map(g => '<div class="cat ' + (selG === g.id ? 'on' : '') + '" onclick="STATE.profOrderGame=\'' + g.id + '\';drawProfile()">' + g.n + '</div>').join('') +
+        '</div>' +
+        (filtered.length
+          ? filtered.map(o => {
+              const done = o.status === 'done' || o.status === 'Выполнено';
+              return '<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
+                '<b>' + escHtml(o.title || o.val || 'Заказ') + '</b>' +
+                '<span class="pill" style="font-size:10px;border-color:' + (done ? '#22c55e' : '#fbbf24') + ';color:' + (done ? '#4ade80' : '#fbbf24') + '">' + (done ? '✅ Выполнено' : '⏳ В обработке') + '</span></div>' +
+                '<div style="font-size:11px;color:#a1a1aa;margin-bottom:6px">' + escHtml(o.info || '') + (o.date ? ' · ' + escHtml(o.date) : '') + '</div>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#fbbf24">' + fmtMoney(o.total || 0) + '</b>' +
+                (done && !o.reviewed ? '<button class="btn2" style="padding:5px 10px;font-size:11px;border-color:#38bdf8;color:#7dd3fc" onclick="openLeaveReviewModal(\'' + (o.id || '') + '\',\'' + (o.game || 'stars') + '\')">⭐ Оставить отзыв</button>' : (o.reviewed ? '<span style="font-size:11px;color:#fbbf24">★ ' + o.reviewed + '/5</span>' : '')) +
+                '</div></div>';
+            }).join('')
+          : '<div style="text-align:center;color:#71717a;padding:24px;font-size:12px">' + T('noOrds') + '</div>');
+      return;
+    }
+      
   async function buyFpass() {
   if (!checkParentLock()) return;
   const d = await apiPost({ action: 'create_bill', billType: 'fpass', val: 1, total: 99, adminMsg: '⚡ Покупка F-PASS на текущий сезон (99 ₽)' });
@@ -2800,59 +2835,66 @@ function openFpassPage() {
 function drawFpassPage() {
   const p = STATE.profile;
   if (!p) return;
-  const fpColor = getStyleColor(p.bg);
-  const fpLvl = Math.min(21, Math.max(1, p.fpassLvl || 1));
-  const fpXp = p.fpassXp || 0;
-  const fpClaimed = p.fpassClaimed || new Array();
-  document.getElementById('fp-page-lvl').textContent = 'Ур. ' + fpLvl + '/20';
-  document.getElementById('fp-page-lvl').style.color = fpColor;
+  const fpLvl = Math.min(20, Math.max(1, p.fpassLvl || 1));
+    const fpXp = p.fpassXp || 0;
+    const fpClaimed = p.fpassClaimed || new Array();
+    document.getElementById('fp-page-lvl').textContent = 'Ур. ' + fpLvl + '/20';
+    document.getElementById('fp-page-lvl').style.color = fpColor;
 
-  const daysArr = new Array();
-  for (let d = 1; d <= 21; d++) {
-    const cfg = (STATE.fpassDays || new Array()).find(x => x.day === d) || {};
-    const defFree = d === 21 ? '+250 сем.' : (d === 20 ? '🧥 Новая коллекция' : (d === 15 ? '👕 Майка с питомцем' : (d === 10 ? '🎟 Промо + 250 сем.' : (d === 5 ? '🎅 Шапка сезона' : '+' + (30 + d * 10) + ' сем.'))));
-    const defPrem = d === 21 ? '+500 сем.' : (d === 20 ? '👑 Элит сет + Комната' : (d === 15 ? '🦊 Новый питомец' : (d === 10 ? '✨ Сезон. косметика' : (d === 5 ? '⚡ Титул сезона' : '+' + (80 + d * 20) + ' сем.'))));
-    const freeTxt = cfg.freeName || defFree;
-    const premTxt = cfg.premName || defPrem;
-    const freeImg = cfg.freeImg ? '<img src="' + imgSrc(cfg.freeImg) + '" style="width:34px;height:34px;object-fit:contain;display:block;margin:0 auto 3px">' : '<div style="font-size:20px;margin-bottom:2px">🎁</div>';
-    const premImg = cfg.premImg ? '<img src="' + imgSrc(cfg.premImg) + '" style="width:34px;height:34px;object-fit:contain;display:block;margin:0 auto 3px">' : '<div style="font-size:20px;margin-bottom:2px">👑</div>';
-    const isOk = d <= fpLvl;
-    const gotF = fpClaimed.includes('f_' + d);
-    const gotP = fpClaimed.includes('p_' + d);
-    const xpLbl = d === 21 ? '∞ Фарм 550 XP' : (d < fpLvl ? '✓ Пройдено' : (d === fpLvl ? fpXp + ' / 550 XP' : '550 XP'));
+    const daysArr = new Array();
+    for (let d = 1; d <= 20; d++) {
+      const cfg = (STATE.fpassDays || new Array()).find(x => x.day === d) || {};
+      const defFree = d === 20 ? '+250 сем. (бонус)' : (d === 19 ? '👕 Новая коллекция одежды' : (d === 15 ? '🧼 Мойка с питомцем' : (d % 2 === 1 ? '+' + (40 + d * 5) + ' 🌻' : '+1 кейс')));
+      const defPrem = d === 20 ? '+500 сем. (VIP бонус)' : (d === 19 ? '👑 Элит сет + Комната' : (d === 15 ? '🐾 Новый питомец' : (d % 2 === 0 ? '+' + (100 + d * 10) + ' 🌻' : '🎁 Редкий кейс')));
+      const freeTxt = cfg.freeName || defFree;
+      const premTxt = cfg.premName || defPrem;
+      const freeImg = cfg.freeImg ? '<img src="' + imgSrc(cfg.freeImg) + '" style="width:34px;height:34px;object-fit:contain;margin-bottom:3px">' : '';
+      const premImg = cfg.premImg ? '<img src="' + imgSrc(cfg.premImg) + '" style="width:34px;height:34px;object-fit:contain;margin-bottom:3px">' : '';
+      const isOk = d <= fpLvl;
+      const gotF = fpClaimed.includes('f_' + d);
+      const gotP = fpClaimed.includes('p_' + d);
+      const xpLbl = d === 20 ? 'Финиш 20 УР!' : (d < fpLvl ? 'Пройдено' : (d === fpLvl ? fpXp + ' / 550 XP' : '550 XP'));
 
-    daysArr.push(
-      '<div class="fp-day" style="width:116px;padding:8px 6px;border-color:' + (isOk ? fpColor : '#2e2e36') + '">' +
-      '<div style="font-size:11px;font-weight:900;color:' + fpColor + ';margin-bottom:6px">' + (d === 21 ? 'ДЕНЬ 21 ∞' : 'ДЕНЬ ' + d) + '</div>' +
-      '<div onclick="openFpassPreview(' + d + ',\'prem\')" style="background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.35);border-radius:8px;padding:6px 4px;font-size:10px;margin-bottom:6px;opacity:' + (gotP ? '.45' : '1') + '">' + premImg + premTxt + (gotP ? ' ✓' : '') + '</div>' +
-      '<div onclick="openFpassPreview(' + d + ',\'free\')" style="background:#1c1c22;border:1px solid #32323d;border-radius:8px;padding:6px 4px;font-size:10px;margin-bottom:6px;opacity:' + (gotF ? '.45' : '1') + '">' + freeImg + freeTxt + (gotF ? ' ✓' : '') + '</div>' +
-      '<div style="font-size:10px;font-weight:800;color:' + (d === fpLvl ? '#38bdf8' : '#71717a') + ';background:#18181d;border-radius:6px;padding:3px 4px">' + xpLbl + '</div></div>'
-    );
-  }
+      daysArr.push(
+        '<div class="fp-day" style="width:116px;padding:8px 6px;border-color:' + (isOk ? fpColor : '#2e2e36') + '">' +
+        '<div style="font-size:11px;font-weight:900;color:' + fpColor + ';margin-bottom:6px">' + (d === 20 ? '🏆 УР. 20' : 'УРОВЕНЬ ' + d) + '</div>' +
+        '<div onclick="openFpassPreview(' + d + ',\'prem\')" style="background:rgba(255,255,255,.04);border:1px solid ' + fpColor + ';border-radius:10px;padding:7px 4px;margin-bottom:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center"><div style="font-size:9px;color:' + fpColor + ';font-weight:800;margin-bottom:2px">👑 VIP</div>' + premImg + '<div style="font-size:10px;font-weight:800;line-height:1.25;margin-bottom:4px">' + escHtml(premTxt) + '</div>' + (gotP ? '<span style="font-size:9.5px;color:#4ade80;font-weight:800">Забрано ✓</span>' : '<span style="font-size:9.5px;color:' + fpColor + ';text-decoration:underline">Осмотреть</span>') + '</div>' +
+        '<div onclick="openFpassPreview(' + d + ',\'free\')" style="background:#1c1c22;border:1px solid #32323d;border-radius:10px;padding:7px 4px;margin-bottom:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center"><div style="font-size:9px;color:#a1a1aa;font-weight:800;margin-bottom:2px">🆓 FREE</div>' + freeImg + '<div style="font-size:10px;font-weight:800;line-height:1.25;margin-bottom:4px">' + escHtml(freeTxt) + '</div>' + (gotF ? '<span style="font-size:9.5px;color:#4ade80;font-weight:800">Забрано ✓</span>' : '<span style="font-size:9.5px;color:#a1a1aa;text-decoration:underline">Осмотреть</span>') + '</div>' +
+        '<div style="font-size:10px;font-weight:800;color:' + (d === fpLvl ? '#38bdf8' : '#71717a') + ';background:#121216;border-radius:6px;padding:3px 4px">' + xpLbl + '</div></div>'
+      );
+    }
 
     const isEn = STATE.lang === 'en';
-  const tasks = (p.dailyList && p.dailyList.length) ? p.dailyList : [
-    { id: 't1', n: isEn ? 'Make 50 taps in Tap Pet' : 'Сделать 50 тапов в тапалке', r: '+100 XP', done: false },
-    { id: 't2', n: isEn ? 'Feed or give water to your pet' : 'Покормить или напоить питомца', r: '+100 XP', done: false },
-    { id: 't3', n: isEn ? 'Wash or put your pet to sleep' : 'Помыть или уложить питомца спать', r: '+100 XP', done: false },
-    { id: 't4', n: isEn ? 'Open the daily case' : 'Открыть ежедневный кейс', r: '+100 XP', done: false },
-    { id: 't5', n: isEn ? 'Send a message to a friend' : 'Написать сообщение другу', r: '+100 XP', done: false },
-    { id: 't6', n: isEn ? 'Play a match of Durak or Minesweeper' : 'Сыграть партию в Дурака или Сапёра', r: '+150 XP', done: false },
-    { id: 't7', n: isEn ? 'Cash out in CRASH at 1.50x+' : 'Забрать выигрыш в CRASH от 1.50x', r: '+150 XP', done: false }
-  ];
+    const tasks = (p.dailyList && p.dailyList.length) ? p.dailyList : [
+      { id: 't1', n: isEn ? 'Make 50 taps in Tap Pet' : 'Сделать 50 тапов в тапалке', r: '+100 XP', done: false },
+      { id: 't2', n: isEn ? 'Feed or give water to your pet' : 'Покормить или напоить питомца', r: '+100 XP', done: false },
+      { id: 't3', n: isEn ? 'Wash or put your pet to sleep' : 'Помыть или уложить питомца спать', r: '+100 XP', done: false },
+      { id: 't4', n: isEn ? 'Open the daily case' : 'Открыть ежедневный кейс', r: '+100 XP', done: false },
+      { id: 't5', n: isEn ? 'Send a message to a friend' : 'Написать сообщение другу', r: '+100 XP', done: false },
+      { id: 't6', n: isEn ? 'Play a match of Durak or Minesweeper' : 'Сыграть партию в Дурака или Сапёра', r: '+150 XP', done: false },
+      { id: 't7', n: isEn ? 'Cash out in CRASH at 1.50x+' : 'Забрать выигрыш в CRASH от 1.50x', r: '+150 XP', done: false }
+    ];
 
-  const b = document.getElementById('fpass-page-body');
-  b.innerHTML =
-    '<div class="card" style="margin-bottom:10px;border-color:' + fpColor + '">' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
-    '<div><b style="font-size:15px;color:' + fpColor + '">⚡ F-PASS · ' + (isEn ? 'Season (21 days)' : 'Сезон · 21 день') + '</b><div style="font-size:11px;color:#a1a1aa">' + (isEn ? 'Level ' : 'Уровень ') + fpLvl + ' / 20 · ' + fpXp + ' / 550 XP</div></div>' +
-    (p.fpassPaid ? '<span class="pill" style="color:#facc15;font-size:10px">👑 F-PASS + VIP АКТИВЕН</span>' : '<button class="buy" style="width:auto;margin:0;padding:7px 11px;font-size:11px;background:#facc15;color:#111114" onclick="buyFpass()">' + (isEn ? '👑 Buy F-PASS + VIP (99 ₽)' : '👑 Купить F-PASS + VIP (99 ₽)') + '</button>') + '</div>' +
-    '<div class="fp-track">' + daysArr.join('') + '</div></div>' +
+        const sEnd = STATE.seasonEndTs || (Date.now() + 21 * 86400000);
+    const sLeft = Math.max(0, sEnd - Date.now());
+    const sDays = Math.floor(sLeft / 86400000);
+    const sHrs = Math.floor((sLeft % 86400000) / 3600000);
 
-    '<div class="card"><div style="font-size:13px;font-weight:900;margin-bottom:3px">' + T('fpTasks') + '</div>' +
-    '<div style="font-size:10.5px;color:#a1a1aa;margin-bottom:8px">' + (isEn ? 'Resets daily at 05:00 MSK' : 'Обновляются каждый день в 05:00 по МСК') + '</div>' +
-    tasks.map(t => '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:7px 0;border-bottom:1px solid #26262c"><span>' + (t.done ? '✅ ' : '▫️ ') + escHtml(t.n) + '</span><span style="color:' + (t.done ? '#22c55e' : '#38bdf8') + ';font-weight:800">' + t.r + '</span></div>').join('') +
-    '<div style="font-size:11px;color:#a1a1aa;margin-top:8px">' + (isEn ? 'At Level 21, every 550 XP grants +250 seeds (+500 with F-PASS + VIP).' : 'На 21-м уровне за каждые 550 XP начисляется +250 семечек (+500 с F-PASS + VIP).') + '</div></div>';
+    const b = document.getElementById('fpass-page-body');
+    b.innerHTML =
+      '<div class="card" style="margin-bottom:10px;border-color:' + fpColor + '">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">' +
+      '<b style="font-size:13.5px;white-space:nowrap;color:' + fpColor + '">⚡ F-PASS · Сезон (21 дн.)</b>' +
+      '<div style="display:flex;gap:5px;align-items:center;flex-shrink:0">' +
+      (fpLvl < 20 ? '<button class="btn2" style="padding:4px 8px;font-size:10.5px;border-color:' + fpColor + ';color:' + fpColor + '" onclick="openFpassBuyLvlModal()">⚡ + Уровни</button>' : '') +
+      (p.fpassPaid ? '<span class="pill" style="border-color:' + fpColor + ';font-size:10px">👑 VIP</span>' : '<button class="buy" style="width:auto;margin:0;padding:4px 9px;font-size:10.5px" onclick="buyFpass()">VIP 99 ₽</button>') +
+      '</div></div>' +
+      '<div style="font-size:11px;color:#a1a1aa;margin-bottom:8px">⏳ До нового сезона: <b style="color:#e4e4e7">' + sDays + ' дн. ' + sHrs + ' ч.</b></div>' +
+      '<div class="fp-track">' + daysArr.join('') + '</div></div>' +
+      '<div class="card"><div style="font-size:13px;font-weight:900;margin-bottom:3px">' + T('fpTasks') + '</div>' +
+      '<div style="font-size:10.5px;color:#a1a1aa;margin-bottom:8px">' + (isEn ? 'Resets daily at 05:00 MSK' : 'Обновляются каждый день в 05:00 МСК') + '</div>' +
+      tasks.map(t => '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:7px 0;border-bottom:1px solid #222228"><span>' + (t.done ? '✅ ' : '⬜ ') + escHtml(t.n) + '</span><b style="color:' + (t.done ? '#4ade80' : '#fbbf24') + '">' + escHtml(t.r) + '</b></div>').join('') +
+      '<div style="font-size:11px;color:#a1a1aa;margin-top:8px">' + (isEn ? 'At Level 20, every 550 XP grants +250 🌻!' : 'На 20-м уровне за каждые 550 XP начисляется +250 🌻!') + '</div></div>';
 }
   
 async function claimFpass(day, track) {
@@ -2906,15 +2948,15 @@ async function verifyTrustStep() {
 function openFpassPreview(day, track) {
   const p = STATE.profile || {};
   const cfg = (STATE.fpassDays || new Array()).find(x => x.day === day) || {};
-  const isPrem = track === 'prem';
-  const defFree = day === 21 ? '+250 семечек (бонус)' : (day === 20 ? 'Новая коллекция одежды' : (day === 15 ? 'Майка с принтом нового питомца' : (day === 10 ? 'Случайный промокод + 250 семечек' : (day === 5 ? 'Лимитированный головной убор' : '+' + (30 + day * 10) + ' семечек'))));
-  const defPrem = day === 21 ? '+500 семечек (VIP бонус)' : (day === 20 ? 'Элитная коллекция + Комната' : (day === 15 ? 'Новый эксклюзивный питомец' : (day === 10 ? 'Эксклюзивная косметика профиля' : (day === 5 ? 'Светящийся титул сезона' : '+' + (80 + day * 20) + ' семечек'))));
-  const title = isPrem ? (cfg.premName || defPrem) : (cfg.freeName || defFree);
-  const desc = isPrem ? (cfg.premDesc || 'Эксклюзивная награда платной ветки F-PASS за достижение ' + day + ' уровня.') : (cfg.freeDesc || 'Бесплатная награда F-PASS за достижение ' + day + ' уровня.');
-  const imgUrl = isPrem ? cfg.premImg : cfg.freeImg;
-    const fallbackIco = title.includes('семечек') || title.includes('сем') ? '🌻' : (title.includes('Комната') ? '🏠' : (title.includes('питомец') ? '🐾' : '🎁'));
-  const media = imgUrl ? '<img src="' + imgSrc(imgUrl) + '" style="width:110px;height:110px;object-fit:contain;margin:0 auto 8px;display:block">' : '<div style="font-size:52px;margin-bottom:8px">' + fallbackIco + '</div>';
-  const canClaim = (p.fpassLvl || 1) >= day && (!isPrem || p.fpassPaid);
+      const isPrem = track === 'prem';
+    const defFree = day === 20 ? '+250 семечек (бонус)' : (day === 19 ? 'Новая коллекция одежды' : (day === 15 ? 'Мойка с питомцем' : (day % 2 === 1 ? '+' + (40 + day * 5) + ' семечек' : '+1 кейс')));
+    const defPrem = day === 20 ? '+500 семечек (VIP бонус)' : (day === 19 ? 'Элитная коллекция + Комната' : (day === 15 ? 'Новый питомец' : (day % 2 === 0 ? '+' + (100 + day * 10) + ' семечек' : 'Редкий кейс')));
+    const title = isPrem ? (cfg.premName || defPrem) : (cfg.freeName || defFree);
+    const desc = isPrem ? (cfg.premDesc || 'Эксклюзивная награда платной ветки F-PASS за достижение ' + day + ' уровня.') : (cfg.freeDesc || 'Бесплатная награда F-PASS за достижение ' + day + ' уровня.');
+    const imgUrl = isPrem ? cfg.premImg : cfg.freeImg;
+    const fallbackIco = title.includes('семечек') || title.includes('сем.') ? '🌻' : (title.includes('Комната') ? '🏠' : (title.includes('одежды') || title.includes('коллекция') ? '👕' : (title.includes('питомец') ? '🐾' : '🎁')));
+    const media = imgUrl ? '<img src="' + imgSrc(imgUrl) + '" style="width:110px;height:110px;object-fit:contain;margin-bottom:8px">' : '<div style="font-size:64px;margin-bottom:6px">' + fallbackIco + '</div>';
+    const canClaim = (p.fpassLvl || 1) >= day && (!isPrem || p.fpassPaid);
 
   const m = document.getElementById('info-modal');
   m.classList.add('open');
@@ -2982,6 +3024,168 @@ async function sendPetIdea() {
   if (!d.ok) return toast('❌ ' + d.err);
   inp.value = ''; toast('💡 Идея отправлена создателю!');
 }
+
+      function openFpassBuyLvlModal() {
+    const p = STATE.profile || {};
+    const cur = Math.min(20, Math.max(1, p.fpassLvl || 1));
+    const rem = Math.max(0, 20 - cur);
+    const fullRub = cur <= 1 ? 199 : Math.max(15, rem * 10);
+    const m = document.getElementById('info-modal');
+    m.classList.add('open');
+    document.getElementById('info-body').innerHTML =
+      '<h3 style="font-size:16px;font-weight:900;margin-bottom:4px">⚡ Покупка уровней F-PASS</h3>' +
+      '<p style="font-size:11.5px;color:#a1a1aa;margin-bottom:10px">Текущий уровень: <b>' + cur + ' / 20</b>. Выберите пакет для мгновенного повышения:</p>' +
+      '<div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px">' +
+      '<button class="btn2" style="display:flex;justify-content:space-between;padding:10px 12px" onclick="buyFpassLevels(1,15)"><span>⚡ +1 уровень</span><b style="color:#4ade80">15 ₽</b></button>' +
+      '<button class="btn2" style="display:flex;justify-content:space-between;padding:10px 12px" onclick="buyFpassLevels(3,39)"><span>⚡ +3 уровня</span><b style="color:#4ade80">39 ₽</b></button>' +
+      '<button class="btn2" style="display:flex;justify-content:space-between;padding:10px 12px" onclick="buyFpassLevels(5,59)"><span>⚡ +5 уровней</span><b style="color:#4ade80">59 ₽</b></button>' +
+      '<button class="buy" style="margin:0;display:flex;justify-content:space-between;align-items:center;padding:11px 12px" onclick="buyFpassLevels(' + rem + ',' + fullRub + ')"><span>👑 Выкупить до 20 уровня (+' + rem + ')</span><b>' + fullRub + ' ₽</b></button>' +
+      '</div><button class="btn2" style="width:100%" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">Закрыть</button>';
+  }
+  async function buyFpassLevels(cnt, rub) {
+    if (!checkParentLock()) return;
+    document.getElementById('info-modal').classList.remove('open');
+    const d = await apiPost({ action: 'create_bill', billType: 'fpass_lvl', val: cnt, total: rub, adminMsg: '⚡ Докупка +' + cnt + ' ур. F-PASS (' + rub + ' ₽)' });
+    if (d && d.payUrl) { if (tg && tg.openLink) tg.openLink(d.payUrl); else window.open(d.payUrl, '_blank'); }
+  }
+
+  function openDesignIdeaModal() {
+    const m = document.getElementById('info-modal');
+    m.classList.add('open');
+    document.getElementById('info-body').innerHTML =
+      '<h3 style="font-size:16px;font-weight:900;margin-bottom:4px">🎨 Предложить дизайн одежды</h3>' +
+      '<p style="font-size:11.5px;color:#a1a1aa;line-height:1.4;margin-bottom:8px">Если вашу вещь добавят в основной каталог, вы будете получать <b>2–3% роялти</b> семечками с каждой первичной продажи!</p>' +
+      '<input class="inp" id="des-name" placeholder="Название вещи или аксессуара">' +
+      '<input class="inp" id="des-url" placeholder="Ссылка на PNG-файл (если загружен в сеть)">' +
+      '<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin-top:4px">' +
+      '<a class="btn2" style="text-align:center;text-decoration:none;padding:10px 6px" href="https://t.me" target="_blank">📎 Скинуть PNG в ЛС</a>' +
+      '<button class="buy" style="margin:0" onclick="submitDesignIdea()">Отправить заявку</button></div>';
+  }
+  async function submitDesignIdea() {
+    const n = (document.getElementById('des-name').value || '').trim();
+    const u = (document.getElementById('des-url').value || '').trim();
+    if (!n) return toast('⚠️ Укажите название вещи!');
+    document.getElementById('info-modal').classList.remove('open');
+    const d = await apiPost({ action: 'pet_idea', text: '🎨 Дизайн: ' + n + (u ? ' | PNG: ' + u : '') });
+    if (d && d.ok) toast('✅ Заявка на дизайн отправлена!');
+  }
+
+  async function applyCreatorProgram() {
+    const url = (document.getElementById('cr-app-inp').value || '').trim();
+    if (!url) return toast('⚠️ Вставьте ссылку на ваш канал или TikTok!');
+    const d = await apiPost({ action: 'creator_apply', url });
+    if (d && d.ok) toast('✅ Заявка контент-мейкера отправлена владельцу!');
+  }
+  async function submitCreatorVideo() {
+    const url = (document.getElementById('vid-url-inp').value || '').trim();
+    if (!url) return toast('⚠️ Вставьте ссылку на ролик!');
+    const d = await apiPost({ action: 'creator_video', url });
+    if (d && d.ok) { document.getElementById('vid-url-inp').value = ''; toast('🎬 Ролик отправлен на проверку!'); }
+  }
+
+  function openLeaveReviewModal(oid, gameId) {
+    STATE._revTmp = { oid, gameId, stars: 5 };
+    const m = document.getElementById('info-modal');
+    m.classList.add('open');
+    document.getElementById('info-body').innerHTML =
+      '<h3 style="font-size:16px;font-weight:900;margin-bottom:6px">⭐ Оцените заказ</h3>' +
+      '<div style="display:flex;gap:6px;justify-content:center;margin-bottom:10px">' +
+      [1, 2, 3, 4, 5].map(s => '<button class="btn2" style="padding:8px 12px;font-size:14px;color:#fbbf24" onclick="STATE._revTmp.stars=' + s + ';toast(\'Выбрано ' + s + ' ★\')">' + s + ' ★</button>').join('') +
+      '</div><input class="inp" id="rev-txt-inp" maxlength="155" placeholder="Напишите пару слов о скорости выдачи...">' +
+      '<button class="buy" onclick="submitOrderReview()">Опубликовать отзыв</button>';
+  }
+  async function submitOrderReview() {
+    const txt = (document.getElementById('rev-txt-inp').value || '').trim();
+    if (!txt) return toast('⚠️ Напишите текст отзыва!');
+    const t = STATE._revTmp || { oid: '', gameId: 'stars', stars: 5 };
+    document.getElementById('info-modal').classList.remove('open');
+    const d = await apiPost({ action: 'add_review', oid: t.oid, game: t.gameId, stars: t.stars, text: txt });
+    if (d && d.ok) { if (d.profile) STATE.profile = d.profile; drawProfile(); toast('⭐ Спасибо за отзыв!'); }
+  }
+
+      function openAdminCenter() {
+    document.getElementById('adm-view-title').textContent = '👑 Центр управления';
+    showView('admin-view');
+    renderAdminCenter();
+  }
+  function renderAdminCenter() {
+    const b = document.getElementById('admin-page-body');
+    const tab = STATE.admOrderTab || 'manual';
+    const gFilter = STATE.admOrderGame || 'all';
+    const manualIds = ['so2', 'br'];
+    const autoIds = ['stars', 'steam', 'pubg', 'brawl', 'genshin', 'roblox'];
+    const curGames = allGames().filter(g => tab === 'manual' ? manualIds.includes(g.id) : autoIds.includes(g.id));
+    const allOrds = STATE.adminOrders || new Array();
+    const tabOrds = allOrds.filter(o => {
+      const isMan = manualIds.includes(o.game);
+      if (tab === 'manual' && !isMan) return false;
+      if (tab === 'auto' && isMan) return false;
+      if (gFilter !== 'all' && o.game !== gFilter) return false;
+      return true;
+    });
+    const sortedOrds = [...tabOrds.filter(o => o.status !== 'done'), ...tabOrds.filter(o => o.status === 'done')];
+
+    const revs = (STATE.reviews || new Array()).filter(r => {
+      const isMan = manualIds.includes(r.game);
+      if (tab === 'manual' && !isMan) return false;
+      if (tab === 'auto' && isMan) return false;
+      if (gFilter !== 'all' && r.game !== gFilter) return false;
+      return true;
+    });
+    const avgStar = revs.length ? (revs.reduce((s, r) => s + (Number(r.stars) || 5), 0) / revs.length).toFixed(1) : '5.0';
+    const todayOrds = tabOrds.filter(o => o.isToday);
+    const grossDay = todayOrds.reduce((s, o) => s + (Number(o.total) || 0), 0);
+    const netDay = todayOrds.reduce((s, o) => s + (Number(o.net) || Math.round((Number(o.total) || 0) * 0.16)), 0);
+
+    b.innerHTML =
+      '<div class="card" style="margin-bottom:8px;border-color:rgba(245,158,11,.45)">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">' +
+      '<button class="btn2" style="' + (tab === 'manual' ? 'border-color:#fbbf24;color:#fbbf24;' : '') + '" onclick="STATE.admOrderTab=\'manual\';STATE.admOrderGame=\'all\';renderAdminCenter()">🛠️ Ручные (SO2 / BR)</button>' +
+      '<button class="btn2" style="' + (tab === 'auto' ? 'border-color:#38bdf8;color:#38bdf8;' : '') + '" onclick="STATE.admOrderTab=\'auto\';STATE.admOrderGame=\'all\';renderAdminCenter()">⚡ Автовыдача (API)</button></div>' +
+      '<div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px">' +
+      '<div class="cat ' + (gFilter === 'all' ? 'on' : '') + '" onclick="STATE.admOrderGame=\'all\';renderAdminCenter()">Все</div>' +
+      curGames.map(g => '<div class="cat ' + (gFilter === g.id ? 'on' : '') + '" onclick="STATE.admOrderGame=\'' + g.id + '\';renderAdminCenter()">' + g.n + '</div>').join('') + '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#111114;border:1px solid #292932;border-radius:10px;padding:8px;text-align:center">' +
+      '<div><div style="font-size:10px;color:#a1a1aa">Рейтинг раздела</div><b style="font-size:12.5px;color:#fbbf24">⭐ ' + avgStar + ' (' + revs.length + ')</b></div>' +
+      '<div><div style="font-size:10px;color:#a1a1aa">Заказов сегодня</div><b style="font-size:12.5px">' + todayOrds.length + ' шт.</b></div>' +
+      '<div><div style="font-size:10px;color:#a1a1aa">Чек за день</div><b style="font-size:12px;color:#34d399">' + fmtMoney(grossDay) + ' / ' + fmtMoney(netDay) + '</b></div></div></div>' +
+      (sortedOrds.length
+        ? sortedOrds.map(o => {
+            const done = o.status === 'done';
+            return '<div class="card" style="margin-bottom:8px;opacity:' + (done ? '.72' : '1') + ';border-color:' + (done ? '#27272f' : '#38bdf8') + '">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b>' + escHtml(o.title || 'Заказ') + '</b>' +
+              '<span class="pill" style="font-size:10px;color:' + (done ? '#4ade80' : '#fbbf24') + '">' + (done ? '✅ Закрыт' : '🔥 Активен') + (o.stars ? ' · ⭐ ' + o.stars : '') + '</span></div>' +
+              '<div style="font-size:11.5px;color:#a1a1aa;margin-bottom:6px">' + escHtml(o.info || '') + ' · <b>' + fmtMoney(o.total || 0) + '</b></div>' +
+              (!done ? '<button class="buy" style="margin:0;padding:7px;font-size:12px" onclick="completeAdminOrder(\'' + (o.id || '') + '\')">✅ Выполнено</button>' : '') + '</div>';
+          }).join('')
+        : '<div style="text-align:center;color:#71717a;padding:18px;font-size:12px">В этом разделе пока нет заказов</div>') +
+      '<div class="card" style="margin-top:8px"><b style="font-size:13px">⚙️ Управление, Бета-доступ и Партнёры</b>' +
+      '<div style="display:flex;gap:6px;margin-top:8px"><input class="inp" id="adm-grant-nick" style="margin:0;flex:1" placeholder="Ник или ID игрока"><input type="number" class="inp" id="adm-grant-amt" style="margin:0;width:95px" placeholder="Семечки"><button class="buy" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="adminQuickGrant()">Выдать</button></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">' +
+      '<button class="btn2" style="font-size:11.5px;border-color:#fbbf24;color:#fbbf24" onclick="testPartnerGiftDrop()">🧪 Тест подарка партнёрам</button>' +
+      '<button class="btn2" style="font-size:11.5px;border-color:#38bdf8;color:#7dd3fc" onclick="toggleClosedBeta()">' + (STATE.closed ? '🔒 Бета: ВКЛ' : '🔓 Бета: ВЫКЛ') + '</button></div></div>';
+  }
+  async function completeAdminOrder(oid) {
+    const d = await apiPost({ action: 'admin_done_order', oid });
+    if (d && d.ok) { if (d.adminOrders) STATE.adminOrders = d.adminOrders; renderAdminCenter(); toast('✅ Заказ закрыт!'); }
+  }
+  async function testPartnerGiftDrop() {
+    const d = await apiPost({ action: 'admin_test_partner_gift' });
+    if (d && d.ok) toast('🎁 Тестовая рассылка партнёрам запущена!');
+  }
+  async function toggleClosedBeta() {
+    const d = await apiPost({ action: 'admin_toggle_beta', closed: !STATE.closed });
+    if (d && d.ok) { STATE.closed = d.closed; renderAdminCenter(); toast(STATE.closed ? '🔒 Вход только по приглашению' : '🔓 Открыт для всех'); }
+  }
+  function openCreatorStudio() {
+    document.getElementById('adm-view-title').textContent = '🎤 Студия автора';
+    showView('admin-view');
+    document.getElementById('admin-page-body').innerHTML =
+      '<div class="card"><b style="font-size:14px;color:#38bdf8">✨ Управление коллекцией TOP SECRET</b>' +
+      '<p style="font-size:12px;color:#a1a1aa;margin:6px 0 10px">Настройте название коллекции и запустите таймер дропа на 30 минут.</p>' +
+      '<input class="inp" id="cr-col-name" placeholder="Название коллекции">' +
+      '<button class="buy" onclick="toast(\'🚀 Таймер дропа на 30 минут запущен!\')">🚀 Запустить дроп (30 мин.)</button></div>';
+  }
 
 async function buyCosm(kind, val) {
   const d = await apiPost({ action: 'cosmetic', kind, val });
@@ -3100,15 +3304,15 @@ async function openChatPage(fUid, fNick) {
   }).join('') : '<div style="text-align:center;color:#71717a;font-size:12px;margin:auto">Напишите первое сообщение!</div>';
 
   body.innerHTML =
-    '<div style="background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:11px;padding:7px 10px;font-size:10px;color:#bae6fd;line-height:1.35;margin-bottom:8px">' +
-    '🔒 <b>Чаты конфиденциальны:</b> в диалоге только вы и собеседник. Сообщения нигде не архивируются, а после лимита в <b>30 сообщений</b> старые автоматически удаляются.</div>' +
+        '<div style="background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:11px;padding:7px 10px;font-size:11px;color:#bae6fd;margin-bottom:8px;line-height:1.35">' +
+    '<b>Чаты конфиденциальны:</b> в диалоге только вы и собеседник. Сообщения нигде не архивируются, а история переписки подгружается без удаления.</div>' +
     '<div id="chat-scroll" style="flex:1;overflow-y:auto;padding-right:2px;margin-bottom:8px">' + msgHtml + '</div>' +
     '<div style="display:flex;gap:5px;margin-bottom:6px">' +
-    '<label class="btn2" style="padding:9px 11px;cursor:pointer;display:flex;align-items:center">📎<input type="file" accept="image/*" style="display:none" onchange="sendChatPhoto(this,\'' + fUid + '\',\'' + fNick + '\')"></label>' +
+    '<label class="btn2" style="padding:9px 11px;cursor:pointer;display:flex;align-items:center">🖼️<input type="file" accept="image/*" style="display:none" onchange="sendChatPhoto(this,\'' + fUid + '\',\'' + escHtml(fNick) + '\')"></label>' +
     '<input class="inp" id="ch-txt" style="margin:0" placeholder="Сообщение...">' +
-    '<button class="buy" style="width:auto;margin:0;padding:9px 14px" onclick="sendChat(\'' + fUid + '\',\'' + fNick + '\')">→</button></div>' +
-    '<div style="display:flex;gap:6px"><input type="number" class="inp" id="gift-amt" style="margin:0;padding:8px;font-size:12px" placeholder="Подарок семечек" value="20" min="5">' +
-    '<button class="btn2" style="white-space:nowrap" onclick="giftSeeds(\'' + fNick + '\')">🌻 Подарить</button></div>';
+    '<button class="buy" style="width:auto;margin:0;padding:9px 14px" onclick="sendChat(\'' + fUid + '\',\'' + escHtml(fNick) + '\')">→</button></div>' +
+    '<div style="display:flex;gap:6px"><input type="number" class="inp" id="gift-amt" style="margin:0;padding:8px" placeholder="Подарить семечки 🌻">' +
+    '<button class="btn2" style="white-space:nowrap" onclick="giftSeeds(\'' + fNick + '\')">🎁 Подарить</button></div>';
 
   const sc = document.getElementById('chat-scroll');
   if (sc) sc.scrollTop = sc.scrollHeight;
