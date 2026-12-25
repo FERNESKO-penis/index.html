@@ -2949,6 +2949,7 @@ function openFpassPreview(day, track) {
   const p = STATE.profile || {};
   const cfg = (STATE.fpassDays || new Array()).find(x => x.day === day) || {};
       const isPrem = track === 'prem';
+    const isPrem = track === 'prem';
     const defFree = day === 20 ? '+250 семечек (бонус)' : (day === 19 ? 'Новая коллекция одежды' : (day === 15 ? 'Мойка с питомцем' : (day % 2 === 1 ? '+' + (40 + day * 5) + ' семечек' : '+1 кейс')));
     const defPrem = day === 20 ? '+500 семечек (VIP бонус)' : (day === 19 ? 'Элитная коллекция + Комната' : (day === 15 ? 'Новый питомец' : (day % 2 === 0 ? '+' + (100 + day * 10) + ' семечек' : 'Редкий кейс')));
     const title = isPrem ? (cfg.premName || defPrem) : (cfg.freeName || defFree);
