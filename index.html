@@ -147,10 +147,10 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
 
   <div class="main">
     <div id="home-view" class="view-anim" style="display:flex;flex-direction:column;height:100%;overflow:hidden">
-      <div class="hero">
-        <h1 id="t-hero-h">Быстро, безопасно, надёжно</h1>
-        <p id="t-hero-p">Не веришь? А ты попробуй, а потом говори!</p>
-      </div>
+                  <div class="hero">
+        <h1 id="t-hero-h">По-настоящему игровой магазин!</h1>
+        <p id="t-hero-p">Быстро, безопасно, надёжно — не веришь? Попробуй сам, а потом говори!</p>
+                  </div>
       <div class="pl-card">
         <div style="display:flex;align-items:center;gap:10px;min-width:0">
           <img src="AVATARKA.jpeg" style="width:40px;height:40px;border-radius:11px;background:#222229;border:1px solid #32323d;object-fit:cover;flex-shrink:0">
@@ -166,7 +166,7 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
       </div>
 
       <div class="sec-lbl" id="t-sel-game">ВЫБЕРИТЕ ИГРУ</div>
-      <div class="glist" id="games"></div>
+            <div id="home-games-scroll"><div class="glist" id="games"></div></div>
 
       <div class="bot-dock">
         <div class="sec-btn" onclick="openSecret()">
@@ -222,11 +222,10 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
           <button class="add" id="seed-plus-btn" style="width:22px;height:22px;font-size:14px;border-radius:6px" onclick="openSeedShop()">+</button>
         </div>
       </div>
-      <div class="tabs" id="arc-tabs">
-                <div class="tab" onclick="switchArcTab('pet',this)">🐾 Питомец</div>
-        <div class="tab on" onclick="switchArcTab('games',this)">🎮 Игры</div>
-        <div class="tab" onclick="setArcTab('top',this)">🏆 Топ</div>
-      </div>
+          <div class="tabs" id="arc-tabs">
+      <div class="tab on" onclick="switchArcTab('games',this)">🎮 Игры</div>
+      <div class="tab" onclick="switchArcTab('top',this)">🏆 Топ</div>
+          </div>
       <div id="arc-body" style="flex:1;display:flex;flex-direction:column;overflow-y:auto"></div>
         </div>
 
@@ -236,14 +235,15 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
                 <div class="top-title" style="font-size:15px;font-weight:900" id="t-cab-hdr">👤 Личный кабинет</div>
         <div id="prof-bal2" style="font-size:13px;font-weight:800;color:#facc15">🌻 0</div>
       </div>
-      <div class="tabs" id="prof-tabs">
-        <div class="tab on" onclick="setProfTab('main',this)">Профиль</div>
-        <div class="tab" onclick="setProfTab('friends',this)">👥 Друзья</div>
-        <div class="tab" onclick="setProfTab('wardrobe',this)">🧥 Гардероб</div>
-        <div class="tab" onclick="setProfTab('market',this)">🏪 Рынок</div>
-        <div class="tab" onclick="setProfTab('refs',this)">🤝 Рефы</div>
-        <div class="tab" onclick="setProfTab('orders',this)">📦 Заказы</div>
-      </div>
+          <div class="tabs" id="prof-tabs">
+      <div class="tab on" onclick="setProfTab('main',this)">Профиль</div>
+      <div class="tab" onclick="setProfTab('friends',this)">👥 Друзья</div>
+      <div class="tab" onclick="setProfTab('pet',this)">🐾 Питомец</div>
+      <div class="tab" onclick="setProfTab('wardrobe',this)">👕 Гардероб</div>
+      <div class="tab" onclick="setProfTab('market',this)">🏪 Рынок</div>
+      <div class="tab" onclick="setProfTab('refs',this)">🤝 Рефы</div>
+      <div class="tab" onclick="setProfTab('orders',this)">📦 Покупки</div>
+          </div>
       <div class="scroll" id="prof-body"></div>
     </div>
 
@@ -266,6 +266,15 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
     </div>
   </div>
 </div>
+
+    <div id="admin-view" class="view-anim" style="display:none;flex-direction:column;height:100%;overflow:hidden">
+    <div class="top-bar">
+      <button class="back-b" onclick="openProfile()">← В профиль</button>
+      <div class="top-title" style="font-size:15px;font-weight:900" id="adm-view-title">👑 Центр управления</div>
+      <div style="width:74px"></div>
+    </div>
+    <div class="scroll" id="admin-page-body"></div>
+  </div>
 
 <div class="modal" id="cart-modal" onclick="if(event.target===this)closeCart()"><div class="sheet" id="cart-body"></div></div>
 <div class="modal center" id="auth-modal"><div class="sheet" id="auth-body"></div></div>
@@ -304,35 +313,71 @@ const STATE = {
   top10: new Array(), raffle: null, profile: null,
   cart: {}, promo: null, game: 'stars', cat: 'all', revGame: 'all', revBack: 'home',
     arcTab: 'games', profTab: 'main', profStyleMode: false, styleDirty: false, activeCaseId: null, calcVal: 100, steamCur: 'RUB', starsTab: 'st',
-  petRoom: 'hall', tapPetMode: true, pvpRoomId: '', pvpTimer: null
+  petRoom: 'hall', tapPetMode: true, pvpRoomId: '', pvpTimer: null,
+  soundOn: true, giftSel: { bear: 1 }, giftAnon: false, giftMsg: '', profOrderGame: 'all', admOrderTab: 'manual', admOrderGame: 'null
 };
 
+  petRoom: 'hall', tapPetMode: true, pvpRoomId: '', pvpTimer: null,
+  soundOn: true, giftSel: { bear: 1 }, giftAnon: false, giftMsg: '', profOrderGame: 'all', admOrderTab: 'manual', admOrderGame: 'all'
+};
+
+const TG_BASE_GIFTS = [
+  { id: 'bear', ico: '🧸', n: 'Мишка', stars: 15, p: 29, desc: 'Классический плюшевый мишка Telegram (конвертируется в звёзды).' },
+  { id: 'heart', ico: '💝', n: 'Сердце', stars: 15, p: 29, desc: 'Праздничное сердце с бантом для близких и друзей.' },
+  { id: 'gift', ico: '🎁', n: 'Подарок', stars: 25, p: 49, desc: 'Яркая подарочная коробка с сюрпризом внутри.' },
+  { id: 'rose', ico: '🌹', n: 'Роза', stars: 25, p: 49, desc: 'Фирменная алая роза в стиле Fernesko Club.' },
+  { id: 'cake', ico: '🎂', n: 'Торт', stars: 50, p: 95, desc: 'Праздничный торт со свечами для особого повода.' },
+  { id: 'bouquet', ico: '💐', n: 'Букет', stars: 50, p: 95, desc: 'Большой праздничный букет цветов.' },
+  { id: 'rocket', ico: '🚀', n: 'Ракета', stars: 50, p: 95, desc: 'Космическая ракета на удачу и взлёт.' },
+  { id: 'champagne', ico: '🍾', n: 'Шампанское', stars: 50, p: 95, desc: 'Праздничное шампанское для громких побед.' },
+  { id: 'cup', ico: '🏆', n: 'Кубок', stars: 100, p: 185, desc: 'Золотой чемпионский кубок для лучшего игрока.' },
+  { id: 'ring', ico: '💍', n: 'Кольцо', stars: 100, p: 185, desc: 'Кольцо с драгоценным камнем.' },
+  { id: 'diamond', ico: '💎', n: 'Бриллиант', stars: 100, p: 185, desc: 'Сияющий бриллиант высшей пробы.' }
+];
+const TG_LIMITED_GIFTS = [
+  { id: 'angel_bear', ico: '👼🧸', n: 'Ангел-Мишка (Лимитка)', stars: 50, p: 99, left: 4820, desc: 'Сезонный лимитированный мишка Telegram.' }
+];
+
 const BASE_GAMES = [
-  { id: 'stars', n: '⭐ Telegram Stars & Premium', d: 'Звёзды и подписка на любой аккаунт', bg: 'linear-gradient(135deg,#2a2314,#18181d)', bd: '#57461f', cats: new Array() },
-  { id: 'steam', n: '🎮 Steam Пополнение', d: 'Автопополнение по логину (₽, ₸, ₴, $)', bg: 'linear-gradient(135deg,#152436,#18181d)', bd: '#264469', cats: new Array() },
-  { id: 'so2', n: '🔥 Standoff 2', d: 'Голда, Gold Pass, уровни и Dice', bg: 'linear-gradient(135deg,#291e16,#18181d)', bd: '#4f3924', cats: [{ id: 'gold', n: 'Голда' }, { id: 'pass', n: 'Gold Pass' }, { id: 'lvl', n: 'Уровни / Dice' }] },
-  { id: 'br', n: '🐻 Black Russia', d: 'Донат Black Coins (X2)', bg: 'linear-gradient(135deg,#26161c,#18181d)', bd: '#4a2331', cats: [{ id: 'bc', n: 'Black Coins' }] }
+  { id: 'stars', n: '⭐ Telegram Stars & Premium', d: 'Звёзды, подарки и подписка по @username', bg: 'linear-gradient(135deg,#2a2314,#18181d)', bd: '#57461f', cats: new Array() },
+  { id: 'steam', n: '🎮 Steam Пополнение', d: 'Автопополнение по логину (₽, ₸, $, ₴)', bg: 'linear-gradient(135deg,#152436,#18181d)', bd: '#264469', cats: new Array() },
+  { id: 'pubg', n: '🔫 PUBG Mobile', d: 'UC по Player ID за 5 секунд', bg: 'linear-gradient(135deg,#2c2214,#18181d)', bd: '#6b4f1d', cats: [{ id: 'uc', n: 'UC по ID' }] },
+  { id: 'brawl', n: '💎 Brawl Stars', d: 'Гемы и Brawl Pass по тегу игрока (#...)', bg: 'linear-gradient(135deg,#1d1b36,#18181d)', bd: '#4338ca', cats: [{ id: 'gems', n: 'Гемы' }, { id: 'bpass', n: 'Brawl Pass' }] },
+  { id: 'genshin', n: '✨ Genshin Impact / Honkai', d: 'Кристаллы и Сущности по UID и серверу', bg: 'linear-gradient(135deg,#281a36,#18181d)', bd: '#6b21a8', cats: [{ id: 'crystals', n: 'Кристаллы' }, { id: 'moon', n: 'Луна / Пропуск' }] },
+  { id: 'roblox', n: '🧱 Roblox', d: 'Подарочные коды Robux моментально', bg: 'linear-gradient(135deg,#2b1919,#18181d)', bd: '#7f1d1d', cats: [{ id: 'robux', n: 'Коды Robux' }] },
+  { id: 'so2', n: '🔥 Standoff 2', d: 'Gold, Gold Pass, уровни и другое', bg: 'linear-gradient(135deg,#291e10,#18181d)', bd: '#4f3924', cats: [{ id: 'gold', n: 'Gold' }, { id: 'pass', n: 'Gold Pass' }, { id: 'lvl', n: 'Уровни' }, { id: 'other', n: 'Другое' }] },
+  { id: 'br', n: '🐻 Black Russia', d: 'Донат Black Coins', bg: 'linear-gradient(135deg,#26161c,#18181d)', bd: '#4a2331', cats: [{ id: 'bc', n: 'Black Coins' }] }
 ];
 
 const BASE_ITEMS = [
+  { id: 'pubg_60', g: 'pubg', c: 'uc', n: '60 UC (по ID)', p: 95, img: '' },
+  { id: 'pubg_325', g: 'pubg', c: 'uc', n: '325 UC (по ID)', p: 469, img: '' },
+  { id: 'pubg_660', g: 'pubg', c: 'uc', n: '660 UC (по ID)', p: 929, img: '' },
+  { id: 'bs_30', g: 'brawl', c: 'gems', n: '30 Гемов (по тегу)', p: 199, img: '' },
+  { id: 'bs_80', g: 'brawl', c: 'gems', n: '80 Гемов (по тегу)', p: 489, img: '' },
+  { id: 'bs_bp', g: 'brawl', c: 'bpass', n: 'Brawl Pass Plus (по тегу)', p: 990, img: '' },
+  { id: 'gi_moon', g: 'genshin', c: 'moon', n: 'Благословение Полой Луны (UID)', p: 449, img: '' },
+  { id: 'gi_300', g: 'genshin', c: 'crystals', n: '300 + 30 Кристаллов (UID)', p: 449, img: '' },
+  { id: 'rbx_400', g: 'roblox', c: 'robux', n: '400 Robux (Цифровой код)', p: 499, img: '' },
+  { id: 'rbx_800', g: 'roblox', c: 'robux', n: '800 Robux (Цифровой код)', p: 969, img: '' },
   { id: 'so2_100', g: 'so2', c: 'gold', n: '100 Голды (по ID)', p: 139, img: '100GOLD67.png' },
   { id: 'so2_1000', g: 'so2', c: 'gold', n: '1000 Голды (по ID)', p: 1290, img: '1000GOLD67.png' },
   { id: 'so2_3000', g: 'so2', c: 'gold', n: '3000 Голды (по ID)', p: 3790, img: '3000GOLD67.png' },
   { id: 'so2_gp', g: 'so2', c: 'pass', n: 'Gold Pass (активация)', p: 890, img: 'GP67.png' },
   { id: 'so2_gp10', g: 'so2', c: 'pass', n: 'Gold Pass + 10 Уровней', p: 1690, img: 'GP+10LVL67.png' },
   { id: 'so2_gp45', g: 'so2', c: 'pass', n: 'Gold Pass + 45 Уровней', p: 4490, img: 'GP45LVL67.png' },
-  { id: 'so2_bndl', g: 'so2', c: 'pass', n: 'БАНДЛ GP + 45 LVL + 200 DICE', p: 9999, img: 'BANDL_GP_200DICE_LVL.png' },
+  { id: 'so2_bndl', g: 'so2', c: 'other', n: 'БАНДЛ GP + 45 LVL + 200 DICE', p: 9999, img: 'BANDL_GP+200DICE_LVL.png' },
   { id: 'so2_1lvl', g: 'so2', c: 'lvl', n: '+1 Уровень Battle Pass', p: 99, img: '1lvl67.png' },
   { id: 'so2_10lvl', g: 'so2', c: 'lvl', n: '+10 Уровней Battle Pass', p: 890, img: '10lvl67.png' },
   { id: 'so2_20lvl', g: 'so2', c: 'lvl', n: '+20 Уровней Battle Pass', p: 1690, img: '20lvl.png' },
   { id: 'so2_45lvl', g: 'so2', c: 'lvl', n: '+45 Уровней Battle Pass', p: 3690, img: '45LVL67.png' },
-  { id: 'so2_10d', g: 'so2', c: 'lvl', n: '10 Dice (Кубики)', p: 290, img: '10DICE67.png' },
-  { id: 'so2_30d', g: 'so2', c: 'lvl', n: '30 Dice (Кубики)', p: 790, img: '30DICE67.png' },
-  { id: 'so2_75d', g: 'so2', c: 'lvl', n: '75 Dice (Кубики)', p: 1890, img: '75DICE67.png' },
-  { id: 'so2_115d', g: 'so2', c: 'lvl', n: '115 Dice (Кубики)', p: 2790, img: '115DICE67.png' },
-  { id: 'so2_200d', g: 'so2', c: 'lvl', n: '200 Dice (Кубики)', p: 4690, img: '200DICE67.png' },
-  { id: 'br_500', g: 'br', c: 'bc', n: '500 Black Coins (1000 в X2)', p: 490, img: 'BLACKRUSSIA.png' },
-  { id: 'br_1000', g: 'br', c: 'bc', n: '1000 Black Coins (2000 в X2)', p: 950, img: 'BLACKRUSSIA.png' },
+  { id: 'so2_10d', g: 'so2', c: 'other', n: '10 Dice (Кубики)', p: 290, img: '10DICE67.png' },
+  { id: 'so2_30d', g: 'so2', c: 'other', n: '30 Dice (Кубики)', p: 790, img: '30DICE67.png' },
+  { id: 'so2_75d', g: 'so2', c: 'other', n: '75 Dice (Кубики)', p: 1890, img: '75DICE67.png' },
+  { id: 'so2_115d', g: 'so2', c: 'other', n: '115 Dice (Кубики)', p: 2790, img: '115DICE67.png' },
+  { id: 'so2_200d', g: 'so2', c: 'other', n: '200 Dice (Кубики)', p: 4690, img: '200DICE67.png' },
+  { id: 'br_500', g: 'br', c: 'bc', n: '500 Black Coins', p: 490, img: 'BLACKRUSSIA.png' },
+  { id: 'br_1000', g: 'br', c: 'bc', n: '1000 Black Coins', p: 950, img: 'BLACKRUSSIA.png' },
   { id: 'pr_3m', g: 'stars', c: 'pr', n: 'Telegram Premium 3 мес.', p: 1190, e: '👑' },
   { id: 'pr_6m', g: 'stars', c: 'pr', n: 'Telegram Premium 6 мес.', p: 1690, e: '👑' },
   { id: 'pr_12m', g: 'stars', c: 'pr', n: 'Telegram Premium 12 мес.', p: 2990, e: '💎' }
@@ -364,10 +409,38 @@ function isParentLocked() {
   return Boolean(localStorage.getItem('f_parent_pin'));
 }
 
-function checkParentLock() {
-  if (!isParentLocked()) return true;
-  toast('🔒 Включён родительский контроль! Разблокируйте в Профиле.');
-  return false;
+const SOUND_FILES = { click: '', coin: '', card: '', spin: '', win: '', boom: '' };
+function playSfx(type = 'click') {
+  if (!STATE.soundOn) return;
+  try {
+    if (SOUND_FILES[type]) {
+      const a = new Audio(imgSrc(SOUND_FILES[type]));
+      a.volume = 0.65;
+      a.play().catch(() => {});
+      return;
+    }
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!window._ac) window._ac = new Ctx();
+    const ctx = window._ac;
+    if (ctx.state === 'suspended') ctx.resume();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    const now = ctx.currentTime;
+    if (type === 'coin' || type === 'win') {
+      o.type = 'sine'; o.frequency.setValueAtTime(660, now); o.frequency.exponentialRampToValueAtTime(990, now + 0.12);
+      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      o.start(now); o.stop(now + 0.16);
+    } else if (type === 'boom') {
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(140, now); o.frequency.exponentialRampToValueAtTime(38, now + 0.25);
+      g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      o.start(now); o.stop(now + 0.26);
+    } else {
+      o.type = 'triangle'; o.frequency.setValueAtTime(type === 'card' ? 420 : 520, now);
+      g.gain.setValueAtTime(0.05, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      o.start(now); o.stop(now + 0.06);
+    }
+  } catch (e) {}
 }
 
 function openSosModal() {
@@ -375,24 +448,25 @@ function openSosModal() {
   m.classList.add('open');
   document.getElementById('info-body').innerHTML =
     '<div style="text-align:center">' +
-    '<div style="font-size:34px;margin-bottom:6px">🆘</div>' +
-    '<h3 style="font-size:16px;font-weight:900;margin-bottom:8px">Служба поддержки и баг-репорт</h3>' +
-    '<p style="font-size:12px;color:#d4d4d8;line-height:1.45;margin-bottom:10px">Наш специалист всегда на связи и готов помочь с любым вопросом по заказам. Если вы заметили ошибку или баг интерфейса — сразу напишите в поддержку, мы исправим её к новому сезону!</p>' +
-    '<div class="pill" style="margin-bottom:14px;color:#38bdf8;font-size:13px">@fernesko_support</div>' +
+    '<h3 style="font-size:15px;font-weight:900;margin-bottom:6px">Служба поддержки и баг-репорт</h3>' +
+    '<p style="font-size:11.5px;color:#d4d4d8;line-height:1.45;margin-bottom:10px">Наш специалист всегда на связи и готов помочь с любым вопросом по заказам. Если вы заметили ошибку или баг интерфейса — сразу напишите в поддержку, мы исправим её как можно быстрее!</p>' +
+    '<div class="pill" style="margin-bottom:12px;font-size:12.5px;color:#38bdf8">@fernesko_support</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-    '<button class="btn-red-soft" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">← Назад</button>' +
-    '<a class="btn-grn-soft" href="https://' + 't.me/fernesko_support" target="_blank">Перейти →</a></div></div>';
+    '<button class="btn2" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">Назад</button>' +
+    '<a class="btn-grn-soft" href="https://t.me" target="_blank">Перейти ↗</a></div></div>';
 }
 
 function openSafetyModal() {
   const m = document.getElementById('info-modal');
   m.classList.add('open');
   document.getElementById('info-body').innerHTML =
-    '<h3 style="font-size:16px;font-weight:900;margin-bottom:8px">📖 Справочник и безопасность</h3>' +
+    '<h3 style="font-size:16px;font-weight:900;margin-bottom:8px">📖 Справочник и конфиденциальность</h3>' +
     '<div style="font-size:12px;color:#d4d4d8;line-height:1.5;display:flex;flex-direction:column;gap:8px;margin-bottom:12px">' +
-    '<div>🎮 <b>Развлекательный характер:</b> все мини-игры, кейсы, питомец и внутриигровая валюта созданы исключительно для развлечения и бонусов внутри сервиса.</div>' +
-    '<div>🔒 <b>Конфиденциальность переписок:</b> в личных чатах участвуете только вы и ваш собеседник. Сообщения нигде не архивируются, а при достижении лимита в <b>30 сообщений</b> старые автоматически удаляются с каждым новым.</div>' +
-    '<div>🛡️ <b>Родительский контроль:</b> вы можете защитить покупки, корзину и переводы 4-значным PIN-кодом, чтобы ребёнок мог безопасно играть с питомцем.</div></div>' +
+    '<div><b>🎮 Игровая экосистема:</b> все мини-игры, кейсы, питомец и внутриигровая валюта (семечки) созданы для развлечения и бонусов внутри сервиса.</div>' +
+    '<div><b>🔒 Безопасность аккаунтов:</b> мы никогда не запрашиваем пароли или коды от ваших игровых аккаунтов — все пополнения проводятся строго по ID, тегу или логину через защищённые шлюзы.</div>' +
+    '<div><b>💬 Конфиденциальность переписок:</b> личные чаты и переписки в Сквадах доступны только их участникам, а история диалогов удобно подгружается без потери старых сообщений.</div>' +
+    '<div><b>🛡️ Родительский контроль:</b> вы можете защитить покупки, корзину и переводы 4-значным PIN-кодом, чтобы ребёнок мог безопасно играть с питомцем и в мини-игры.</div>' +
+    '</div>' +
     '<button class="btn2" style="width:100%" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\')">Понятно</button>';
 }
 
@@ -440,9 +514,18 @@ method: 'POST',
 headers: { 'Content-Type': 'application/json', 'X-Tg-Init': init },
 body: JSON.stringify({ ...payload, uid: u.id, initData: init })
 });
-const d = await r.json();
-if (d && d.banned) showBanModal(d.ban);
-return d;
+  const d = await r.json();
+  if (d && d.banned) showBanModal(d.ban);
+  if (d && d.closedBeta && String(u.id) !== String(ADMIN_ID)) {
+    const m = document.getElementById('ban-modal');
+    m.classList.add('open');
+    document.getElementById('ban-body').innerHTML =
+      '<div style="text-align:center"><div style="font-size:36px;margin-bottom:6px">🔒</div>' +
+      '<h3 style="font-size:17px;font-weight:900;margin-bottom:6px">Закрытый доступ</h3>' +
+      '<p style="font-size:12px;color:#d4d4d8;line-height:1.45;margin-bottom:10px">Сервис <b>Fernesko Club</b> находится на закрытом тестировании. Вход доступен только по приглашению владельца.</p>' +
+      '<div class="pill" style="font-size:12px;color:#38bdf8">Ваш ID: ' + u.id + '</div></div>';
+  }
+  return d;
 }
 function showBanModal(ban) {
 const m = document.getElementById('ban-modal');
@@ -495,7 +578,7 @@ function fmtMoney(rub) {
 
 const I18N = {
   ru: {
-        heroH: 'По-настоящему игровой магазин!', heroP: 'Быстро, безопасно, надёжно — не веришь? А ты попробуй, а потом говори!',
+            heroH: 'По-настоящему игровой магазин!', heroP: 'Быстро, безопасно, надёжно — не веришь? Попробуй сам, а потом говори!',
     selGame: 'ВЫБЕРИТЕ ИГРУ', rev: 'Отзывы', games: 'Игры', gamesSub: 'То, чего нет в других магазинах!',
     back: '← Назад', toProf: '← В профиль', toGames: '← К играм',
     secClosed: 'Закрыто для обычных пользователей', secOpen: 'Раздел открыт для всех!',
@@ -505,11 +588,11 @@ const I18N = {
     fpOpen: 'Открыть пропуск →', fpBuy: 'Купить 99 ₽ (F-PASS + VIP)', fpTasks: '📋 Ежедневные задания (7 из 30 · до 800 XP/день):',
     btnParent: '🛡️ Род. контр.', btnApk: '📲 Скачать APK', btnSafe: '📖 Справочник',
     frTitle: '👥 Друзья и чаты', frPh: 'Ник друга для добавления', frAdd: '+ Добавить', frChat: '💬 Чат',
-    cartTitle: '🛒 Оформление заказа', cartPay: 'Оформить и оплатить', cartTotal: 'Итого к оплате:',
+        cartTitle: '🛒 Оформление заказа', cartPay: 'Оплатить', cartTotal: 'Итого к оплате:',
         profTop: '👤 Профиль', noOrds: 'Заказов пока нет', wardEmpty: 'Каталог гардероба скоро откроется!', mktEmpty: 'На P2P-рынке пока нет активных лотов', affTitle: '🤝 Партнёрская программа', myTitles: '🏷 Мои титулы', saveStyleBtn: '💾 Сохранить',
   },
   en: {
-        heroH: 'A truly gaming store!', heroP: 'Fast, safe, reliable — don’t believe it? Try it first, then talk!',
+            heroH: 'A truly gaming store!', heroP: 'Fast, safe, reliable — don\'t believe it? Try it yourself, then talk!',
     selGame: 'CHOOSE A GAME', rev: 'Reviews', games: 'Games', gamesSub: 'Features no other store has!',
     back: '← Back', toProf: '← To Profile', toGames: '← To Games',
     secClosed: 'Closed for regular users', secOpen: 'Open for everyone!',
@@ -555,8 +638,9 @@ async function init() {
     const r = await fetch(API + '/?data=1&uid=' + encodeURIComponent(u.id) + '&init=' + encodeURIComponent(initStr), {
       headers: { 'X-Tg-Init': initStr }
     });
-    const d = await r.json();
+        const d = await r.json();
     Object.assign(STATE, d);
+    STATE.giftAnon = localStorage.getItem('f_gift_anon') === '1';
     if (STATE.profile && STATE.profile.cart) STATE.cart = STATE.profile.cart;
   } catch (e) {}
 
@@ -564,6 +648,16 @@ async function init() {
   drawGames();
   renderSnow();
 
+  if (STATE.closed && !STATE.betaAllowed && String(u.id) !== String(ADMIN_ID)) {
+    const m = document.getElementById('ban-modal');
+    m.classList.add('open');
+    document.getElementById('ban-body').innerHTML =
+      '<div style="text-align:center"><div style="font-size:36px;margin-bottom:6px">🔒</div>' +
+      '<h3 style="font-size:17px;font-weight:900;margin-bottom:6px">Закрытый доступ</h3>' +
+      '<p style="font-size:12px;color:#d4d4d8;line-height:1.45;margin-bottom:10px">Сервис <b>Fernesko Club</b> находится на закрытом тестировании. Вход доступен только по приглашению владельца.</p>' +
+      '<div class="pill" style="font-size:12px;color:#38bdf8">Ваш ID: ' + u.id + '</div></div>';
+    return;
+  }
   if (STATE.profile && STATE.profile.ban && (STATE.profile.ban.until === 0 || STATE.profile.ban.until > Date.now())) {
     showBanModal(STATE.profile.ban);
     return;
@@ -580,7 +674,7 @@ function openAuthModal() {
     '<button class="btn2" style="padding:4px 9px" onclick="document.getElementById(\'auth-modal\').classList.remove(\'open\')">✕</button></div>' +
     '<p style="font-size:12px;color:#d4d4d8;line-height:1.35;margin-bottom:8px">Ник ставится <b style="color:#fbbf24">один раз и навсегда</b>. Профиль жёстко привязан к вашему Telegram ID.</p>' +
     '<input class="inp" id="auth-nick" placeholder="Ваш никнейм (3-16 символов)" maxlength="16">' +
-    '<input class="inp" id="auth-ref" placeholder="Ник пригласившего друга (необязательно)">' +
+        '<input class="inp" id="auth-ref" value="' + escHtml(STATE.autoRefNick || '') + '" placeholder="Ник пригласившего друга (необязательно)">' +
     '<div style="font-size:11px;color:#a1a1aa;margin-bottom:6px">Стартовый питомец:</div>' +
     '<div style="display:flex;gap:5px;margin-bottom:10px">' +
     '<label class="pill" style="flex:1;justify-content:center;cursor:pointer;white-space:nowrap;font-size:11px;padding:6px 4px"><input type="radio" name="apet" value="hamster" checked> 🐹 Хомяк</label>' +
@@ -720,10 +814,10 @@ function detectPngColors(urls) {
   const drift = document.getElementById('snow-drift');
   const box1 = document.getElementById('snow-box');
   const box2 = document.getElementById('snow-front');
-  const onHome = document.getElementById('home-view').style.display !== 'none';
-  const onProf = document.getElementById('prof-view').style.display === 'flex' && STATE.profTab === 'main' && !STATE.profStyleMode;
+    const onHome = document.getElementById('home-view').style.display !== 'none';
+  const onProf = document.getElementById('prof-view').style.display === 'flex';
   const show = STATE.snowOn && !STATE.snowUserOff && (onHome || onProf);
-  if (pile) pile.style.opacity = show ? '0.88' : '0';
+  if (pile) pile.style.opacity = show ? '0.92' : '0';
   if (drift) drift.style.opacity = show ? '1' : '0';
   if (box1) box1.style.display = show ? 'block' : 'none';
   if (box2) box2.style.display = show ? 'block' : 'none';
@@ -773,7 +867,8 @@ async function renderSnow() {
       const H = pile.height = 86;
     const ctx = pile.getContext('2d');
     const bins = Math.ceil(W / 6);
-    const heights = new Float32Array(bins);
+      const heights = new Float32Array(bins);
+  for (let i = 0; i < bins; i++) heights[i] = 7 + Math.sin(i * 0.25) * 2.5;
     snowStartTs = Date.now();
     updateSnowVisibility();
     drift.style.color = 'rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.78)';
@@ -813,7 +908,7 @@ async function renderSnow() {
 }
 
 function showView(id) {
-  ['home-view', 'cat-view', 'rev-view', 'arc-view', 'prof-view', 'fpass-view', 'chat-view'].forEach(v => {
+    ['home-view', 'cat-view', 'rev-view', 'arc-view', 'prof-view', 'fpass-view', 'chat-view', 'admin-view'].forEach(v => {
     const el = document.getElementById(v);
     if (el) el.style.display = v === id ? 'flex' : 'none';
   });
