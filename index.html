@@ -3687,6 +3687,11 @@ async function buySeedPack(packId, amt, rub) {
   if (!checkParentLock()) return;
   const d = await apiPost({ action: 'buy_seeds', packId, amt, rub });
   if (!d.ok) return toast('❌ ' + (d.err || 'Оплата семечек временно в демо-режиме'));
+  if (d.payUrl) {
+    if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openLink) Telegram.WebApp.openLink(d.payUrl);
+    else window.location.href = d.payUrl;
+    return;
+  }
   if (d.profile) STATE.profile = d.profile;
   document.getElementById('info-modal').classList.remove('open');
   syncUI();
