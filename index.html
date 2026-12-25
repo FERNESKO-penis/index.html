@@ -1667,38 +1667,21 @@ async function petAct(sub, extra = {}) {
   const d = await apiPost({ action: 'pet', sub, ...extra });
   if (!d.ok) return toast('❌ ' + d.err);
   STATE.profile = d.profile;
-  syncUI();
-  drawArcade();
-}
-function drawArcade() {
-  const p = STATE.profile;
-  if (!p) return;
-  document.getElementById('arc-bal').innerHTML = curHtml(13) + ' ' + Math.floor(p.seeds || 0);
-  const b = document.getElementById('arc-body');
-  const open = canPlayGames();
-  const lockBanner = open ? '' : '<div style="background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);border-radius:12px;padding:8px 10px;font-size:11px;color:#fbbf24;margin-bottom:8px;text-align:center">🔒 <b>Режим витрины:</b> сезон игр скоро откроется!</div>';
-
-  const tabsEl = document.getElementById('arc-tabs');
-  if (tabsEl) {
-    tabsEl.style.display = STATE.activeMiniGame ? 'none' : 'flex';
-    const ts = tabsEl.querySelectorAll('.tab');
-    if (ts.length >= 3) {
-            ts.item(0).textContent = T('tabPet');
-      ts.item(1).textContent = T('tabGames');
-      ts.item(2).textContent = T('tabTop');
-    }
+      syncUI();
+    if (document.getElementById('prof-view').style.display !== 'none') drawProfile();
+    else drawArcade();
   }
 
-  if (STATE.arcTab === 'pet') {
+  function renderPetRoomHtml(p, lockBanner) {
     const pet = p.pet || {};
     const rm = STATE.petRoom || 'hall';
     const hyg = Math.round(((pet.clean ?? 100) + (pet.toilet ?? 100)) / 2);
     const stats = [
-      { ico: '🍔', v: pet.food ?? 100, n: 'Голод' },
+      { ico: '🍖', v: pet.food ?? 100, n: 'Голод' },
       { ico: '💧', v: pet.thirst ?? 100, n: 'Жажда' },
-      { ico: '🫧', v: hyg, n: 'Гигиена' },
+      { ico: '🧼', v: hyg, n: 'Гигиена' },
       { ico: '🎾', v: pet.fun ?? 100, n: 'Радость' },
-      { ico: '😴', v: pet.rest ?? 100, n: 'Бодрость' }
+      { ico: '💤', v: pet.rest ?? 100, n: 'Бодрость' }
     ].map(x =>
       '<div class="pill" style="flex:1;justify-content:center;padding:5px 2px;font-size:11px;border-color:' + (x.v < 30 ? '#ef4444' : '#2e2e36') + '" title="' + x.n + '">' + x.ico + ' <b>' + x.v + '%</b></div>'
     ).join('');
@@ -1707,36 +1690,53 @@ function drawArcade() {
     if (rm === 'kitchen') {
       const foods = STATE.petFoods || new Array();
       roomHtml = '<div style="display:flex;gap:6px;overflow-x:auto;align-items:center;height:42px">' + foods.map(f =>
-        '<button class="btn2" style="flex-shrink:0;padding:7px 10px;font-size:11px" onclick="petAct(\'feed\',{foodId:\'' + f.id + '\'})">' + (f.e || '🌻') + ' ' + f.n + ' (' + curHtml(11) + ' ' + f.p + ')</button>'
+        '<button class="btn2" style="flex-shrink:0;padding:7px 10px;font-size:11px" onclick="petAct(\'feed\',{foodId:\'' + f.id + '\'})">' + (f.e || '🍖') + ' ' + f.n + ' (' + curHtml(11) + ' ' + f.p + ')</button>'
       ).join('') + '</div>';
     } else if (rm === 'bath') {
       roomHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;height:42px">' +
-        '<button class="buy" style="margin:0;padding:8px;font-size:12px;background:#38bdf8;color:#0f172a" onclick="petAct(\'wash\')">🚿 Душ (' + curHtml(11) + ' 10)</button>' +
-        '<button class="buy" style="margin:0;padding:8px;font-size:12px;background:#a855f7;color:#fff" onclick="petAct(\'toilet\')">🚽 Туалет (Бесплатно)</button></div>';
+        '<button class="buy" style="margin:0;padding:8px;font-size:12px" onclick="petAct(\'wash\')">🧼 Душ (' + curHtml(11) + ' 10)</button>' +
+        '<button class="buy" style="margin:0;padding:8px;font-size:12px" onclick="petAct(\'toilet\')">🚽 Туалет (Бесплатно)</button></div>';
     } else if (rm === 'sleep') {
-      roomHtml = '<div style="display:flex;align-items:center;height:42px"><button class="buy" style="margin:0;padding:8px;font-size:12px;background:#6366f1;color:#fff" onclick="petAct(\'sleep\')">' + (pet.sleeping ? '☀️ Разбудить питомца' : '🌙 Уложить спать') + '</button></div>';
+      roomHtml = '<div style="display:flex;align-items:center;height:42px"><button class="buy" style="margin:0;padding:8px;font-size:12px" onclick="petAct(\'sleep\')">' + (pet.sleeping ? '☀️ Разбудить питомца' : '🌙 Уложить спать') + '</button></div>';
     } else {
       roomHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;height:42px">' +
         '<button class="btn2" style="padding:8px" onclick="petAct(\'play\')">🎾 Поиграть (' + curHtml(11) + ' 8)</button>' +
-        '<button class="btn2" style="padding:8px" onclick="openProfTabDirect(\'wardrobe\')">🧥 Гардероб и Комнаты</button></div>';
+        '<button class="btn2" style="padding:8px" onclick="setProfTab(\'wardrobe\',document.querySelectorAll(\'#prof-tabs .tab\')[3])">👕 Гардероб и Комната</button></div>';
     }
 
-    b.innerHTML = lockBanner +
+    return (lockBanner || '') +
       '<div class="full-card">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
-      '<div onclick="openRenamePet()" style="cursor:pointer;display:flex;align-items:center;gap:5px"><b>🐾 ' + (pet.name || 'Питомец') + '</b><span style="font-size:11px;color:#38bdf8">✏️</span></div>' +
+      '<div onclick="openRenamePet()" style="cursor:pointer;display:flex;align-items:center;gap:5px"><b>' + (pet.name || 'Питомец') + '</b><span style="font-size:11px;color:#38bdf8">✏️</span></div>' +
       '<span style="font-size:10px;color:#a1a1aa">Уход и гардероб</span></div>' +
       '<div style="display:flex;gap:4px;margin-bottom:4px">' + stats + '</div>' +
       renderPetStageHtml(p, false, STATE.bgPet) +
       '<div style="height:82px;display:flex;flex-direction:column;justify-content:space-between;margin-top:6px">' +
       '<div style="display:flex;gap:5px">' +
-      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'hall' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'hall\';drawArcade()">🛋 Зал</button>' +
-      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'kitchen' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'kitchen\';drawArcade()">🍳 Кухня</button>' +
-      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'bath' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'bath\';drawArcade()">🚿 Ванная</button>' +
-      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'sleep' ? 'border-color:#38bdf8;color:#38bdf8' : '') + '" onclick="STATE.petRoom=\'sleep\';drawArcade()">🛏 Спальня</button></div>' +
+      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'hall' ? 'border-color:#38bdf8;color:#38bdf8;' : '') + '" onclick="STATE.petRoom=\'hall\';drawProfile()">🏠 Зал</button>' +
+      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'kitchen' ? 'border-color:#38bdf8;color:#38bdf8;' : '') + '" onclick="STATE.petRoom=\'kitchen\';drawProfile()">🍽 Кухня</button>' +
+      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'bath' ? 'border-color:#38bdf8;color:#38bdf8;' : '') + '" onclick="STATE.petRoom=\'bath\';drawProfile()">🛁 Ванная</button>' +
+      '<button class="btn2" style="flex:1;padding:7px 4px;font-size:11px;' + (rm === 'sleep' ? 'border-color:#38bdf8;color:#38bdf8;' : '') + '" onclick="STATE.petRoom=\'sleep\';drawProfile()">🛏 Спальня</button></div>' +
       roomHtml + '</div></div>';
-    return;
   }
+
+  function drawArcade() {
+    const p = STATE.profile;
+    if (!p) return;
+    document.getElementById('arc-bal').innerHTML = curHtml(13) + ' ' + Math.floor(p.seeds || 0);
+    const b = document.getElementById('arc-body');
+    const open = canPlayGames();
+    const lockBanner = open ? '' : '<div style="background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);border-radius:12px;padding:8px 10px;font-size:11px;color:#fbbf24;margin-bottom:8px;text-align:center">🔒 <b>Режим просмотра:</b> игры откроются со стартом 1 сезона!</div>';
+
+    const tabsEl = document.getElementById('arc-tabs');
+    if (tabsEl) {
+      tabsEl.style.display = STATE.activeMiniGame ? 'none' : 'flex';
+      const ts = tabsEl.querySelectorAll('.tab');
+      if (ts.length >= 2) {
+        ts.item(0).textContent = T('tabGames');
+        ts.item(1).textContent = T('tabTop');
+      }
+    }
 
     if (STATE.arcTab === 'top') {
     const mode = STATE.topMode || 'seeds';
@@ -1761,22 +1761,24 @@ function drawArcade() {
     return;
   }
 
-  if (!STATE.activeMiniGame) {
-    const covers = STATE.gameCovers || {};
-    const catalog = [
-      { id: 'tap', n: STATE.lang === 'en' ? 'Tap Pet' : 'Тапалка', e: '👆', img: covers.tap },
-      { id: 'crash', n: 'CRASH', e: '🚀', img: covers.crash },
-      { id: 'pvp', n: STATE.lang === 'en' ? 'Durak 1v1 / 2v2' : 'Дурак 1v1 / 2v2', e: '🃏', img: covers.pvp },
-      { id: 'cases', n: STATE.lang === 'en' ? 'Cases' : 'Кейсы', e: '🎁', img: covers.cases },
-      { id: 'quiz', n: STATE.lang === 'en' ? 'Trivia Battle' : 'Баттл знатоков', e: '🧠', img: covers.quiz }
-    ];
-    b.innerHTML = lockBanner +
-          '<div class="grid">' + catalog.map(g => {
-      const media = g.img ? '<img class="cimg" src="' + imgSrc(g.img) + '">' : '<div class="emoji-box" style="font-size:34px">' + g.e + '</div>';
-      return '<div class="card" style="cursor:pointer;text-align:center" onclick="openMiniGame(\'' + g.id + '\')">' + media + '<div class="title" style="margin:0">' + g.n + '</div></div>';
-    }).join('') + '</div>';
-    return;
-  }
+      if (!STATE.activeMiniGame) {
+      const covers = STATE.gameCovers || {};
+      const catalog = [
+        ...(STATE.tapOff ? new Array() : [{ id: 'tap', n: STATE.lang === 'en' ? 'Tap Pet' : 'Тапалка', e: '🐾', img: covers.tap }]),
+        { id: 'mines', n: STATE.lang === 'en' ? 'Minesweeper' : 'Сапёр', e: '💣', img: covers.mines },
+        { id: 'blackjack', n: STATE.lang === 'en' ? 'Blackjack 21' : 'Блэкджек', e: '🃏', img: covers.blackjack },
+        { id: 'crash', n: 'CRASH', e: '🚀', img: covers.crash },
+        { id: 'pvp', n: STATE.lang === 'en' ? 'Durak 1v1 / 2v2' : 'Дурак 1v1 / 2v2', e: '🂡', img: covers.pvp },
+        { id: 'cases', n: STATE.lang === 'en' ? 'Cases' : 'Кейсы', e: '🎁', img: covers.cases },
+        { id: 'quiz', n: 'Trivia Battle', e: '🧠', img: covers.quiz }
+      ];
+      b.innerHTML = lockBanner +
+        '<div class="grid">' + catalog.map(g => {
+          const media = g.img ? '<img class="cimg" src="' + imgSrc(g.img) + '">' : '<div class="emoji-box" style="font-size:38px">' + g.e + '</div>';
+          return '<div class="card" style="cursor:pointer;text-align:center" onclick="playSfx(\'click\');openMiniGame(\'' + g.id + '\')">' + media + '<div class="title" style="margin-bottom:0">' + g.n + '</div></div>';
+        }).join('') + '</div>';
+      return;
+      }
 
   if (STATE.activeMiniGame === 'tap') {
     const pid = (p.pet && p.pet.petId) || 'hamster';
@@ -1841,7 +1843,8 @@ function drawArcade() {
     );
 
     if (!STATE.activeCaseId) {
-      b.innerHTML = lockBanner +
+            b.innerHTML = lockBanner +
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' + allList.map(cs => {
         '<div class="grid">' + allList.map(cs => {
           const pLbl = cs.id === 'daily' ? freeTxt : (cs.cur === 'rub' ? fmtMoney(cs.price) : curHtml(12) + ' ' + cs.price);
           const media = cs.img ? '<img class="cimg" src="' + imgSrc(cs.img) + '">' : '<div class="emoji-box" style="font-size:36px">🎁</div>';
