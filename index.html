@@ -20,12 +20,10 @@ button:active,.gcard:active,.dbtn:active,.sec-btn:active,.cat:active,.tab:active
 .cbtn{background:#1c1c21;border:1px solid #2e2e36;color:#fff;padding:6px 9px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;position:relative;white-space:nowrap}
 .tg-ico{background:#0284c7;border-color:#38bdf8;padding:6px 8px}
 .dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;background:#ef4444;border-radius:50%;border:2px solid #111114}
-#snow-box,#snow-front{position:fixed;inset:0;pointer-events:none;overflow:hidden}#snow-box{z-index:1}#snow-front{z-index:40}
+#snow-box{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+#snow-pile{position:fixed;left:0;right:0;bottom:0;width:100%;height:64px;pointer-events:none;z-index:26;display:none}
 .flake{position:absolute;top:-50px;opacity:.92;animation:fall0 linear infinite;will-change:transform;backface-visibility:hidden}
-@keyframes fall0{0%{transform:translate3d(-6px,0,0) rotate(0deg)}100%{transform:translate3d(10px,108vh,0) rotate(360deg)}}
-#snow-pile{position:fixed;left:0;right:0;bottom:0;width:100%;height:58px;pointer-events:none;z-index:3;opacity:0;transition:opacity .6s ease}
-#snow-drift{position:fixed;bottom:18px;left:0;right:0;text-align:center;font-size:13px;font-weight:900;letter-spacing:2.5px;color:rgba(255,255,255,.32);pointer-events:none;z-index:4;text-shadow:0 1px 8px rgba(0,0,0,.65)}
-.main{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px 14px 46px}
+@keyframes fall0{0%{transform:translate3d(-12px,0,0) rotate(0deg)}100%{transform:translate3d(26px,108vh,0) rotate(360deg)}}
 .scroll{flex:1;overflow-y:auto;padding-bottom:12px}
 .hero{flex-shrink:0;background:linear-gradient(135deg,#181c28 0%,#231626 52%,#141822 100%);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;margin-bottom:10px}
 .hero h1{font-size:16px;font-weight:900;color:#fff;margin-bottom:3px;white-space:nowrap}.hero p{font-size:11px;color:#a1a1aa}
@@ -780,127 +778,87 @@ function lockBottomSnowPos() {
 }
 window.addEventListener('load', lockBottomSnowPos);
 
-let snowRaf = null, snowStartTs = 0;
-function detectPngColors(urls) {
-  return Promise.all(urls.map(u => new Promise(res => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      try {
-        const c = document.createElement('canvas');
-        c.width = 24; c.height = 24;
-        const ctx = c.getContext('2d');
-        ctx.drawImage(img, 0, 0, 24, 24);
-        const d = ctx.getImageData(0, 0, 24, 24).data;
-        let r = 0, g = 0, b = 0, n = 0;
-        for (let i = 0; i < d.length; i += 4) {
-          if (d[i + 3] > 80) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
-        }
-        if (n > 0) res({ r: Math.round(r / n), g: Math.round(g / n), b: Math.round(b / n) });
-        else res({ r: 248, g: 250, b: 252 });
-      } catch (e) { res({ r: 248, g: 250, b: 252 }); }
-    };
-    img.onerror = () => res({ r: 248, g: 250, b: 252 });
-    img.src = imgSrc(u);
-  })));
+let _snowPileRaf = null;
+function updateSnowVisibility() {
+  const box = document.getElementById('snow-box');
+  const pile = document.getElementById('snow-pile');
+  if (!box) return;
+  const onHome = document.getElementById('home-view').style.display !== 'none';
+  const onProf = document.getElementById('prof-view').style.display !== 'none' && STATE.profTab === 'main';
+  const show = (STATE.snowOn !== false && !STATE.snowUserOff) && (onHome || onProf);
+  box.style.display = show ? 'block' : 'none';
+  if (pile) pile.style.display = (show && onProf) ? 'block' : 'none';
 }
 
-  function updateSnowVisibility() {
-  const pile = document.getElementById('snow-pile');
-  const drift = document.getElementById('snow-drift');
-  const box1 = document.getElementById('snow-box');
-  const box2 = document.getElementById('snow-front');
-    const onHome = document.getElementById('home-view').style.display !== 'none';
-  const onProf = document.getElementById('prof-view').style.display === 'flex';
-  const show = STATE.snowOn && !STATE.snowUserOff && (onHome || onProf);
-  if (pile) pile.style.opacity = show ? '0.92' : '0';
-  if (drift) drift.style.opacity = show ? '1' : '0';
-  if (box1) box1.style.display = show ? 'block' : 'none';
-  if (box2) box2.style.display = show ? 'block' : 'none';
-  }
-  
-async function renderSnow() {
-  const b1 = document.getElementById('snow-box'), b2 = document.getElementById('snow-front');
-  const pile = document.getElementById('snow-pile'), drift = document.getElementById('snow-drift');
-  b1.innerHTML = ''; b2.innerHTML = '';
-  cancelAnimationFrame(snowRaf);
-  lockBottomSnowPos();
+function renderSnow() {
+  const box = document.getElementById('snow-box');
+  if (!box) return;
+  if (_snowPileRaf) { cancelAnimationFrame(_snowPileRaf); _snowPileRaf = null; }
+  box.innerHTML = '';
+  updateSnowVisibility();
+  if (STATE.snowOn === false || STATE.snowUserOff) return;
 
-  const show = STATE.snowOn && !STATE.snowUserOff;
-  if (!show) {
-    pile.style.opacity = '0';
-    drift.style.opacity = '0';
-    return;
-  }
-
-  const imgs = (STATE.snowImgs && STATE.snowImgs.length) ? STATE.snowImgs : new Array();
-  let snowRgb = { r: 248, g: 250, b: 252 };
-  if (imgs.length) {
-    const cols = await detectPngColors(imgs);
-    if (cols.length) snowRgb = cols.at(0);
-  }
-  drift.style.color = 'rgb(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ')';
-  drift.style.textShadow = '0 0 12px rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.9), 0 0 22px rgba(255,255,255,0.75)';
-
-  for (let i = 0; i < 26; i++) {
-    const el = document.createElement(imgs.length ? 'img' : 'div');
+  const icons = (STATE.snowImgs && STATE.snowImgs.length) ? STATE.snowImgs : ['❄️', '❅', '❆'];
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 42; i++) {
+    const el = document.createElement('div');
     el.className = 'flake';
-    if (imgs.length) {
-      el.src = imgSrc(imgs.at(i % imgs.length));
-      el.style.width = (14 + (i % 4) * 4) + 'px';
+    const ico = icons[i % icons.length];
+    const sz = 11 + (i % 4) * 4;
+    if (ico && (ico.startsWith('http') || ico.startsWith('data:') || /\.(png|jpe?g|webp|gif|svg)$/i.test(ico))) {
+      el.innerHTML = '<img src="' + imgSrc(ico) + '" style="width:' + sz + 'px;height:' + sz + 'px;object-fit:contain">';
     } else {
-      el.textContent = '❄️';
-      el.style.fontSize = (12 + (i % 4) * 4) + 'px';
+      el.textContent = ico || '❄️';
+      el.style.fontSize = sz + 'px';
     }
-    el.style.left = Math.random() * 95 + '%';
-    const dur = 6 + Math.random() * 6;
-    el.style.animationDuration = dur + 's';
-    el.style.animationDelay = (-Math.random() * 8) + 's';
-    (i % 3 === 0 ? b2 : b1).appendChild(el);
+    el.style.left = ((i * 2.4) % 98) + '%';
+    el.style.animationDuration = (5.5 + (i % 7) * 0.85) + 's';
+    el.style.animationDelay = (-1 * (i * 0.37)) + 's';
+    frag.appendChild(el);
   }
+  box.appendChild(frag);
 
-    const W = pile.width = window.innerWidth;
-      const H = pile.height = 86;
-    const ctx = pile.getContext('2d');
-    const bins = Math.ceil(W / 6);
-      const heights = new Float32Array(bins);
-  for (let i = 0; i < bins; i++) heights[i] = 7 + Math.sin(i * 0.25) * 2.5;
-    snowStartTs = Date.now();
-    updateSnowVisibility();
-    drift.style.color = 'rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.78)';
-    drift.style.textShadow = '0 0 12px rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.85)';
+  const pile = document.getElementById('snow-pile');
+  if (!pile) return;
+  const ctx = pile.getContext('2d');
+  const bins = 64;
+  const heights = new Float32Array(bins);
+  let lastTs = performance.now();
 
-        let lastStep = 0;
-    const drawDriftLoop = () => {
-      const elapsed = (Date.now() - snowStartTs) / 1000;
-      const prog = Math.min(1, elapsed / 420);
-      if (prog < 1 && elapsed - lastStep >= 0.65) {
-        lastStep = elapsed;
-        const idx = Math.floor(Math.random() * bins);
-        for (let k = -6; k <= 6; k++) {
-          const j = idx + k;
-          if (j >= 0 && j < bins) {
-            heights[j] = Math.min(48, heights[j] + Math.cos((k / 7) * (Math.PI / 2)) * 0.42);
-          }
-        }
-        ctx.clearRect(0, 0, W, H);
-        const grad = ctx.createLinearGradient(0, 10, 0, H);
-        grad.addColorStop(0, 'rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0)');
-        grad.addColorStop(0.5, 'rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.22)');
-        grad.addColorStop(1, 'rgba(' + snowRgb.r + ',' + snowRgb.g + ',' + snowRgb.b + ',0.46)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(-10, H + 10);
-        for (let i = 0; i < bins; i++) {
-          ctx.lineTo(i * 6, H - heights[i]);
-        }
-        ctx.lineTo(W + 10, H + 10);
-        ctx.closePath();
-        ctx.fill();
+  const drawPile = (now) => {
+    if (STATE.snowOn === false || STATE.snowUserOff) return;
+    const dt = Math.min(0.1, (now - lastTs) / 1000);
+    lastTs = now;
+    const w = pile.width = pile.offsetWidth || 320;
+    const h = pile.height = pile.offsetHeight || 64;
+
+    if (pile.style.display !== 'none') {
+      for (let k = 0; k < 3; k++) {
+        const b = Math.floor(Math.random() * bins);
+        if (heights[b] < h * 0.62) heights[b] += dt * 4.5;
       }
-      snowRaf = requestAnimationFrame(drawDriftLoop);
-    };
-    drawDriftLoop();
+      for (let i = 1; i < bins - 1; i++) {
+        heights[i] = heights[i] * 0.94 + (heights[i - 1] + heights[i + 1]) * 0.03;
+      }
+      ctx.clearRect(0, 0, w, h);
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, 'rgba(255,255,255,0.95)');
+      grad.addColorStop(1, 'rgba(203,213,225,0.85)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let i = 0; i < bins; i++) {
+        const x = (i / (bins - 1)) * w;
+        const y = h - heights[i];
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+    }
+    _snowPileRaf = requestAnimationFrame(drawPile);
+  };
+  _snowPileRaf = requestAnimationFrame(drawPile);
 }
 
 function showView(id) {
@@ -1038,7 +996,7 @@ function liveCalcUpdate(gid, mult) {
       }
     }
     if (!list.length) {
-      const defG = TG_LIMITED_GIFTS[0] || TG_BASE_GIFTS[0];
+      const defG = TG_BASE_GIFTS.find(x => x.id === 'bear') || TG_BASE_GIFTS[0];
       list.push({ ...defG, qty: 1, sum: defG.p });
       totalRub = defG.p; totalQty = 1;
     }
@@ -1075,11 +1033,18 @@ function liveCalcUpdate(gid, mult) {
       '<button class="buy" style="margin-top:10px" onclick="document.getElementById(\'info-modal\').classList.remove(\'open\');drawItems()">Выбрать (' + fmtMoney(getGiftSelSummary().totalRub) + ')</button>';
   }
   function toggleGiftPick(id) {
-    if (!STATE.giftSel) STATE.giftSel = {};
-    STATE.giftSel[id] = STATE.giftSel[id] ? 0 : 1;
-    if (!STATE.giftSel[id]) delete STATE.giftSel[id];
-    openGiftPickerModal();
+  if (!STATE.giftSel) STATE.giftSel = {};
+  const keys = Object.keys(STATE.giftSel);
+  if (keys.length === 1 && keys[0] === 'bear' && id !== 'bear') {
+    STATE.giftSel = { [id]: 1 };
+  } else if (STATE.giftSel[id]) {
+    delete STATE.giftSel[id];
+  } else {
+    STATE.giftSel[id] = 1;
   }
+  openGiftPickerModal();
+  }
+  
   function stepGiftPick(id, d) {
     if (!STATE.giftSel) STATE.giftSel = {};
     const nxt = (STATE.giftSel[id] || 0) + d;
