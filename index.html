@@ -3736,8 +3736,6 @@ async function buySeedPack(packId, amt, rub) {
   toast('✅ Зачислено ' + amt.toLocaleString('ru-RU') + ' лепестков роз!');
 }
 
-  setInterval(()=>{const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walk.nextNode()){if(/семеч/i.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/семечек/gi,'лепестков роз').replace(/семечки/gi,'лепестки роз').replace(/семечка/gi,'лепесток розы');}},400);
-
 init();
 </script>
 </body>
