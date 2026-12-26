@@ -399,7 +399,7 @@ function imgSrc(v) {
 }
 
 function curHtml(sz = 14) {
-  const ico = STATE.curIcon || 'Без названия92_20261226172110.png';
+  const ico = STATE.curIcon || 'Без названия92_20261226172203.png';
   const s = Math.round(sz * 1.25);
   return '<img class="cur-ico" style="width:' + s + 'px;height:' + s + 'px;object-fit:cover;border-radius:4px;vertical-align:middle;display:inline-block" src="' + imgSrc(ico) + '" onerror="this.outerHTML=\'🥀\'">';
 }
