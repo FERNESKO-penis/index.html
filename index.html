@@ -399,8 +399,9 @@ function imgSrc(v) {
 }
 
 function curHtml(sz = 14) {
-  const ico = STATE.curIcon || 'LEPESTOK1.png';
-  return '<img class="cur-ico" style="width:' + sz + 'px;height:' + sz + 'px;object-fit:contain;vertical-align:middle" src="' + imgSrc(ico) + '" onerror="this.outerHTML=\'🥀\'">';
+  const ico = STATE.curIcon || 'Без названия92_20261226172110.png';
+  const s = Math.round(sz * 1.25);
+  return '<img class="cur-ico" style="width:' + s + 'px;height:' + s + 'px;object-fit:cover;border-radius:4px;vertical-align:middle;display:inline-block" src="' + imgSrc(ico) + '" onerror="this.outerHTML=\'🥀\'">';
 }
 
 function isParentLocked() {
@@ -3696,10 +3697,10 @@ async function createOrJoinSquad() {
   if (!m) return;
   m.classList.add('open');
   const packs = [
-    { id: 'semka1', img: 'LEPESTOK1.png', amt: 500, bonus: 'Старт', price: 49 },
-    { id: 'semka2', img: 'LEPESTOK2.jpeg', amt: 1500, bonus: '+16% бонус', price: 129 },
-    { id: 'semka3', img: 'LEPESTOK4.jpeg', amt: 5000, bonus: '+43% бонус', price: 349 },
-    { id: 'semka4', img: 'LEPESTOK3.jpeg', amt: 15000, bonus: '+68% бонус', price: 899 }
+    { id: 'semka1', img: 'Без названия92_20261226171736.png', amt: 500, bonus: '', price: 49 },
+    { id: 'semka2', img: 'Без названия92_20261226171830.png', amt: 1500, bonus: '+16% бонус', price: 129 },
+    { id: 'semka3', img: 'Без названия92_20261226171915.png', amt: 5000, bonus: '+43% бонус', price: 349 },
+    { id: 'semka4', img: 'Без названия92_20261226171958.png', amt: 15000, bonus: '+68% бонус', price: 899 }
   ];
   document.getElementById('info-body').innerHTML =
     '<div style="display:flex;align-items:center;gap:7px;font-size:16px;font-weight:900;margin-bottom:4px;">' + curHtml(18) + ' Пополнение лепестков роз</div>' +
@@ -3707,8 +3708,8 @@ async function createOrJoinSquad() {
     packs.map(pk =>
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#18181d;border:1px solid #292932;border-radius:14px;padding:9px 11px;margin-bottom:8px;">' +
         '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
-          '<div style="width:46px;height:46px;border-radius:12px;background:#222229;border:1px solid #32323d;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">' +
-            '<img src="' + imgSrc(pk.img) + '" style="width:40px;height:40px;object-fit:contain;" onerror="this.style.display=\'none\'">' +
+          '<div style="width:48px;height:48px;border-radius:12px;background:#141418;border:1px solid #32323d;overflow:hidden;flex-shrink:0;">' +
+            '<img src="' + imgSrc(pk.img) + '" style="width:100%;height:100%;object-fit:cover;transform:scale(1.14);display:block;" onerror="this.style.display=\'none\'">' +
           '</div>' +
           '<div style="min-width:0;">' +
             '<div style="font-size:15px;font-weight:900;color:#facc15;line-height:1.15;">' + pk.amt.toLocaleString('ru-RU') + '</div>' +
@@ -3718,7 +3719,7 @@ async function createOrJoinSquad() {
         '<button class="buy" style="width:auto;padding:8px 13px;font-size:11.5px;font-weight:800;border-radius:12px;flex-shrink:0;white-space:nowrap;" onclick="buySeedPack(\'' + pk.id + '\',' + pk.amt + ',' + pk.price + ')">Оплатить ' + fmtMoney(pk.price) + '</button>' +
       '</div>'
     ).join('');
-}
+  }
 
 async function buySeedPack(packId, amt, rub) {
   if (!checkParentLock()) return;
