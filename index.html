@@ -35,8 +35,8 @@
       background: radial-gradient(circle at 50% 0%, #241026 0%, var(--bg-deep) 68%);
       color: var(--text-main);
       overflow-x: hidden;
-      overscroll-behavior-y: none;
     }
+    body.modal-open { overflow: hidden; }
 
     body.game-focus .snow-canvas { display: none !important; }
 
@@ -466,14 +466,13 @@
   <div id="moreGamesList" class="games-stack"></div>
 
 
-      <div class="top-secret-banner glass-3d pressable" onclick="showToast('Раздел TOP SECRET (дропы одежды и коллабы) скоро откроется!')">
+            <div class="top-secret-banner glass-3d pressable" onclick="if(state.isOwner){showToast('Открыт предпросмотр раздела TOP SECRET (доступно только владельцу)!');}else{showToast('Раздел TOP SECRET закрыт до официального релиза!');}">
         <div>
           <div style="font-size:13px;font-weight:800;letter-spacing:0.6px;color:#fda4af;">🔒 TOP SECRET · BRAND & COLLABS</div>
           <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Лимитированная одежда FERNESKO и партнёров</div>
         </div>
         <div style="font-size:16px;">→</div>
-      </div>
-    </main>
+            </div>
 
     <section id="view-catalog" class="view-section">
       <div class="sub-topbar">
@@ -526,10 +525,10 @@
 
   <nav class="bottom-dock-wrap">
     <div class="dock-grid-4">
-      <div id="dock-reviews" class="dock-btn glass-3d pressable" onclick="switchMainView('reviews')">
-        <span class="ico">⭐</span>
-        <span>5.0 Отзывы</span>
-      </div>
+            <div id="dock-home" class="dock-btn glass-3d pressable active" onclick="switchMainView('home')">
+        <span class="ico">🏠</span>
+        <span>Главная</span>
+            </div>
       <div id="dock-game" class="dock-btn glass-3d pressable" onclick="switchMainView('game')">
         <span class="ico">🎮</span>
         <span>GAME</span>
@@ -577,22 +576,50 @@
     </div>
   </div>
 
-  <div id="authModal" class="modal-overlay">
+    <div id="authModal" class="modal-overlay">
     <div class="modal-card glass-3d">
-      <div style="text-align:center;margin-bottom:12px;">
-        <div style="font-size:28px;margin-bottom:4px;">🥀</div>
-        <div style="font-size:17px;font-weight:800;">Добро пожаловать в FERNESKO CLUB</div>
-        <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Создайте уникальный никнейм и пароль для защиты аккаунта и входа в APK</div>
+      <div style="text-align:center;margin-bottom:10px;">
+        <div style="font-size:26px;margin-bottom:4px;">🥀</div>
+        <div style="font-size:16px;font-weight:800;">FERNESKO CLUB</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
+        <button id="tabRegBtn" class="filter-chip glass-3d active" onclick="switchAuthMode('reg')">Регистрация</button>
+        <button id="tabLoginBtn" class="filter-chip glass-3d" onclick="switchAuthMode('login')">Войти</button>
       </div>
       <input id="regNickInput" class="calc-input" placeholder="Уникальный игровой ник (3–16 символов)" maxlength="16" />
-      <input id="regPassInput" type="password" class="calc-input" placeholder="Придумайте надёжный пароль" />
+      <div style="position:relative;">
+        <input id="regPassInput" type="password" class="calc-input" style="padding-right:42px;" placeholder="Введите пароль" />
+        <span onclick="const p=document.getElementById('regPassInput');p.type=p.type==='password'?'text':'password';" style="position:absolute;right:13px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:16px;opacity:0.8;">👁️</span>
+      </div>
       <input id="regRefInput" class="calc-input" placeholder="Ник пригласившего друга (необязательно)" />
-      <div class="warn-box">🛡️ Пароль хранится в зашифрованном виде и нужен для синхронизации профиля между Telegram и приложением Android APK.</div>
-      <button class="btn-primary-ruby pressable" onclick="completeRegistration()">Создать аккаунт и войти</button>
+      <div id="authHintBox" class="warn-box">🛡️ Пароль нужен для защиты аккаунта и входа в приложение Android APK.</div>
+      <button id="authSubmitBtn" class="btn-primary-ruby pressable" onclick="completeRegistration()">Создать аккаунт и войти</button>
     </div>
   </div>
 
-  <script>
+  <div id="adminModal" class="modal-overlay">
+    <div class="modal-card glass-3d">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-size:15px;font-weight:800;color:#fda4af;">👑 Админ-панель владельца</div>
+        <button class="icon-pill glass-3d" onclick="closeAdminModal()">✕</button>
+      </div>
+      <div class="gift-row">
+        <div><div style="font-size:12.5px;font-weight:750;">🔥 Ручные заказы (SO2 / Black Russia)</div><div style="font-size:11px;color:var(--text-muted);">Очередь выдачи + пуши в личку бота</div></div>
+        <button class="icon-pill glass-3d" onclick="showToast('Очередь ручных заказов Standoff 2 и Black Russia пуста (0 ожидают).')">Открыть</button>
+      </div>
+      <div class="gift-row">
+        <div><div style="font-size:12.5px;font-weight:750;">🖼️ Конструктор Hero-слайдера и аватарок</div><div style="font-size:11px;color:var(--text-muted);">Слайды, кнопка «Перейти» и обложки игр</div></div>
+        <button class="icon-pill glass-3d" onclick="showToast('Редактор слайдов главной страницы и кастомных обложек игр готов к подключению к серверу!')">Настроить</button>
+      </div>
+      <div class="gift-row">
+        <div><div style="font-size:12.5px;font-weight:750;">🎁 Розыгрыши, Сезоны и Налоги (4% / 6%)</div><div style="font-size:11px;color:var(--text-muted);">Средний баланс: ${state.petalsBalance} 🥀 · Сезон 21 дн.</div></div>
+        <button class="icon-pill glass-3d" onclick="showToast('Управление розыгрышами, ставкой налога и призами сезона.')">Открыть</button>
+      </div>
+      <button class="btn-primary-ruby pressable" style="margin-top:8px;" onclick="closeAdminModal()">Закрыть панель</button>
+    </div>
+  </div>
+
+<script>
     // Встроенный Ловец ошибок (показывает любую ошибку на экране с кнопкой копирования)
     function showCrashBanner(title, detail) {
       let box = document.getElementById('globalErrorBox');
@@ -1121,11 +1148,12 @@
           </div>
         `).join('');
 
-        body.innerHTML = `
+                body.innerHTML = `
           <div style="font-size:12px;font-weight:800;color:#fda4af;margin-bottom:8px;">Сервис: ${game ? game.name : ''}</div>
           ${rows}
           <input id="cartTargetInput" class="calc-input" placeholder="${game ? game.inputLabel : 'Введите данные аккаунта'}" />
           <button class="btn-primary-ruby pressable" onclick="submitCartOrder(${total})">Оплатить ${total} ₽</button>
+          <button class="icon-pill glass-3d pressable" style="width:100%;height:38px;margin-top:8px;" onclick="closeCartModal();if(state.cartGameId)openGameDetail(state.cartGameId);">+ Дособрать корзину</button>
         `;
       }
       document.getElementById('cartModal').classList.add('open');
@@ -1477,17 +1505,20 @@
         return;
       }
 
-      // Главная вкладка Профиля
+            // Главная вкладка Профиля
       box.innerHTML = `
-        <div class="calc-card glass-3d">
+        <div class="calc-card glass-3d" style="border-color:rgba(251,113,133,0.35);">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <div>
-              <div style="font-size:16px;font-weight:800;">${nick} ${state.isVip ? '👑' : ''}</div>
-              <div style="font-size:11.5px;color:#fda4af;">Уровень доверия: ${state.trustLevel}/3</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#e11d48,#881337);display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid #fda4af;">👑</div>
+              <div>
+                <div style="font-size:16px;font-weight:800;">${state.isOwner ? 'FERNESKO' : nick} <span style="font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(225,29,72,0.25);color:#fda4af;">Ур. ${state.isOwner ? 3 : state.trustLevel}/3</span></div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${state.isOwner ? 'Основатель FERNESKO Club 🥀' : 'Участник клуба'}</div>
+              </div>
             </div>
-            <button class="icon-pill glass-3d pressable" onclick="showToast('Хранилище наград: здесь появляются выбитые промокоды 3%/5%, кейсы и призы за топ!')">🎒 Награды</button>
+            <button class="icon-pill glass-3d pressable" onclick="showToast('Хранилище наград: выбитые промокоды 3%/5%, кейсы и призы!')">🎒</button>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
             <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,0.04);">
               <div style="font-size:11px;color:var(--text-muted);">Рублёвый баланс</div>
               <div style="font-size:16px;font-weight:800;margin-top:2px;">${state.rubBalance} ₽</div>
@@ -1497,25 +1528,53 @@
               <div style="font-size:16px;font-weight:800;color:#fda4af;margin-top:2px;">${state.petalsBalance} 🥀</div>
             </div>
           </div>
-        </div>
-
-        <div class="calc-card glass-3d">
-          <div style="font-size:13.5px;font-weight:800;margin-bottom:4px;">📱 Верификация 3/3 · APK / PWA</div>
-          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.4;margin-bottom:10px;">Установите приложение (Android APK или на экран «Домой» в iPhone), чтобы получить постоянный статус 3/3, титул и системные пуш-уведомления.</div>
-          <button class="btn-primary-ruby pressable" onclick="state.trustLevel=3;renderProfileTabBody();showToast('Статус 3/3 успешно закреплён за аккаунтом!')">Подтвердить 3/3 (APK / PWA)</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="icon-pill glass-3d pressable" style="height:38px;width:100%;" onclick="showToast('Пополнение внутреннего рублёвого баланса')">+ Пополнить</button>
+            <button class="icon-pill glass-3d pressable" style="height:38px;width:100%;" onclick="showToast('Настройка стиля: рамка, фон, цвет ника и титул')">🎨 Изменить стиль</button>
+          </div>
         </div>
 
         ${state.isOwner ? `
-          <div class="calc-card glass-3d" style="border-color:rgba(251,113,133,0.4);">
-            <div style="font-size:13px;font-weight:800;color:#fda4af;margin-bottom:8px;">🛠️ Режим теста владельца (скрытые модули)</div>
+          <div class="calc-card glass-3d" style="border-color:rgba(251,113,133,0.45);background:linear-gradient(180deg,rgba(45,18,32,0.92),rgba(20,12,22,0.96));">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <div style="font-size:14px;font-weight:800;color:#fda4af;">👑 Центр управления</div>
+              <button class="btn-add-item pressable" style="width:auto;padding:0 12px;font-size:12px;" onclick="openAdminModal()">Далее →</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+              <div style="padding:9px;border-radius:11px;background:rgba(255,255,255,0.04);"><div style="font-size:10.5px;color:var(--text-muted);">🟢 В сети сейчас</div><div style="font-size:14px;font-weight:800;margin-top:2px;">1 чел.</div></div>
+              <div style="padding:9px;border-radius:11px;background:rgba(255,255,255,0.04);"><div style="font-size:10.5px;color:var(--text-muted);">👥 Всего игроков</div><div style="font-size:14px;font-weight:800;margin-top:2px;">1 чел.</div></div>
+              <div style="padding:9px;border-radius:11px;background:rgba(255,255,255,0.04);"><div style="font-size:10.5px;color:var(--text-muted);">💰 Сегодня (грязн./чист.)</div><div style="font-size:13px;font-weight:800;color:#fda4af;margin-top:2px;">0 ₽ / 0 ₽</div></div>
+              <div style="padding:9px;border-radius:11px;background:rgba(255,255,255,0.04);"><div style="font-size:10.5px;color:var(--text-muted);">🛡️ Авто-щит</div><div style="font-size:13px;font-weight:800;color:#38bdf8;margin-top:2px;">Активен</div></div>
+            </div>
+            <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">Предпросмотр закрытых модулей (только для меня):</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              <button class="filter-chip glass-3d ${state.previewFlags.squads ? 'active' : ''}" onclick="state.previewFlags.squads=!state.previewFlags.squads;renderProfileHub()">Сквады</button>
-              <button class="filter-chip glass-3d ${state.previewFlags.greenhouse ? 'active' : ''}" onclick="state.previewFlags.greenhouse=!state.previewFlags.greenhouse;renderProfileHub()">Оранжерея</button>
-              <button class="filter-chip glass-3d ${state.previewFlags.p2p ? 'active' : ''}" onclick="state.previewFlags.p2p=!state.previewFlags.p2p;renderProfileHub()">P2P Рынок</button>
+              <button class="filter-chip glass-3d ${state.previewFlags.squads ? 'active' : ''}" onclick="togglePreviewFlag('squads')">Сквады</button>
+              <button class="filter-chip glass-3d ${state.previewFlags.greenhouse ? 'active' : ''}" onclick="togglePreviewFlag('greenhouse')">Оранжерея</button>
+              <button class="filter-chip glass-3d ${state.previewFlags.p2p ? 'active' : ''}" onclick="togglePreviewFlag('p2p')">P2P Рынок</button>
             </div>
           </div>
-        ` : ''}
+        ` : `
+          <div class="calc-card glass-3d">
+            <div style="font-size:13.5px;font-weight:800;margin-bottom:4px;">📱 Верификация 3/3 · APK / PWA</div>
+            <div style="font-size:11.5px;color:var(--text-muted);line-height:1.4;margin-bottom:10px;">Установите приложение (Android APK или на экран «Домой» в iPhone), чтобы получить постоянный статус 3/3, титул и системные пуш-уведомления.</div>
+            <button class="btn-primary-ruby pressable" onclick="state.trustLevel=3;renderProfileTabBody();showToast('Статус 3/3 успешно закреплён!')">Подтвердить 3/3 (APK / PWA)</button>
+          </div>
+        `}
       `;
+    }
+
+    function togglePreviewFlag(key) {
+      state.previewFlags[key] = !state.previewFlags[key];
+      renderProfileHub();
+    }
+
+    function openAdminModal() {
+      document.getElementById('adminModal').classList.add('open');
+      document.body.classList.add('modal-open');
+    }
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.remove('open');
+      document.body.classList.remove('modal-open');
     }
 
     // Авто-переключение Hero-слайдера
@@ -1532,7 +1591,6 @@
       dots[currentSlide].classList.add('active');
     }, 4500);
 
-    // Переключение языка/валюты в шапке
     function cycleLocale() {
       state.localeIndex = (state.localeIndex + 1) % state.locales.length;
       document.getElementById('btnLangCurr').textContent = state.locales[state.localeIndex];
@@ -1546,7 +1604,7 @@
     function initSnow() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      flakes = Array.from({ length: 34 }, () => ({
+      flakes = Array.from({ length: 30 }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
         r: Math.random() * 2 + 1,
@@ -1556,7 +1614,7 @@
     function drawSnow() {
       if (state.snowEnabled && !document.body.classList.contains('game-focus')) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
         ctx.beginPath();
         flakes.forEach(f => {
           ctx.moveTo(f.x, f.y);
@@ -1583,6 +1641,9 @@
       if (tg && tg.showAlert) tg.showAlert(msg);
       else alert(msg);
     }
+
+    // Блокировка случайного сворачивания Telegram Mini App при свайпе
+    if (tg && tg.disableVerticalSwipes) tg.disableVerticalSwipes();
 
     window.addEventListener('resize', initSnow);
     initSnow();
