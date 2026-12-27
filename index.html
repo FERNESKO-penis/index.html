@@ -128,7 +128,7 @@
       position: relative;
       width: 100%;
       height: 128px;
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-md);
       overflow: hidden;
       margin-bottom: 10px;
     }
@@ -181,7 +181,7 @@
       right: 14px;
       bottom: 14px;
       padding: 7px 14px;
-      border-radius: 999px;
+      border-radius: 10px;
       font-size: 12px;
       font-weight: 700;
       color: #fff;
@@ -458,20 +458,8 @@
         </div>
             </div>
 
-               <div id="topGamesList" class="games-stack" style="max-height:398px;overflow-y:auto;padding-right:2px;"></div>
-
-      <div class="catalog-bar" style="margin:8px 0 0;">
-        <div class="btn-full-list glass-3d pressable" onclick="openFullCatalog()">
-          <span>Открыть полный список</span>
-        </div>
-        <div id="totalGamesCounter" class="games-count-pill glass-3d">22+ игр</div>
-      </div>
-
-      <div class="top-secret-banner glass-3d pressable" style="position:fixed;left:12px;right:12px;bottom:70px;max-width:456px;margin:0 auto;z-index:25;padding:10px 15px;" onclick="if(state.isOwner){showToast('🔒 TOP SECRET (Режим владельца): раздел открыт для настройки!');}else{showToast('🔒 TOP SECRET · Скоро...');}">
-        <div style="font-size:13px;font-weight:800;letter-spacing:1px;color:#fda4af;">🔒 TOP SECRET</div>
-        <div style="font-size:15px;color:#fda4af;">→</div>
-      </div>
- </main>
+                     <div id="topGamesList" class="items-grid-2" style="gap:7px;"></div>
+    </main>
 
     <section id="view-catalog" class="view-section">
       <div class="sub-topbar">
@@ -479,10 +467,11 @@
         <div class="sub-title">Каталог</div>
         <div style="width:60px;"></div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:8px;">
-        <div class="filter-chip glass-3d active" style="text-align:center;" onclick="setCatalogCat('all', this)">Все</div>
-        <div class="filter-chip glass-3d" style="text-align:center;" onclick="setCatalogCat('games', this)">🎮 Игры</div>
-        <div class="filter-chip glass-3d" style="text-align:center;" onclick="setCatalogCat('services', this)">💳 Сервисы</div>
+      <div class="tabs-scroll" style="margin-bottom:6px;">
+        <div class="filter-chip glass-3d active" onclick="setCatalogCat('all', this)">Все</div>
+        <div class="filter-chip glass-3d" onclick="setCatalogCat('pc', this)">💻 ПК игры</div>
+        <div class="filter-chip glass-3d" onclick="setCatalogCat('mobile', this)">📱 Мобильные</div>
+        <div class="filter-chip glass-3d" onclick="setCatalogCat('services', this)">💳 Сервисы</div>
       </div>
       <input id="catalogSearchInput" class="calc-input" placeholder="🔍 Поиск по названию..." oninput="renderCatalogSearch()" />
       <div id="catalogFullList" class="items-grid-2"></div>
@@ -801,28 +790,40 @@
       showToast(`Добро пожаловать в клуб, ${nick}!`);
     }
 
-        // Рендер карточек игр на Главной
+            // Статичная сетка Главной: 11 хайп-игр + 12-я кнопка "ДРУГИЕ ИГРЫ"
     function renderHomeGames() {
       const topContainer = document.getElementById('topGamesList');
-      document.getElementById('totalGamesCounter').textContent = `${GAMES_CATALOG.length}+ игр`;
-      if (topContainer) {
-        topContainer.innerHTML = GAMES_CATALOG.map(createGameRowHTML).join('');
-      }
-    }
+      if (!topContainer) return;
 
-    function createGameRowHTML(g) {
-      return `
-        <div class="game-row-card glass-3d pressable" style="background: linear-gradient(90deg, ${g.glow} 0%, rgba(25, 18, 29, 0.82) 60%);" onclick="openGameDetail('${g.id}')">
-          <div class="game-row-left">
-            <div class="game-icon-box" style="background:${g.glow};">${g.icon}</div>
-            <div class="game-info">
-              <div class="game-name">${g.name}</div>
-              <div class="game-desc">${g.desc}</div>
-            </div>
-          </div>
-          <div class="game-arrow">›</div>
+      const homeCards = [
+        { id: 'tg_stars', title: 'Telegram Stars & Premium', desc: 'Звёзды, подарки (до 50 шт.) и Premium', glow: 'rgba(245, 158, 11, 0.24)' },
+        { id: 'steam', title: 'Steam Пополнение', desc: 'По логину (₽, ₸, ₴, $) + карты', glow: 'rgba(59, 130, 246, 0.24)' },
+        { id: 'ps_xbox', title: 'PlayStation / Xbox', desc: 'PS Plus, Game Pass и карты оплаты', glow: 'rgba(99, 102, 241, 0.24)' },
+        { id: 'roblox', title: 'Roblox', desc: 'Коды на Robux и подписка Premium', glow: 'rgba(239, 68, 68, 0.24)' },
+        { id: 'brawl', title: 'Brawl Stars', desc: 'Гемы и Brawl Pass по тегу игрока', glow: 'rgba(234, 179, 8, 0.22)' },
+        { id: 'pubg', title: 'PUBG Mobile', desc: 'UC и Royale Pass по Player ID', glow: 'rgba(249, 115, 22, 0.22)' },
+        { id: 'mlbb', title: 'Mobile Legends', desc: 'Алмазы и пропуск по User ID', glow: 'rgba(236, 72, 153, 0.22)' },
+        { id: 'genshin_hsr', title: 'Genshin / Honkai', desc: 'Кристаллы, Сущности и Луна', glow: 'rgba(168, 85, 247, 0.24)' },
+        { id: 'fortnite', title: 'Fortnite', desc: 'Коды на В-баксы и Отряд Fortnite', glow: 'rgba(14, 165, 233, 0.22)' },
+        { id: 'clash', title: 'Clash Royale', desc: 'Diamond Pass и гемы по тегу', glow: 'rgba(59, 130, 246, 0.22)' },
+        { id: 'valorant', title: 'Valorant', desc: 'Valorant Points (VP) по Riot ID', glow: 'rgba(244, 63, 94, 0.24)' }
+      ];
+
+      const cardsHTML = homeCards.map(g => `
+        <div class="item-card glass-3d pressable" style="padding:10px 11px;background:linear-gradient(155deg, ${g.glow} 0%, rgba(22, 15, 27, 0.95) 75%);border-color:rgba(255,255,255,0.13);justify-content:center;" onclick="openGameDetail('${g.id}')">
+          <div style="font-size:12.5px;font-weight:800;line-height:1.2;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.title}</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:3px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.desc}</div>
+        </div>
+      `).join('');
+
+      const moreBtnHTML = `
+        <div class="item-card glass-3d pressable" style="padding:10px 11px;background:linear-gradient(135deg, rgba(225, 29, 72, 0.34) 0%, rgba(36, 15, 29, 0.96) 80%);border-color:rgba(251, 113, 133, 0.42);align-items:center;justify-content:center;text-align:center;" onclick="openFullCatalog()">
+          <div style="font-size:12.5px;font-weight:850;letter-spacing:0.4px;color:#fff;">ДРУГИЕ ИГРЫ →</div>
+          <div style="font-size:10px;color:#fda4af;margin-top:2px;">Все (${GAMES_CATALOG.length}+)</div>
         </div>
       `;
+
+      topContainer.innerHTML = cardsHTML + moreBtnHTML;
     }
 
     // Переключение экранов + динамический логотип CLUB / STORE / GAME
@@ -853,7 +854,7 @@
       }
 
       if (viewName === 'chats') renderChatsHub();
-      if (viewName === 'profile') renderProfileHub();
+      if (viewName === 'profile') renderProfileHub(true);
 
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
@@ -863,7 +864,7 @@
       switchMainView('profile');
     }
 
-    // Полный каталог (3 фильтра сверху + сетка цветных плиток 2x2)
+    // Полный каталог (4 фильтра сверху + сетка цветных плиток 2x2)
     let catalogCategory = 'all';
     function openFullCatalog() {
       catalogCategory = 'all';
@@ -878,14 +879,16 @@
       renderCatalogSearch();
     }
 
-        function renderCatalogSearch() {
+    function renderCatalogSearch() {
       const q = document.getElementById('catalogSearchInput').value.trim().toLowerCase();
       const serviceIds = ['tg_stars', 'steam', 'ps_xbox', 'discord', 'ai_subs', 'apple', 'spotify_yt'];
+      const pcIds = ['fortnite', 'valorant', 'minecraft', 'genshin_hsr', 'zzz'];
       const filtered = GAMES_CATALOG.filter(g => {
         const matchText = g.name.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q);
         if (!matchText) return false;
-        if (catalogCategory === 'games') return !serviceIds.includes(g.id);
         if (catalogCategory === 'services') return serviceIds.includes(g.id);
+        if (catalogCategory === 'pc') return pcIds.includes(g.id);
+        if (catalogCategory === 'mobile') return !serviceIds.includes(g.id) && !pcIds.includes(g.id);
         return true;
       });
       document.getElementById('catalogFullList').innerHTML = filtered.map(g => `
@@ -895,7 +898,6 @@
         </div>
       `).join('') || '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;">Ничего не найдено</div>';
     }
-
 
     // Страница выбранной игры
     function openGameDetail(gameId) {
