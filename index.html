@@ -320,7 +320,7 @@
     .warn-box { padding: 9px 11px; border-radius: 11px; background: rgba(225, 29, 72, 0.14); border: 1px solid rgba(251, 113, 133, 0.3); font-size: 11px; line-height: 1.35; color: #fecdd3; margin: 8px 0 12px; }
     .btn-primary-ruby { width: 100%; height: 44px; border-radius: 13px; background: linear-gradient(135deg, var(--ruby) 0%, #be123c 100%); border: 1px solid rgba(255,255,255,0.22); box-shadow: 0 6px 20px var(--ruby-glow); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; }
     /* Нижний стеклянный док (4 кнопки) */
-    .bottom-dock-wrap {
+        .bottom-dock-wrap {
       position: fixed;
       left: 0;
       right: 0;
@@ -328,9 +328,9 @@
       z-index: 30;
       max-width: 480px;
       margin: 0 auto;
-      padding: 8px 12px calc(18px + env(safe-area-inset-bottom));
-      background: linear-gradient(to top, rgba(11, 8, 13, 0.98) 65%, rgba(11, 8, 13, 0) 100%);
-    }
+      padding: 8px 12px calc(24px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, rgba(11, 8, 13, 0.98) 72%, rgba(11, 8, 13, 0) 100%);
+        }
 
     .dock-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
 
@@ -357,23 +357,24 @@
 
     .dock-btn span.ico { font-size: 15px; line-height: 1; }
 
-    .snowdrift-footer {
+        .snowdrift-footer {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      height: 16px;
+      height: 22px;
+      padding-bottom: 4px;
       z-index: 31;
       pointer-events: none;
       background: radial-gradient(ellipse at 50% 100%, rgba(226, 232, 240, 0.35) 0%, rgba(225, 29, 72, 0.25) 60%, transparent 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: 900;
       letter-spacing: 2px;
-      color: rgba(255,255,255,0.65);
-    }
+      color: rgba(255,255,255,0.72);
+        }
 
     /* Модальные окна */
     .modal-overlay {
@@ -458,8 +459,13 @@
         </div>
             </div>
 
-                     <div id="topGamesList" class="items-grid-2" style="gap:7px;"></div>
-    </main>
+             <div id="topGamesList" class="items-grid-2" style="gap:7px;"></div>
+
+      <div class="top-secret-banner glass-3d pressable" style="margin-top:8px;padding:11px 14px;border-radius:var(--radius-md);" onclick="if(state.isOwner){showToast('🔒 TOP SECRET (Режим владельца): раздел открыт для настройки!');}else{showToast('🔒 TOP SECRET · Скоро...');}">
+        <div style="font-size:13px;font-weight:850;letter-spacing:1px;color:#fda4af;">🔒 TOP SECRET</div>
+        <div style="font-size:15px;color:#fda4af;">→</div>
+      </div>        
+  </main>
 
     <section id="view-catalog" class="view-section">
       <div class="sub-topbar">
@@ -795,15 +801,15 @@
       const topContainer = document.getElementById('topGamesList');
       if (!topContainer) return;
 
-      const homeCards = [
+            const homeCards = [
         { id: 'tg_stars', title: 'Telegram Stars & Premium', desc: 'Звёзды, подарки (до 50 шт.) и Premium', glow: 'rgba(245, 158, 11, 0.24)' },
         { id: 'steam', title: 'Steam Пополнение', desc: 'По логину (₽, ₸, ₴, $) + карты', glow: 'rgba(59, 130, 246, 0.24)' },
         { id: 'ps_xbox', title: 'PlayStation / Xbox', desc: 'PS Plus, Game Pass и карты оплаты', glow: 'rgba(99, 102, 241, 0.24)' },
         { id: 'roblox', title: 'Roblox', desc: 'Коды на Robux и подписка Premium', glow: 'rgba(239, 68, 68, 0.24)' },
         { id: 'brawl', title: 'Brawl Stars', desc: 'Гемы и Brawl Pass по тегу игрока', glow: 'rgba(234, 179, 8, 0.22)' },
         { id: 'pubg', title: 'PUBG Mobile', desc: 'UC и Royale Pass по Player ID', glow: 'rgba(249, 115, 22, 0.22)' },
-        { id: 'mlbb', title: 'Mobile Legends', desc: 'Алмазы и пропуск по User ID', glow: 'rgba(236, 72, 153, 0.22)' },
         { id: 'genshin_hsr', title: 'Genshin / Honkai', desc: 'Кристаллы, Сущности и Луна', glow: 'rgba(168, 85, 247, 0.24)' },
+        { id: 'mlbb', title: 'Mobile Legends', desc: 'Алмазы и пропуск по User ID', glow: 'rgba(236, 72, 153, 0.22)' },
         { id: 'fortnite', title: 'Fortnite', desc: 'Коды на В-баксы и Отряд Fortnite', glow: 'rgba(14, 165, 233, 0.22)' },
         { id: 'clash', title: 'Clash Royale', desc: 'Diamond Pass и гемы по тегу', glow: 'rgba(59, 130, 246, 0.22)' },
         { id: 'valorant', title: 'Valorant', desc: 'Valorant Points (VP) по Riot ID', glow: 'rgba(244, 63, 94, 0.24)' }
