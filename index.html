@@ -458,20 +458,20 @@
         </div>
             </div>
 
-         <div id="topGamesList" class="games-stack" style="max-height:392px;overflow-y:auto;padding-right:2px;"></div>
+               <div id="topGamesList" class="games-stack" style="max-height:398px;overflow-y:auto;padding-right:2px;"></div>
 
-      <div class="catalog-bar">
+      <div class="catalog-bar" style="margin:8px 0 0;">
         <div class="btn-full-list glass-3d pressable" onclick="openFullCatalog()">
           <span>Открыть полный список</span>
         </div>
         <div id="totalGamesCounter" class="games-count-pill glass-3d">22+ игр</div>
       </div>
 
-      <div class="top-secret-banner glass-3d pressable" style="position:fixed;left:12px;right:12px;bottom:76px;max-width:456px;margin:0 auto;z-index:25;padding:11px 15px;" onclick="if(state.isOwner){showToast('🔒 TOP SECRET (Режим владельца): раздел открыт для настройки!');}else{showToast('🔒 TOP SECRET · Скоро...');}">
+      <div class="top-secret-banner glass-3d pressable" style="position:fixed;left:12px;right:12px;bottom:70px;max-width:456px;margin:0 auto;z-index:25;padding:10px 15px;" onclick="if(state.isOwner){showToast('🔒 TOP SECRET (Режим владельца): раздел открыт для настройки!');}else{showToast('🔒 TOP SECRET · Скоро...');}">
         <div style="font-size:13px;font-weight:800;letter-spacing:1px;color:#fda4af;">🔒 TOP SECRET</div>
         <div style="font-size:15px;color:#fda4af;">→</div>
       </div>
-    </main>
+ </main>
 
     <section id="view-catalog" class="view-section">
       <div class="sub-topbar">
@@ -496,10 +496,6 @@
       </div>
       <div id="detailGameContent"></div>
 
-      <div class="calc-card glass-3d" style="margin-top:12px;">
-        <div style="font-size:13px;font-weight:800;margin-bottom:6px;">🧾 Мои пополнения в этом разделе</div>
-        <div id="gameLocalHistory" style="font-size:12px;color:var(--text-muted);">Пока нет покупок в этой игре.</div>
-      </div>
     </section>
 
     <section id="view-game" class="view-section">
@@ -882,7 +878,7 @@
       renderCatalogSearch();
     }
 
-    function renderCatalogSearch() {
+        function renderCatalogSearch() {
       const q = document.getElementById('catalogSearchInput').value.trim().toLowerCase();
       const serviceIds = ['tg_stars', 'steam', 'ps_xbox', 'discord', 'ai_subs', 'apple', 'spotify_yt'];
       const filtered = GAMES_CATALOG.filter(g => {
@@ -893,13 +889,13 @@
         return true;
       });
       document.getElementById('catalogFullList').innerHTML = filtered.map(g => `
-        <div class="item-card glass-3d pressable" style="background: linear-gradient(155deg, ${g.glow} 0%, rgba(22, 15, 27, 0.94) 75%);border-color:rgba(255,255,255,0.14);" onclick="openGameDetail('${g.id}')">
-          <div style="font-size:32px;margin-bottom:8px;">${g.icon}</div>
+        <div class="item-card glass-3d pressable" style="padding:11px;background: linear-gradient(155deg, ${g.glow} 0%, rgba(22, 15, 27, 0.95) 75%);border-color:rgba(255,255,255,0.14);justify-content:center;" onclick="openGameDetail('${g.id}')">
           <div style="font-size:13px;font-weight:800;line-height:1.25;">${g.name}</div>
-          <div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;">${g.desc}</div>
+          <div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;line-height:1.3;">${g.desc}</div>
         </div>
       `).join('') || '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;">Ничего не найдено</div>';
     }
+
 
     // Страница выбранной игры
     function openGameDetail(gameId) {
@@ -1442,8 +1438,9 @@
       `;
     }
 
-    // Раздел ПРОФИЛЬ (с учётом скрытых обновлений и режима теста владельца)
-    function renderProfileHub() {
+        // Раздел ПРОФИЛЬ (без сброса скролла при клике по вкладкам)
+    function renderProfileHub(resetToMain = false) {
+      if (resetToMain) state.profileTab = 'main';
       const area = document.getElementById('profileHubArea');
       const tabs = [
         { id: 'main', label: '👤 Профиль' },
@@ -1463,14 +1460,22 @@
           <div class="sub-title">Личный кабинет</div>
           <div style="width:60px;"></div>
         </div>
-        <div class="tabs-scroll">
-          ${tabs.map(t => `<div class="filter-chip glass-3d ${state.profileTab === t.id ? 'active' : ''}" onclick="state.profileTab='${t.id}';renderProfileHub()">${t.label}</div>`).join('')}
+        <div id="profileTabsTrack" class="tabs-scroll">
+          ${tabs.map(t => `<div data-ptab="${t.id}" class="filter-chip glass-3d ${state.profileTab === t.id ? 'active' : ''}" onclick="selectProfileTab('${t.id}')">${t.label}</div>`).join('')}
         </div>
         <div id="profileTabBody"></div>
       `;
       renderProfileTabBody();
     }
 
+    function selectProfileTab(tabId) {
+      state.profileTab = tabId;
+      document.querySelectorAll('#profileTabsTrack .filter-chip').forEach(el => {
+        el.classList.toggle('active', el.dataset.ptab === tabId);
+      });
+      renderProfileTabBody();
+    }
+  
     function renderProfileTabBody() {
       const box = document.getElementById('profileTabBody');
       const nick = state.user ? state.user.nick : 'Гость';
