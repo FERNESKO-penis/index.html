@@ -142,21 +142,21 @@
 
     /* Hero-слайдер (4 баннера с вылетом макушки без левой тени) */
   /* Hero Слайдер */
-        /* Hero Слайдер (увеличенный масштаб с вылетом макушки + бесшовное растворение) */
+        /* Hero Слайдер (персонажи целиком внутри рамки + бесшовное заполнение всего фона) */
     .hero-box {
       position: relative;
       border-radius: var(--radius-md);
       margin-bottom: 10px;
-      min-height: 132px;
-      overflow: visible;
+      min-height: 136px;
+      overflow: hidden;
     }
 
     .hero-slide {
       display: none;
       position: relative;
       border-radius: var(--radius-md);
-      padding: 13px 14px 12px;
-      min-height: 132px;
+      padding: 12px 14px 24px;
+      min-height: 136px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
       flex-direction: column;
@@ -166,20 +166,20 @@
     .hero-slide.active { display: flex; }
     @keyframes fadeSlide { from { opacity: 0.45; transform: scale(0.99); } to { opacity: 1; transform: scale(1); } }
 
-            .hero-art-layer {
+    .hero-art-layer {
       position: absolute;
       right: 0;
+      top: 0;
       bottom: 0;
-      width: 78%;
-      height: 176%;
+      width: 64%;
+      height: 100%;
       background-size: contain;
       background-position: right bottom;
       background-repeat: no-repeat;
       pointer-events: none;
       z-index: 1;
-      border-bottom-right-radius: var(--radius-md);
-      -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.22) 28%, rgba(0,0,0,0.75) 54%, #000 74%);
-      mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.22) 28%, rgba(0,0,0,0.75) 54%, #000 74%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.28) 22%, rgba(0,0,0,0.82) 48%, #000 68%);
+      mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.28) 22%, rgba(0,0,0,0.82) 48%, #000 68%);
     }
 
     .hero-content {
@@ -187,23 +187,22 @@
       z-index: 2;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      min-height: 107px;
-      padding-bottom: 18px;
+      justify-content: center;
+      gap: 4px;
       max-width: 58%;
     }
 
     .slide-bg-giveaway {
-      background: linear-gradient(90deg, #320d22 0%, #270b1b 50%, #220a18 100%);
+      background: radial-gradient(circle at 78% 45%, #3c1028 0%, #240a19 58%, #1a0813 100%);
     }
     .slide-bg-playerok {
-      background: linear-gradient(90deg, #131e36 0%, #10192d 50%, #0e1627 100%);
+      background: radial-gradient(circle at 78% 45%, #192642 0%, #11182b 58%, #0d1221 100%);
     }
     .slide-bg-slogan {
-      background: linear-gradient(90deg, #2e0d20 0%, #240a19 50%, #1f0916 100%);
+      background: radial-gradient(circle at 78% 45%, #380f26 0%, #210917 58%, #180711 100%);
     }
     .slide-bg-sos {
-      background: linear-gradient(90deg, #350d1a 0%, #290a14 50%, #230911 100%);
+      background: radial-gradient(circle at 78% 45%, #3d0f1e 0%, #250913 58%, #1b070e 100%);
     }
  
     
