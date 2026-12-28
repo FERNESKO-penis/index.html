@@ -275,24 +275,23 @@
       color: var(--ruby-soft);
       white-space: nowrap;
     }
-              .top-secret-banner {
-      margin-top: 8px;
-      padding: 11px 14px;
-      border-radius: var(--radius-md);
-      background: repeating-linear-gradient(
-        -45deg,
-        rgba(20, 14, 24, 0.96),
-        rgba(20, 14, 24, 0.96) 10px,
-        rgba(32, 18, 28, 0.96) 10px,
-        rgba(32, 18, 28, 0.96) 20px
-      );
-      border: 1px solid rgba(251, 113, 133, 0.35);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 18px rgba(0, 0, 0, 0.5);
+                  .top-secret-banner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      cursor: pointer;
-              }
+      padding: 13px 16px;
+      margin: 12px 14px 8px;
+      border-radius: 16px;
+      background:
+        radial-gradient(110% 100% at 85% 0%, rgba(225, 29, 72, 0.24) 0%, rgba(225, 29, 72, 0.05) 58%, transparent 100%),
+        linear-gradient(180deg, rgba(32, 16, 24, 0.94) 0%, rgba(16, 11, 16, 0.97) 100%);
+      border: 1px solid rgba(225, 29, 72, 0.28);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 110, 140, 0.22),
+        0 8px 20px rgba(0, 0, 0, 0.42);
+      position: relative;
+      overflow: hidden;
+                  }
 
     /* Навигация внутри разделов и вкладки */
     .sub-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
@@ -543,26 +542,34 @@
     </section>
   </div>
 
-  <nav class="bottom-dock-wrap">
-    <div class="dock-grid-4">
-            <div id="dock-home" class="dock-btn glass-3d pressable active" onclick="switchMainView('home')">
-        <span class="ico">🏠</span>
-        <span>Главная</span>
-            </div>
-      <div id="dock-game" class="dock-btn glass-3d pressable" onclick="switchMainView('game')">
-        <span class="ico">🎮</span>
-        <span>GAME</span>
+    <nav class="bottom-dock-wrap" id="bottom-dock">
+    <div class="bottom-dock glass-3d">
+      <div class="dock-item active" data-tab="home" onclick="switchTab('home')">
+        <span class="dock-ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 20v-6h5v6"/></svg>
+        </span>
+        <span class="dock-lbl">Главная</span>
       </div>
-      <div id="dock-chats" class="dock-btn glass-3d pressable" onclick="switchMainView('chats')">
-        <span class="ico">💬</span>
-        <span>ЧАТЫ</span>
+      <div class="dock-item" data-tab="game" onclick="switchTab('game')">
+        <span class="dock-ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15" cy="11" r="1" fill="currentColor"/><circle cx="17.5" cy="13" r="1" fill="currentColor"/></svg>
+        </span>
+        <span class="dock-lbl">GAME</span>
       </div>
-      <div id="dock-profile" class="dock-btn glass-3d pressable" onclick="switchMainView('profile')">
-        <span class="ico">👤</span>
-        <span>Профиль</span>
+      <div class="dock-item" data-tab="chats" onclick="switchTab('chats')">
+        <span class="dock-ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </span>
+        <span class="dock-lbl">ЧАТЫ</span>
+      </div>
+      <div class="dock-item" data-tab="profile" onclick="switchTab('profile')">
+        <span class="dock-ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+        </span>
+        <span class="dock-lbl">Профиль</span>
       </div>
     </div>
-  </nav>
+    </nav>
   <div class="snowdrift-footer">FERNESKO</div>
 
   <div id="coverLightboxModal" class="modal-overlay">
@@ -847,10 +854,11 @@
         </div>
       `).join('');
 
-      const moreBtnHTML = `
-        <div class="item-card glass-3d pressable" style="padding:11px 12px;min-height:68px;background:linear-gradient(135deg, rgba(225, 29, 72, 0.34) 0%, rgba(36, 15, 29, 0.96) 80%);border-color:rgba(251, 113, 133, 0.42);align-items:center;justify-content:center;text-align:center;" onclick="openFullCatalog()">
-          <div style="font-size:13px;font-weight:850;letter-spacing:0.4px;color:#fff;">ДРУГИЕ ИГРЫ →</div>
-          <div style="font-size:10.5px;color:#fda4af;margin-top:3px;">Все (${GAMES_CATALOG.length}+)</div>
+            const moreBtnHTML = `
+        <div class="game-tile glass-3d pressable" style="background: radial-gradient(120% 90% at 15% 0%, rgba(225, 29, 72, 0.34) 0%, rgba(225, 29, 72, 0.08) 58%, transparent 100%), linear-gradient(180deg, rgba(34, 18, 26, 0.92) 0%, rgba(19, 13, 18, 0.96) 100%); border-color: rgba(225, 29, 72, 0.32); box-shadow: inset 0 1px 0 rgba(255, 110, 140, 0.25), 0 6px 16px rgba(0, 0, 0, 0.35);" onclick="openFullCatalog()">
+          <div class="tile-accent" style="background: linear-gradient(90deg, #ff3b6b, #be123c);"></div>
+          <div class="tile-top"><div class="tile-name" style="color:#fff;">Все игры и сервисы →</div></div>
+          <div class="tile-sub">Полный каталог (+22)</div>
         </div>
       `;
 
