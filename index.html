@@ -70,10 +70,13 @@
       justify-content: space-between;
     }
 
-    .glass-3d {
-      background: linear-gradient(180deg, rgba(34, 24, 39, 0.94) 0%, rgba(20, 14, 24, 0.97) 100%);
-      border: 1px solid var(--glass-border);
-      box-shadow: inset 0 1px 0 var(--glass-highlight), 0 4px 12px rgba(0, 0, 0, 0.34);
+        .glass-3d {
+      background: linear-gradient(180deg, rgba(36, 25, 42, 0.94) 0%, rgba(19, 13, 24, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+        0 8px 22px rgba(0, 0, 0, 0.48);
       transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, filter 0.14s ease;
     }
 
@@ -193,7 +196,7 @@
     .slide-title { font-size: 15px; font-weight: 800; line-height: 1.25; max-width: 72%; }
     .slide-sub { font-size: 11px; color: var(--text-muted); }
 
-        .slide-glass-btn {
+            .slide-glass-btn {
       position: absolute;
       right: 14px;
       bottom: 14px;
@@ -212,17 +215,19 @@
       content: '';
       position: absolute;
       top: 0;
-      left: -120%;
-      width: 65%;
+      left: -130%;
+      width: 75%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
       transform: skewX(-22deg);
-      animation: btnShine 4s ease-in-out infinite;
       pointer-events: none;
     }
-    @keyframes btnShine {
-      0%, 72% { left: -120%; }
-      100% { left: 160%; }
+    .hero-slide.shining .slide-glass-btn::after {
+      animation: btnShineOnce 0.85s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+    @keyframes btnShineOnce {
+      0% { left: -130%; }
+      100% { left: 150%; }
     }
 
     .hero-dots { position: absolute; bottom: 8px; left: 16px; display: flex; gap: 5px; z-index: 4; }
@@ -1668,19 +1673,28 @@
       document.body.classList.remove('modal-open');
     }
 
-    // Авто-переключение Hero-слайдера
+        // Авто-переключение Hero-слайдера (блик 0.85s -> мгновенная смена)
     let currentSlide = 0;
-    setInterval(() => {
-      if (document.body.classList.contains('game-focus')) return;
-      const slides = document.querySelectorAll('.hero-slide');
-      const dots = document.querySelectorAll('.hero-dot');
-      if (!slides.length) return;
-      slides[currentSlide].classList.remove('active');
-      dots[currentSlide].classList.remove('active');
-      currentSlide = (currentSlide + 1) % slides.length;
-      slides[currentSlide].classList.add('active');
-      dots[currentSlide].classList.add('active');
-    }, 4500);
+    function scheduleHeroCycle() {
+      setTimeout(() => {
+        const slides = document.querySelectorAll('.hero-slide');
+        const dots = document.querySelectorAll('.hero-dot');
+        if (!slides.length || document.body.classList.contains('game-focus')) {
+          scheduleHeroCycle();
+          return;
+        }
+        slides[currentSlide].classList.add('shining');
+        setTimeout(() => {
+          slides[currentSlide].classList.remove('active', 'shining');
+          dots[currentSlide].classList.remove('active');
+          currentSlide = (currentSlide + 1) % slides.length;
+          slides[currentSlide].classList.add('active');
+          dots[currentSlide].classList.add('active');
+          scheduleHeroCycle();
+        }, 850);
+      }, 3650);
+    }
+    scheduleHeroCycle();
 
     function cycleLocale() {
       state.localeIndex = (state.localeIndex + 1) % state.locales.length;
