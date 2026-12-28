@@ -55,9 +55,20 @@
       margin: 0 auto;
       padding: 10px 12px 96px;
     }
-        body.on-home {
-      max-height: 100dvh;
-        }
+            #view-home.active {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      right: 0;
+      bottom: 96px;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+            }
 
     .glass-3d {
       background: var(--glass-bg);
