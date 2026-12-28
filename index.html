@@ -127,61 +127,41 @@
     }
 
     /* Hero-слайдер (4 баннера с вылетом макушки без левой тени) */
+  /* Hero Слайдер */
     .hero-box {
       position: relative;
-      border-radius: 20px;
+      width: 100%;
+      height: 128px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
       margin-bottom: 10px;
-      min-height: 132px;
-      overflow: visible;
     }
+
     .hero-slide {
-      display: none;
-      position: relative;
-      border-radius: 20px;
-      padding: 13px 14px 12px;
-      min-height: 132px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 24px rgba(0, 0, 0, 0.42);
-      flex-direction: column;
-      justify-content: space-between;
-      animation: fadeSlide 0.35s ease;
-    }
-    .hero-slide.active { display: flex; }
-    @keyframes fadeSlide { from { opacity: 0.45; transform: scale(0.99); } to { opacity: 1; transform: scale(1); } }
-    .hero-art-layer {
       position: absolute;
-      right: 0;
-      bottom: 0;
-      width: 54%;
-      height: 118%;
-      background-size: contain;
-      background-position: right bottom;
-      background-repeat: no-repeat;
-      pointer-events: none;
-      z-index: 1;
-      border-bottom-right-radius: 20px;
-    }
-    .hero-content {
-      position: relative;
-      z-index: 2;
+      inset: 0;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 107px;
-      max-width: 66%;
+      opacity: 0;
+      transform: translateX(18px) scale(0.98);
+      pointer-events: none;
+            visibility: hidden;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .slide-bg-giveaway {
-      background: radial-gradient(circle at 82% 20%, rgba(225, 29, 72, 0.44), transparent 58%), linear-gradient(135deg, #2b1223 0%, #15101b 100%);
+
+    .hero-slide.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+            visibility: visible;
     }
-    .slide-bg-playerok {
-      background: radial-gradient(circle at 82% 20%, rgba(56, 189, 248, 0.34), transparent 58%), linear-gradient(135deg, #122236 0%, #14121f 100%);
-    }
-    .slide-bg-slogan {
-      background: radial-gradient(circle at 82% 20%, rgba(168, 85, 247, 0.36), transparent 58%), linear-gradient(135deg, #241436 0%, #14111d 100%);
-    }
-    .slide-bg-sos {
-      background: radial-gradient(circle at 82% 20%, rgba(251, 146, 60, 0.34), transparent 58%), linear-gradient(135deg, #2d1812 0%, #151118 100%);
-    }
+
+    .slide-bg-giveaway { background: linear-gradient(135deg, rgba(225, 29, 72, 0.38) 0%, rgba(30, 14, 36, 0.92) 75%); }
+    .slide-bg-playerok { background: linear-gradient(135deg, rgba(59, 130, 246, 0.25) 0%, rgba(22, 15, 28, 0.94) 75%); }
+    .slide-bg-slogan { background: linear-gradient(135deg, rgba(244, 63, 94, 0.26) 0%, rgba(19, 13, 24, 0.95) 75%); }
+    .slide-bg-sos { background: linear-gradient(135deg, rgba(239, 68, 68, 0.30) 0%, rgba(24, 12, 20, 0.95) 75%); }
 
     .slide-tag {
       display: inline-flex;
