@@ -342,7 +342,7 @@
       position: fixed;
       left: 0;
       right: 0;
-      bottom: 46px;
+      bottom: 40px;
       z-index: 30;
       max-width: 480px;
       margin: 0 auto;
@@ -854,10 +854,12 @@
         </div>
       `).join('');
 
-             const moreBtnHTML = `
-    <div class="item-card glass-3d pressable" style="padding:11px 12px;min-height:80px;background:linear-gradient(135deg, rgba(244, 63, 94, 0.28), rgba(18, 12, 16, 0.94));border-color:rgba(244, 63, 94, 0.35);" onclick="openFullCatalog()">
-      <div style="font-size:13px;font-weight:800;line-height:1.2;color:#fff;">Все игры и сервисы →</div>
-      <div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;line-height:1.28;">Полный каталог (${GAMES_CATALOG.length}+)</div>
+               const moreBtnHTML = `
+    <div class="item-card glass-3d pressable" style="padding:11px 12px;justify-content:center;background:linear-gradient(135deg, rgba(239, 68, 68, 0.24), rgba(18, 12, 16, 0.92));" onclick="openFullCatalog()">
+      <div>
+        <div style="font-size:13px;font-weight:800;line-height:1.2;color:#fff;">Все игры и сервисы →</div>
+        <div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;line-height:1.28;">Полный каталог (${GAMES_CATALOG.length}+)</div>
+      </div>
     </div>
   `;
 
