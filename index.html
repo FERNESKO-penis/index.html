@@ -48,27 +48,19 @@
       opacity: 0.65;
     }
 
-                  .app-shell {
+                      .app-shell {
       position: relative;
       z-index: 2;
       max-width: 480px;
       margin: 0 auto;
-      padding: 10px 12px 96px;
+      padding: 10px 12px 92px;
     }
-            #view-home.active {
-      position: fixed;
-      top: 56px;
-      left: 0;
-      right: 0;
-      bottom: 96px;
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 0 12px;
-      overflow: hidden;
+    #view-home.active {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-            }
+      min-height: calc(100dvh - 148px);
+    }
 
     .glass-3d {
       background: var(--glass-bg);
