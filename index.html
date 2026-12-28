@@ -337,16 +337,13 @@
     .warn-box { padding: 9px 11px; border-radius: 11px; background: rgba(225, 29, 72, 0.14); border: 1px solid rgba(251, 113, 133, 0.3); font-size: 11px; line-height: 1.35; color: #fecdd3; margin: 8px 0 12px; }
     .btn-primary-ruby { width: 100%; height: 44px; border-radius: 13px; background: linear-gradient(135deg, var(--ruby) 0%, #be123c 100%); border: 1px solid rgba(255,255,255,0.22); box-shadow: 0 6px 20px var(--ruby-glow); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; }
     /* Нижний стеклянный док (4 кнопки) */
-             .bottom-dock-wrap {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 40px;
+                 .bottom-dock-wrap {
+      position: relative;
+      width: 100%;
+      margin: 6px auto 0;
+      padding: 6px 0 12px;
       z-index: 30;
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 6px 12px env(safe-area-inset-bottom);
-             }
+                 }
 
     .dock-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
 
@@ -425,7 +422,7 @@
       <div id="brandLogoText" class="brand-logo" onclick="switchMainView('home')">FERNESKO CLUB 🥀</div>
       <div class="header-actions">
         <div id="btnSnowToggle" class="icon-pill glass-3d pressable active-snow" onclick="toggleSnow()" title="Снег / Тема">❄️</div>
-        <div class="icon-pill glass-3d pressable" onclick="openExternal('https://t.me')">✈️</div>
+        <div class="icon-pill glass-3d pressable" style="background:linear-gradient(155deg, rgba(244, 63, 94, 0.28) 0%, rgba(22, 15, 27, 0.95) 75%);border-color:rgba(244, 63, 94, 0.35);color:#fff;" onclick="openExternal('https://t.me')" title="Канал @fernesko"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></div>
         <div id="btnLangCurr" class="icon-pill glass-3d pressable" onclick="cycleLocale()">RU · ₽</div>
         <div class="icon-pill glass-3d pressable" onclick="openCartModal()">🛒 <span id="cartCount" class="cart-badge">0</span></div>
       </div>
