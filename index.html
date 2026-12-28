@@ -142,7 +142,7 @@
 
     /* Hero-слайдер (4 баннера с вылетом макушки без левой тени) */
   /* Hero Слайдер */
-    /* Hero Слайдер (4 баннера с вылетом макушки и бесшовным скруглением углов) */
+        /* Hero Слайдер (увеличенный масштаб с вылетом макушки + бесшовное растворение) */
     .hero-box {
       position: relative;
       border-radius: var(--radius-md);
@@ -170,16 +170,16 @@
       position: absolute;
       right: 0;
       bottom: 0;
-      width: 62%;
-      height: 122%;
+      width: 74%;
+      height: 158%;
       background-size: contain;
       background-position: right bottom;
       background-repeat: no-repeat;
       pointer-events: none;
       z-index: 1;
       border-bottom-right-radius: var(--radius-md);
-      -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.65) 18%, #000 38%);
-      mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.65) 18%, #000 38%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.35) 24%, rgba(0,0,0,0.85) 42%, #000 56%);
+      mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.35) 24%, rgba(0,0,0,0.85) 42%, #000 56%);
     }
 
     .hero-content {
@@ -189,21 +189,22 @@
       flex-direction: column;
       justify-content: space-between;
       min-height: 107px;
-      max-width: 62%;
+      max-width: 58%;
     }
 
     .slide-bg-giveaway {
-      background: radial-gradient(circle at 80% 30%, rgba(225, 29, 72, 0.36), transparent 62%), linear-gradient(135deg, #271022 0%, #150e19 100%);
+      background: linear-gradient(90deg, #240f20 0%, #1d0d1a 52%, #190b16 100%);
     }
     .slide-bg-playerok {
-      background: radial-gradient(circle at 80% 30%, rgba(56, 189, 248, 0.28), transparent 62%), linear-gradient(135deg, #132033 0%, #12111d 100%);
+      background: linear-gradient(90deg, #121e30 0%, #0f1826 52%, #0d1420 100%);
     }
     .slide-bg-slogan {
-      background: radial-gradient(circle at 80% 30%, rgba(244, 63, 94, 0.30), transparent 62%), linear-gradient(135deg, #251124 0%, #140f1a 100%);
+      background: linear-gradient(90deg, #220f1e 0%, #1b0c18 52%, #170a14 100%);
     }
     .slide-bg-sos {
-      background: radial-gradient(circle at 80% 30%, rgba(239, 68, 68, 0.32), transparent 62%), linear-gradient(135deg, #29111d 0%, #140e18 100%);
+      background: linear-gradient(90deg, #26101b 0%, #1d0c15 52%, #180a11 100%);
     }
+ 
     
     .slide-tag {
       display: inline-flex;
