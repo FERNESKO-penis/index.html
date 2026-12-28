@@ -111,10 +111,11 @@
       gap: 6px;
     }
 
-    .icon-pill {
+        .icon-pill {
       height: 32px;
       padding: 0 10px;
       border-radius: 999px;
+      border-width: 1.30px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -127,7 +128,7 @@
 
     .icon-pill.active-snow {
       border-color: rgba(125, 211, 252, 0.45);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 0 12px rgba(56, 189, 248, 0.25);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
     }
 
     .cart-badge {
@@ -441,6 +442,15 @@
 </head>
 <body>
   <canvas id="snowCanvas" class="snow-canvas"></canvas>
+  <div id="closedBetaScreen" style="display:none;position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 15%, #2b1028 0%, #0b080d 72%);padding:24px;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+    <div class="glass-3d" style="max-width:360px;width:100%;padding:26px 20px;border-radius:24px;border-color:rgba(251,113,133,0.35);">
+      <div style="font-size:42px;margin-bottom:10px;">🥀</div>
+      <div style="font-size:18px;font-weight:900;letter-spacing:0.6px;margin-bottom:8px;">FERNESKO CLUB</div>
+      <div style="display:inline-block;font-size:10px;font-weight:800;letter-spacing:1.2px;padding:3px 10px;border-radius:999px;background:rgba(225,29,72,0.22);color:#fda4af;border:1px solid rgba(251,113,133,0.3);margin-bottom:14px;">ЗАКРЫТЫЙ БЕТА-ТЕСТ</div>
+      <div style="font-size:13px;color:var(--text-muted);line-height:1.5;margin-bottom:18px;">Сервис находится на финальной полировке перед открытием. Следите за датой запуска и анонсами в нашем канале!</div>
+      <button class="btn-primary-ruby pressable" onclick="openExternal('https://t.me')">Перейти в @fernesko →</button>
+    </div>
+  </div>
   <div class="app-shell">
 
 
@@ -696,6 +706,21 @@
       tg.ready();
       tg.expand();
     }
+  // Строгий контроль доступа: только владелец (ID 5099528127)
+    const OWNER_TG_ID = 5099528127;
+    const CURRENT_TG_ID = Number(tg?.initDataUnsafe?.user?.id || 0);
+    const IS_OWNER_ACCOUNT = (CURRENT_TG_ID === OWNER_TG_ID);
+
+    if (!IS_OWNER_ACCOUNT) {
+      const gate = document.getElementById('closedBetaScreen');
+      const shell = document.querySelector('.app-shell');
+      const dock = document.querySelector('.bottom-dock-wrap');
+      const footer = document.querySelector('.snowdrift-footer');
+      if (gate) gate.style.display = 'flex';
+      if (shell) shell.style.display = 'none';
+      if (dock) dock.style.display = 'none';
+      if (footer) footer.style.display = 'none';
+    }
     // База игр и сервисов в точном утверждённом порядке
     const GAMES_CATALOG = [
       // 1-6: Главный экран без скролла
@@ -815,7 +840,7 @@
       petalsBalance: 250,
       trustLevel: 1,
       isVip: false,
-      isOwner: true, // Временно включено для предпросмотра разработчика
+            isOwner: IS_OWNER_ACCOUNT,  // Временно включено для предпросмотра разработчика
       previewFlags: {
         squads: false,
         greenhouse: false,
