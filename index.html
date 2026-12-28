@@ -48,13 +48,17 @@
       opacity: 0.65;
     }
 
-              .app-shell {
+                  .app-shell {
       position: relative;
       z-index: 2;
       max-width: 480px;
       margin: 0 auto;
       padding: 10px 12px 96px;
-              }
+    }
+    body.on-home {
+      height: 100vh;
+      overflow: hidden;
+    }
 
     .glass-3d {
       background: var(--glass-bg);
@@ -891,6 +895,7 @@
       }
 
       if (viewName === 'chats') renderChatsHub();
+      document.body.classList.toggle('on-home', viewName === 'home');
       if (viewName === 'profile') renderProfileHub(true);
 
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1713,7 +1718,7 @@
 
     // Блокировка случайного сворачивания Telegram Mini App при свайпе
     if (tg && tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-
+document.body.classList.add('on-home');
     window.addEventListener('resize', initSnow);
     initSnow();
     drawSnow();
