@@ -493,66 +493,54 @@
   <main id="view-home" class="view-section active">
 
 
-            <div class="hero-box" id="heroSlider">
-        <!-- Слайд 1: Розыгрыш -->
-        <div class="hero-slide slide-bg-giveaway active">
+                  <div id="heroSlider" class="hero-box glass-3d">
+        <div class="hero-slide slide-bg-giveaway active" data-index="0">
           <div class="hero-art-layer" style="background-image:url('Без%20названия100_20261229013210.png');"></div>
-          <div class="hero-content">
-            <div>
-              <div class="hero-badge"><span class="live-dot"></span> СОБЫТИЕ СЕЗОНА</div>
-              <div class="hero-title">Розыгрыш на 5 000 Stars!</div>
-              <div class="hero-sub">Забери призовой фонд: играй в мини-игры и собирай F-токены</div>
-            </div>
+          <span class="slide-tag" style="position:relative;z-index:2;">🎁 Активный розыгрыш</span>
+          <div style="position:relative;z-index:2;max-width:60%;">
+            <div class="slide-title">Разыгрываем 5 000 Stars и редкие кейсы!</div>
+            <div class="slide-sub">Участие доступно всем с 1-го уровня</div>
           </div>
-          <button class="slide-glass-btn pressable" style="z-index:3;" onclick="openGiveawayModal()">Перейти →</button>
+          <button class="slide-glass-btn pressable" style="z-index:3;" onclick="openProfileTab('giveaways')">Перейти →</button>
         </div>
 
-        <!-- Слайд 2: Playerok / Отзывы -->
-        <div class="hero-slide slide-bg-playerok">
+        <div class="hero-slide slide-bg-playerok" data-index="1">
           <div class="hero-art-layer" style="background-image:url('Без%20названия100_20261229013056.png');"></div>
-          <div class="hero-content">
-            <div>
-              <div class="hero-badge"><span class="live-dot" style="background:#38bdf8;box-shadow:0 0 8px #38bdf8;"></span> РЕПУТАЦИЯ 5.0</div>
-              <div class="hero-title">200+ отзывов на Playerok</div>
-              <div class="hero-sub">Сотни успешных сделок, быстрая выдача и реальные отзывы игроков</div>
-            </div>
+          <span class="slide-tag" style="position:relative;z-index:2;">⭐ Репутация · Playerok</span>
+          <div style="position:relative;z-index:2;max-width:60%;">
+            <div class="slide-title">Legioner Skvish · 5.0 ★</div>
+            <div class="slide-sub">Более 3 000+ реальных отзывов покупателей</div>
           </div>
-          <button class="slide-glass-btn pressable" style="z-index:3;" onclick="openReviewsModal()">Отзывы →</button>
+          <button class="slide-glass-btn pressable" style="z-index:3;" onclick="switchMainView('reviews')">Отзывы →</button>
         </div>
 
-        <!-- Слайд 3: Мини-игры с друзьями -->
-        <div class="hero-slide slide-bg-slogan">
+        <div class="hero-slide slide-bg-slogan" data-index="2">
           <div class="hero-art-layer" style="background-image:url('Без%20названия100_20261229013357.png');"></div>
-          <div class="hero-content">
-            <div>
-              <div class="hero-badge"><span class="live-dot" style="background:#fb7185;box-shadow:0 0 8px #fb7185;"></span> ИГРОВОЙ КЛУБ</div>
-              <div class="hero-title">7 мини-игр и баттлы 2v2</div>
-              <div class="hero-sub">Играй в Дурака, Сапёра и Crash с друзьями за лепестки 🥀</div>
-            </div>
+          <span class="slide-tag" style="position:relative;z-index:2;">🎮 Мини-игры и клуб</span>
+          <div style="position:relative;z-index:2;max-width:60%;">
+            <div class="slide-title">7 мини-игр и баттлы с друзьями</div>
+            <div class="slide-sub">Дурак 2v2, Сапёр, Crash и дуэли за лепестки 🥀</div>
           </div>
-          <button class="slide-glass-btn pressable" style="z-index:3;" onclick="switchMainView('games')">Играть →</button>
+          <button class="slide-glass-btn pressable" style="z-index:3;" onclick="switchMainView('game')">Играть →</button>
         </div>
 
-        <!-- Слайд 4: Поддержка SOS -->
-        <div class="hero-slide slide-bg-sos">
+        <div class="hero-slide slide-bg-sos" data-index="3">
           <div class="hero-art-layer" style="background-image:url('Без%20названия100_20261229013248.png');"></div>
-          <div class="hero-content">
-            <div>
-              <div class="hero-badge"><span class="live-dot" style="background:#f87171;box-shadow:0 0 8px #f87171;"></span> ПОДДЕРЖКА 24/7</div>
-              <div class="hero-title">Помощь в любую секунду</div>
-              <div class="hero-sub">Возник вопрос по заказу или игре? Ответим лично и решим сразу</div>
-            </div>
+          <span class="slide-tag" style="position:relative;z-index:2;">🆘 Поддержка SOS</span>
+          <div style="position:relative;z-index:2;max-width:60%;">
+            <div class="slide-title">Остались вопросы по заказу?</div>
+            <div class="slide-sub">Поможем в течение нескольких минут</div>
           </div>
-          <button class="slide-glass-btn pressable" style="z-index:3;" onclick="openSupportModal()">Написать →</button>
+          <button class="slide-glass-btn pressable" style="z-index:3;" onclick="openExternal('https://t.me')">Написать →</button>
         </div>
 
         <div class="hero-dots" id="heroDots" style="z-index:3;">
-          <span class="hero-dot active" onclick="setHeroSlide(0)"></span>
-          <span class="hero-dot" onclick="setHeroSlide(1)"></span>
-          <span class="hero-dot" onclick="setHeroSlide(2)"></span>
-          <span class="hero-dot" onclick="setHeroSlide(3)"></span>
+          <div class="hero-dot active"></div>
+          <div class="hero-dot"></div>
+          <div class="hero-dot"></div>
+          <div class="hero-dot"></div>
         </div>
-            </div>
+                  </div>
 
              <div id="topGamesList" class="items-grid-2" style="gap:7px;"></div>
 
