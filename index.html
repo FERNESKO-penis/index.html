@@ -1004,7 +1004,7 @@
     function renderCatalogSearch() {
       const q = document.getElementById('catalogSearchInput').value.trim().toLowerCase();
       const serviceIds = ['tg_stars', 'steam', 'ps_xbox', 'discord', 'ai_subs', 'apple', 'spotify_yt'];
-      const pcIds = ['fortnite', 'valorant', 'minecraft', 'genshin_hsr', 'zzz'];
+            const pcIds = ['fortnite', 'valorant', 'marvel_rivals', 'minecraft', 'genshin_hsr', 'zzz'];
       const filtered = GAMES_CATALOG.filter(g => {
         const matchText = g.name.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q);
         if (!matchText) return false;
