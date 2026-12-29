@@ -448,32 +448,40 @@
            }
 
     /* Модальные окна */
-       /* Полноэкранный режим внутри диалога (скрывает верхнюю шапку и док) + Лента со снегом и доком */
+           /* Полноэкранный режим Чатов, Диалогов и Ленты + высокий FPS (заморозка фона) */
+    body.on-chats .top-header,
     body.chat-immersive .top-header,
+    body.feed-immersive .top-header {
+      display: none !important;
+    }
+
     body.chat-immersive .bottom-dock-wrap,
     body.chat-immersive .snowdrift-footer {
       display: none !important;
     }
-    body.chat-immersive .app-shell {
-      padding: 0 !important;
-      max-width: 480px;
-    }
 
-    body.feed-immersive .top-header {
+    body.chat-immersive .snow-canvas,
+    body.feed-immersive .snow-canvas {
       display: none !important;
     }
+
+    body.chat-immersive .app-shell,
     body.feed-immersive .app-shell {
       padding: 0 !important;
       max-width: 480px;
     }
 
     @keyframes roomSlideIn {
-      from { opacity: 0; transform: translateX(18px); }
+      from { opacity: 0; transform: translateX(22px); }
       to { opacity: 1; transform: translateX(0); }
     }
-    @keyframes feedFadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes roomSlideOut {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(24px); }
+    }
+    @keyframes msgPopIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .chat-room-fullscreen {
@@ -484,8 +492,15 @@
       z-index: 35;
       display: flex;
       flex-direction: column;
-      background: radial-gradient(circle at 50% 0%, #241026 0%, var(--bg-deep) 68%);
-      animation: roomSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      background:
+        radial-gradient(circle at 80% 18%, rgba(225, 29, 72, 0.13) 0%, transparent 45%),
+        radial-gradient(circle at 20% 78%, rgba(136, 19, 55, 0.14) 0%, transparent 50%),
+        #0d0911;
+      will-change: transform, opacity;
+      animation: roomSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .chat-room-fullscreen.closing {
+      animation: roomSlideOut 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
     }
 
     .feed-fullscreen-wrap {
@@ -499,65 +514,195 @@
       z-index: 25;
       display: flex;
       flex-direction: column;
-      background: transparent;
-      animation: feedFadeUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      background: radial-gradient(circle at 50% 0%, #241026 0%, var(--bg-deep) 68%);
+      will-change: transform, opacity;
     }
 
-    .chat-room-header {
+    .chat-top-switcher {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
-      background: rgba(22, 13, 24, 0.90);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
-      backdrop-filter: blur(12px);
+      padding: 10px 12px 8px;
       gap: 8px;
+    }
+
+    .chat-room-header-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 10px 4px;
+      padding: 7px 9px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(36, 25, 42, 0.94) 0%, rgba(19, 13, 24, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+      gap: 8px;
+    }
+
+    .unified-search-box {
+      display: flex;
+      align-items: center;
+      height: 44px;
+      padding: 0 6px 0 13px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(33, 22, 39, 0.94) 0%, rgba(18, 12, 23, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+      gap: 8px;
+    }
+    .unified-search-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
+      min-width: 0;
+    }
+    .unified-search-plus {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.35), rgba(159, 18, 57, 0.45));
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .chat-messages-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 12px;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
+    .msg-row-wrap {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      touch-action: pan-y;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: msgPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     .msg-bubble {
-      max-width: 80%;
-      padding: 9px 12px;
+      max-width: 78%;
+      padding: 8px 12px;
       border-radius: 16px;
-      font-size: 13px;
-      line-height: 1.4;
+      font-size: 13.5px;
+      line-height: 1.38;
       position: relative;
       word-wrap: break-word;
+      user-select: none;
     }
 
     .msg-bubble.incoming {
       align-self: flex-start;
-      background: linear-gradient(180deg, rgba(36, 25, 42, 0.96) 0%, rgba(21, 14, 27, 0.98) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: linear-gradient(180deg, rgba(35, 26, 42, 0.96) 0%, rgba(22, 16, 28, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.10);
       border-bottom-left-radius: 5px;
-      color: #f8fafc;
+      color: #f1f5f9;
     }
 
     .msg-bubble.outgoing {
       align-self: flex-end;
-      background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(145deg, rgba(136, 24, 54, 0.92) 0%, rgba(86, 16, 38, 0.96) 100%);
+      border: 1px solid rgba(251, 113, 133, 0.24);
       border-bottom-right-radius: 5px;
       color: #fff;
-      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.32);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    .msg-photo-card {
+      align-self: flex-end;
+      max-width: 195px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      user-select: none;
+    }
+    .msg-photo-card.incoming { align-self: flex-start; }
+
+    .msg-photo-thumb-wrap {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+    .msg-photo-thumb-wrap img {
+      width: 195px;
+      max-height: 215px;
+      object-fit: cover;
+      display: block;
+    }
+    .msg-photo-time-pill {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(10, 7, 13, 0.68);
+      backdrop-filter: blur(4px);
+      font-size: 10px;
+      color: #fff;
+    }
+
+    .msg-reply-quote {
+      padding: 4px 8px;
+      margin-bottom: 5px;
+      border-left: 2px solid #fb7185;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.24);
+      font-size: 11px;
+      color: #fecdd3;
+    }
+
+    .msg-reactions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .msg-reaction-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      cursor: pointer;
     }
 
     .msg-meta {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 6px;
+      gap: 5px;
       font-size: 10px;
-      opacity: 0.72;
-      margin-top: 4px;
+      opacity: 0.68;
+      margin-top: 3px;
+    }
+
+    .chat-reply-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: rgba(28, 17, 33, 0.96);
+      border-top: 1px solid rgba(251, 113, 133, 0.25);
+      font-size: 11.5px;
     }
 
     .chat-input-bar {
@@ -569,17 +714,26 @@
       border-top: 1px solid rgba(255, 255, 255, 0.10);
     }
 
-    .feed-fullscreen-wrap {
+    .reaction-picker-bar {
       position: fixed;
-      inset: 0;
-      max-width: 480px;
-      margin: 0 auto;
-      z-index: 35;
+      z-index: 60;
       display: flex;
-      flex-direction: column;
-      background: radial-gradient(circle at 50% 0%, #241026 0%, var(--bg-deep) 68%);
-      }
-    
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(28, 18, 34, 0.98);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+      animation: msgPopIn 0.16s ease;
+    }
+    .reaction-picker-bar span {
+      font-size: 20px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .reaction-picker-bar span:active { transform: scale(1.3); }
+
+    /* модальные окна */ 
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -1020,6 +1174,7 @@
       profileTab: 'main',
       gameSubTab: 'games',
       topFilter: 'global'
+            activeScreen: 'home',
     };
 
     // Проверка регистрации при первом входе
@@ -1080,8 +1235,10 @@
     }
 
     // Переключение экранов + динамический логотип CLUB / STORE / GAME
+        // Переключение экранов + умная заморозка скрытых фоновых анимаций
     function switchMainView(viewName) {
-                  document.body.classList.remove('chat-immersive', 'feed-immersive');
+      state.activeScreen = viewName;
+      document.body.classList.remove('chat-immersive', 'feed-immersive');
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.dock-btn').forEach(el => el.classList.remove('active'));
 
@@ -1100,17 +1257,15 @@
         logoEl.textContent = 'FERNESKO CLUB 🥀';
       }
 
-      if (viewName === 'game') {
-        document.body.classList.add('game-focus');
-        renderGameHub();
-      } else {
-        document.body.classList.remove('game-focus');
-      }
-
-      if (viewName === 'chats') renderChatsHub();
       document.body.classList.toggle('on-home', viewName === 'home');
+      document.body.classList.toggle('on-chats', viewName === 'chats');
+      document.body.classList.toggle('game-focus', viewName === 'game');
+
+      if (viewName === 'game') renderGameHub();
+      if (viewName === 'chats') renderChatsHub();
       if (viewName === 'profile') renderProfileHub(true);
 
+      if (typeof syncFrozenBackgrounds === 'function') syncFrozenBackgrounds();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
@@ -1621,20 +1776,20 @@
       showToast('Лобби режимов (На ставку 🥀 / Без ставки / Приватная комната На желание 🎯) готова к подключению сервера!');
     }
 
-    function tapRoseAction() {
+        function tapRoseAction() {
       state.petalsBalance += 1;
       const el = document.getElementById('tapCounterText');
       if (el) el.textContent = `Баланс: ${state.petalsBalance} 🥀`;
     }
-    // Раздел ЧАТЫ и Друзья
-     // Раздел ЧАТЫ, Друзья, Канал клуба и Лента
+
+    // Раздел ЧАТЫ, Друзья, Канал клуба и Лента
     let demoChatMessages = [
-      { id: 1, from: 'them', text: 'Привет, бро! Сыграем 1 на 1 в Дурака? 🔥', time: '17:04' },
-      { id: 2, from: 'me', text: 'Го, залетай в лобби на 50 🥀!', time: '17:05' }
+      { id: 1, from: 'them', text: 'Привет, бро! Сыграем 1 на 1 в Дурака? 🔥', time: '17:04', reactions: [], replyTo: null },
+      { id: 2, from: 'me', text: 'Го, залетай в лобби на 50 🥀!', time: '17:05', reactions: ['🔥'], replyTo: null }
     ];
 
     let clubChannelPosts = [
-      { id: 101, text: '🥀 Добро пожаловать в закрытый тест FERNESKO CLUB! Скоро открываем сезон и первый розыгрыш на 5 000 Stars.', time: 'Сегодня, 14:20' }
+      { id: 101, text: '🥀 Добро пожаловать в закрытый тест FERNESKO CLUB! Скоро открываем сезон и первый розыгрыш на 5 000 Stars.', time: 'Сегодня, 14:20', reactions: ['🥀', '🔥'] }
     ];
 
     let demoFeedPosts = [
@@ -1642,46 +1797,57 @@
       { id: 2, author: 'ShadowRose', badge: 'PRO', subtitle: '12 мин. назад · Пост', tag: '', media: '', text: 'Кто сегодня вечером пойдёт в Дурака 2v2 на 100 лепестков? Пишите в личку, соберём стол 🔥', likes: 47, comments: 9 }
     ];
 
+    let activeReplyMsg = null;
+
     function renderChatsHub() {
       document.body.classList.remove('chat-immersive', 'feed-immersive');
+      document.body.classList.add('on-chats');
+      if (typeof syncFrozenBackgrounds === 'function') syncFrozenBackgrounds();
+      activeReplyMsg = null;
       const area = document.getElementById('chatsHubArea');
+      const lastChan = clubChannelPosts[clubChannelPosts.length - 1];
+      const lastMsg = demoChatMessages[demoChatMessages.length - 1];
+
       area.innerHTML = `
-        <div style="display:flex;justify-content:center;margin-bottom:10px;">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:250px;">
-            <button class="filter-chip glass-3d pressable" style="padding:7px 12px;text-align:center;" onclick="openFeedFullscreen()">🔥 Лента</button>
-            <button class="filter-chip glass-3d active" style="padding:7px 12px;text-align:center;">💬 Чаты</button>
+        <div class="chat-top-switcher" style="padding:2px 0 10px;">
+          <div style="width:36px;"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;max-width:230px;">
+            <button class="filter-chip glass-3d pressable" style="padding:7px 10px;text-align:center;" onclick="openFeedFullscreen()">🔥 Лента</button>
+            <button class="filter-chip glass-3d active" style="padding:7px 10px;text-align:center;">💬 Чаты</button>
           </div>
+          <div style="width:36px;"></div>
         </div>
 
-        <div style="display:flex;gap:7px;margin-bottom:10px;">
-          <input id="friendSearchInput" class="calc-input" style="margin:0;flex:1;" placeholder="🔍 Найти друга по уникальному нику..." />
-          <button class="icon-pill glass-3d pressable" style="width:44px;height:44px;padding:0;border-radius:12px;font-size:18px;" onclick="addFriendDemo()" title="Добавить по нику">+</button>
+        <div class="unified-search-box">
+          <span style="opacity:0.65;font-size:14px;">🔍</span>
+          <input id="friendSearchInput" placeholder="Найти друга по уникальному нику..." onkeydown="if(event.key==='Enter')addFriendDemo()" />
+          <button class="unified-search-plus pressable" onclick="addFriendDemo()" title="Добавить по нику">+</button>
         </div>
 
-        <div class="calc-card glass-3d" style="padding:10px;">
-          <div class="gift-row" style="border-color:rgba(251,113,133,0.35);background:rgba(225,29,72,0.12);cursor:pointer;" onclick="openClubChannel()">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <div style="width:38px;height:38px;border-radius:12px;background:rgba(225,29,72,0.22);display:flex;align-items:center;justify-content:center;font-size:18px;">📌</div>
-              <div>
+        <div class="calc-card glass-3d" style="padding:10px;animation:msgPopIn 0.2s ease;">
+          <div class="gift-row" style="border-color:rgba(251,113,133,0.32);background:rgba(225,29,72,0.10);cursor:pointer;" onclick="openClubChannel()">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <div style="width:40px;height:40px;border-radius:12px;background:rgba(225,29,72,0.20);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📌</div>
+              <div style="min-width:0;">
                 <div style="font-size:13px;font-weight:800;">FERNESKO CLUB · Канал</div>
-                <div style="font-size:11px;color:#fda4af;">${clubChannelPosts[clubChannelPosts.length - 1].text.slice(0, 38)}...</div>
+                <div style="font-size:11px;color:#fda4af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lastChan ? lastChan.text : 'Новости клуба'}</div>
               </div>
             </div>
-            <span style="font-size:10.5px;font-weight:700;color:var(--text-muted);">Закреп ›</span>
+            <span style="font-size:10.5px;font-weight:700;color:var(--text-muted);padding-left:6px;">Закреп ›</span>
           </div>
 
           <div class="gift-row" style="margin-bottom:0;cursor:pointer;" onclick="openChatDialog('Alex_EN', true)">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <div style="position:relative;width:38px;height:38px;border-radius:12px;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.35);display:flex;align-items:center;justify-content:center;font-size:18px;">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <div style="position:relative;width:40px;height:40px;border-radius:12px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.30);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
                 👤
                 <span style="position:absolute;bottom:-1px;right:-1px;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid #160d18;"></span>
               </div>
-              <div>
+              <div style="min-width:0;">
                 <div style="font-size:13px;font-weight:750;">Alex_EN</div>
-                <div style="font-size:11px;color:var(--text-muted);">${demoChatMessages[demoChatMessages.length - 1].text || '📷 Фотография'}</div>
+                <div style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lastMsg ? (lastMsg.text || '📷 Фотография') : ''}</div>
               </div>
             </div>
-            <span style="font-size:11px;font-weight:700;color:#fda4af;">17:05 ›</span>
+            <span style="font-size:11px;font-weight:700;color:#fda4af;padding-left:6px;">${lastMsg ? lastMsg.time : ''} ›</span>
           </div>
         </div>
       `;
@@ -1693,18 +1859,26 @@
       showToast(`Заявка в друзья отправлена игроку @${nick}!`);
       document.getElementById('friendSearchInput').value = '';
     }
-      function openClubChannel() {
+
+    function closeRoomAnimated(callback) {
+      const room = document.querySelector('.chat-room-fullscreen');
+      if (!room) { callback(); return; }
+      room.classList.add('closing');
+      setTimeout(callback, 175);
+    }
+
+    function openClubChannel() {
       document.body.classList.add('chat-immersive');
       const area = document.getElementById('chatsHubArea');
       area.innerHTML = `
         <div class="chat-room-fullscreen">
-          <div class="chat-room-header">
-            <div class="btn-back glass-3d pressable" onclick="renderChatsHub()">← Назад</div>
+          <div class="chat-room-header-box">
+            <div class="btn-back glass-3d pressable" onclick="closeRoomAnimated(renderChatsHub)">← Назад</div>
             <div style="flex:1;text-align:center;">
               <div style="font-size:14px;font-weight:800;">FERNESKO CLUB 🥀</div>
               <div style="font-size:10.5px;color:#fda4af;">Официальный канал новостей</div>
             </div>
-            <div style="width:64px;"></div>
+            <div style="width:66px;"></div>
           </div>
           <div id="channelPostsBox" class="chat-messages-scroll"></div>
           ${state.isOwner ? `
@@ -1726,10 +1900,13 @@
       const box = document.getElementById('channelPostsBox');
       if (!box) return;
       box.innerHTML = clubChannelPosts.map(p => `
-        <div class="msg-bubble incoming" style="max-width:92%;border-color:rgba(251,113,133,0.3);">
-          <div style="font-size:11px;font-weight:800;color:#fda4af;margin-bottom:4px;">👑 FERNESKO</div>
-          <div>${p.text}</div>
-          <div class="msg-meta"><span>${p.time}</span></div>
+        <div class="msg-row-wrap">
+          <div class="msg-bubble incoming" style="max-width:92%;border-color:rgba(251,113,133,0.26);">
+            <div style="font-size:11px;font-weight:800;color:#fda4af;margin-bottom:4px;">👑 FERNESKO</div>
+            <div>${p.text}</div>
+            ${p.reactions && p.reactions.length ? `<div class="msg-reactions-row">${p.reactions.map(r => `<span class="msg-reaction-pill">${r}</span>`).join('')}</div>` : ''}
+            <div class="msg-meta"><span>${p.time}</span></div>
+          </div>
         </div>
       `).join('');
       box.scrollTop = box.scrollHeight;
@@ -1740,7 +1917,7 @@
       const txt = inp.value.trim();
       if (!txt) return;
       const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      clubChannelPosts.push({ id: Date.now(), text: txt, time: now });
+      clubChannelPosts.push({ id: Date.now(), text: txt, time: now, reactions: [] });
       inp.value = '';
       renderChannelPostsList();
     }
@@ -1753,15 +1930,16 @@
         : `<span style="font-size:11px;font-weight:600;color:var(--text-muted);margin-left:6px;">не в сети</span>`;
       area.innerHTML = `
         <div class="chat-room-fullscreen">
-          <div class="chat-room-header">
-            <div class="btn-back glass-3d pressable" onclick="renderChatsHub()">← Назад</div>
+          <div class="chat-room-header-box">
+            <div class="btn-back glass-3d pressable" onclick="closeRoomAnimated(renderChatsHub)">← Назад</div>
             <div style="flex:1;display:flex;align-items:center;justify-content:center;min-width:0;">
               <span style="font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${nick}</span>
               ${statusBadge}
             </div>
-            <div style="width:64px;"></div>
+            <button class="icon-pill glass-3d pressable" style="width:34px;height:34px;padding:0;" onclick="showToast('Настройки чата (кастомные обои и темы) скоро откроются!')" title="Настройки чата">⚙️</button>
           </div>
           <div id="chatMessagesBox" class="chat-messages-scroll"></div>
+          <div id="chatReplyBarWrap"></div>
           <div class="chat-input-bar">
             <label class="icon-pill glass-3d pressable" style="width:38px;height:38px;padding:0;border-radius:12px;flex-shrink:0;">
               📎
@@ -1780,12 +1958,118 @@
       if (!box) return;
       box.innerHTML = demoChatMessages.map(m => {
         const isMe = m.from === 'me';
-        const displayBody = m.image
-          ? `<img src="${m.image}" style="max-width:100%;border-radius:11px;display:block;margin-bottom:4px;" />`
-          : `<div>${m.text}</div>`;
-        return `<div class="msg-bubble ${isMe ? 'outgoing' : 'incoming'}">${displayBody}<div class="msg-meta"><span>${m.time}</span>${isMe ? '<span>✓✓</span>' : ''}</div></div>`;
+        const replyHTML = m.replyTo ? `<div class="msg-reply-quote">↩ ${m.replyTo}</div>` : '';
+        const reactsHTML = m.reactions && m.reactions.length
+          ? `<div class="msg-reactions-row">${m.reactions.map(r => `<span class="msg-reaction-pill" onclick="toggleMsgReaction(${m.id}, '${r}')">${r}</span>`).join('')}</div>`
+          : '';
+
+        if (m.image) {
+          return `
+            <div class="msg-row-wrap" data-msgid="${m.id}" ontouchstart="handleMsgTouchStart(event, ${m.id}, ${isMe})" ontouchmove="handleMsgTouchMove(event, this, ${isMe})" ontouchend="handleMsgTouchEnd(event, this, ${m.id})">
+              <div class="msg-photo-card ${isMe ? '' : 'incoming'}">
+                <div class="msg-photo-thumb-wrap" onclick="openFullPhotoModal('${m.image}')">
+                  <img src="${m.image}" alt="Фото" />
+                  <span class="msg-photo-time-pill">${m.time} ${isMe ? '✓✓' : ''}</span>
+                </div>
+                ${m.text ? `<div class="msg-bubble ${isMe ? 'outgoing' : 'incoming'}" style="max-width:100%;">${replyHTML}<div>${m.text}</div>${reactsHTML}</div>` : reactsHTML}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="msg-row-wrap" data-msgid="${m.id}" ontouchstart="handleMsgTouchStart(event, ${m.id}, ${isMe})" ontouchmove="handleMsgTouchMove(event, this, ${isMe})" ontouchend="handleMsgTouchEnd(event, this, ${m.id})">
+            <div class="msg-bubble ${isMe ? 'outgoing' : 'incoming'}">
+              ${replyHTML}
+              <div>${m.text}</div>
+              ${reactsHTML}
+              <div class="msg-meta"><span>${m.time}</span>${isMe ? '<span>✓✓</span>' : ''}</div>
+            </div>
+          </div>
+        `;
       }).join('');
       box.scrollTop = box.scrollHeight;
+    }
+
+    let touchStartX = 0;
+    let touchDeltaX = 0;
+    let longPressTimer = null;
+
+    function handleMsgTouchStart(e, msgId, isMe) {
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchDeltaX = 0;
+      clearTimeout(longPressTimer);
+      longPressTimer = setTimeout(() => {
+        showReactionPicker(msgId, t.clientX, t.clientY);
+      }, 420);
+    }
+
+    function handleMsgTouchMove(e, el, isMe) {
+      const dx = e.touches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 10) clearTimeout(longPressTimer);
+      const validSwipe = (isMe && dx < 0) || (!isMe && dx > 0);
+      if (validSwipe) {
+        touchDeltaX = Math.max(-56, Math.min(56, dx));
+        el.style.transform = `translateX(${touchDeltaX}px)`;
+      }
+    }
+
+    function handleMsgTouchEnd(e, el, msgId) {
+      clearTimeout(longPressTimer);
+      el.style.transform = 'translateX(0px)';
+      if (Math.abs(touchDeltaX) >= 42) {
+        const msg = demoChatMessages.find(m => m.id === msgId);
+        if (msg) {
+          activeReplyMsg = msg.text || '📷 Фотография';
+          renderReplyBar();
+          document.getElementById('chatMsgInput')?.focus();
+        }
+      }
+      touchDeltaX = 0;
+    }
+
+    function showReactionPicker(msgId, x, y) {
+      document.querySelectorAll('.reaction-picker-bar').forEach(el => el.remove());
+      const bar = document.createElement('div');
+      bar.className = 'reaction-picker-bar';
+      bar.style.left = Math.max(16, Math.min(window.innerWidth - 230, x - 90)) + 'px';
+      bar.style.top = Math.max(60, y - 56) + 'px';
+      const emojis = ['❤️', '🔥', '😂', '👍', '🥀'];
+      bar.innerHTML = emojis.map(em => `<span onclick="toggleMsgReaction(${msgId}, '${em}');this.parentElement.remove();">${em}</span>`).join('');
+      document.body.appendChild(bar);
+      setTimeout(() => {
+        document.addEventListener('click', () => bar.remove(), { once: true });
+      }, 30);
+    }
+
+    function toggleMsgReaction(msgId, emoji) {
+      const msg = demoChatMessages.find(m => m.id === msgId);
+      if (!msg) return;
+      if (!msg.reactions) msg.reactions = [];
+      const idx = msg.reactions.indexOf(emoji);
+      if (idx >= 0) msg.reactions.splice(idx, 1);
+      else msg.reactions.push(emoji);
+      renderChatMessagesList();
+    }
+
+    function renderReplyBar() {
+      const wrap = document.getElementById('chatReplyBarWrap');
+      if (!wrap) return;
+      if (!activeReplyMsg) { wrap.innerHTML = ''; return; }
+      wrap.innerHTML = `
+        <div class="chat-reply-bar">
+          <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fda4af;">↩ Ответ: <b>${activeReplyMsg}</b></div>
+          <span style="cursor:pointer;padding:2px 6px;font-weight:800;" onclick="activeReplyMsg=null;renderReplyBar();">✕</span>
+        </div>
+      `;
+    }
+
+    function openFullPhotoModal(src) {
+      document.getElementById('lightboxVisual').innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" />`;
+      document.getElementById('lightboxTitle').textContent = 'Просмотр фотографии';
+      document.getElementById('lightboxDesc').style.display = 'none';
+      document.getElementById('coverLightboxModal').classList.add('open');
     }
 
     function sendChatText() {
@@ -1793,8 +2077,10 @@
       const txt = inp.value.trim();
       if (!txt) return;
       const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      demoChatMessages.push({ id: Date.now(), from: 'me', text: txt, time: now });
+      demoChatMessages.push({ id: Date.now(), from: 'me', text: txt, time: now, reactions: [], replyTo: activeReplyMsg });
       inp.value = '';
+      activeReplyMsg = null;
+      renderReplyBar();
       renderChatMessagesList();
     }
 
@@ -1804,7 +2090,9 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        demoChatMessages.push({ id: Date.now(), from: 'me', image: e.target.result, time: now });
+        demoChatMessages.push({ id: Date.now(), from: 'me', image: e.target.result, text: '', time: now, reactions: [], replyTo: activeReplyMsg });
+        activeReplyMsg = null;
+        renderReplyBar();
         renderChatMessagesList();
       };
       reader.readAsDataURL(file);
@@ -1812,7 +2100,8 @@
 
     function openFeedFullscreen() {
       document.body.classList.remove('chat-immersive');
-      document.body.classList.add('feed-immersive');
+      document.body.classList.add('feed-immersive', 'on-chats');
+      if (typeof syncFrozenBackgrounds === 'function') syncFrozenBackgrounds();
       const area = document.getElementById('chatsHubArea');
       const postsHTML = demoFeedPosts.length ? demoFeedPosts.map(p => `
         <div class="calc-card glass-3d">
@@ -1843,7 +2132,7 @@
 
       area.innerHTML = `
         <div class="feed-fullscreen-wrap">
-          <div class="chat-room-header">
+          <div class="chat-top-switcher">
             <div style="width:36px;"></div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;max-width:230px;">
               <button class="filter-chip glass-3d active" style="padding:7px 10px;text-align:center;">🔥 Лента</button>
@@ -1851,12 +2140,11 @@
             </div>
             <button class="icon-pill glass-3d pressable" style="width:36px;height:36px;padding:0;border-radius:11px;font-size:18px;" onclick="showToast('Создание поста в Ленту подключим к R2!')" title="Новый пост">+</button>
           </div>
-          <div style="flex:1;overflow-y:auto;padding:12px;">${postsHTML}</div>
+          <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px 12px;">${postsHTML}</div>
         </div>
       `;
     }
-
-                
+        
 
             // Раздел ПРОФИЛЬ (без сброса скролла при клике по вкладкам)
     function renderProfileHub(resetToMain) {
@@ -2026,21 +2314,36 @@
       document.body.classList.remove('modal-open');
     }
 
-                // Авто-переключение Hero-слайдера (плавный блик на кнопке 1.45s -> смена баннера ровно в конце)
+                    // Авто-переключение Hero-слайдера + умная заморозка при выходе с Главной
     let currentSlide = 0;
+    let heroOuterTimer = null;
+    let heroInnerTimer = null;
+
+    function isHomeActive() {
+      return state.activeScreen === 'home' &&
+        !document.body.classList.contains('game-focus') &&
+        !document.body.classList.contains('chat-immersive') &&
+        !document.body.classList.contains('feed-immersive');
+    }
+
     function scheduleHeroCycle() {
-      setTimeout(() => {
+      clearTimeout(heroOuterTimer);
+      clearTimeout(heroInnerTimer);
+      if (!isHomeActive()) return;
+
+      heroOuterTimer = setTimeout(() => {
+        if (!isHomeActive()) return;
         const slides = document.querySelectorAll('.hero-slide');
         const dots = document.querySelectorAll('.hero-dot');
-        if (!slides.length || document.body.classList.contains('game-focus')) {
-          scheduleHeroCycle();
-          return;
-        }
+        if (!slides.length) return;
+
         const activeSlide = slides[currentSlide];
         activeSlide.classList.remove('btn-shining');
         void activeSlide.offsetWidth;
         activeSlide.classList.add('btn-shining');
-        setTimeout(() => {
+
+        heroInnerTimer = setTimeout(() => {
+          if (!isHomeActive()) return;
           activeSlide.classList.remove('active', 'btn-shining');
           dots[currentSlide].classList.remove('active');
           currentSlide = (currentSlide + 1) % slides.length;
@@ -2050,7 +2353,6 @@
         }, 1450);
       }, 3050);
     }
-    scheduleHeroCycle();
 
     function cycleLocale() {
       state.localeIndex = (state.localeIndex + 1) % state.locales.length;
@@ -2058,10 +2360,12 @@
       showToast(`Регион витрины: ${state.locales[state.localeIndex]}`);
     }
 
-    // Снег на фоне (адаптация под 60-120 Гц)
+    // Снег на фоне с полной остановкой кадров (0% нагрузки) в чатах и скрытых экранах
     const canvas = document.getElementById('snowCanvas');
     const ctx = canvas.getContext('2d');
     let flakes = [];
+    let snowRafId = null;
+
     function initSnow() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
@@ -2072,25 +2376,55 @@
         s: Math.random() * 0.7 + 0.3
       }));
     }
-    function drawSnow() {
-      if (state.snowEnabled && !document.body.classList.contains('game-focus')) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-        ctx.beginPath();
-        flakes.forEach(f => {
-          ctx.moveTo(f.x, f.y);
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          f.y += f.s;
-          if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
-        });
-        ctx.fill();
-      }
-      requestAnimationFrame(drawSnow);
+
+    function canRenderSnow() {
+      return state.snowEnabled &&
+        !document.body.classList.contains('game-focus') &&
+        !document.body.classList.contains('chat-immersive') &&
+        !document.body.classList.contains('feed-immersive');
     }
+
+    function drawSnow() {
+      if (!canRenderSnow()) {
+        snowRafId = null;
+        return;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.beginPath();
+      flakes.forEach(f => {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.s;
+        if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+      });
+      ctx.fill();
+      snowRafId = requestAnimationFrame(drawSnow);
+    }
+
+    function syncFrozenBackgrounds() {
+      if (isHomeActive()) {
+        if (!heroOuterTimer && !heroInnerTimer) scheduleHeroCycle();
+      } else {
+        clearTimeout(heroOuterTimer);
+        clearTimeout(heroInnerTimer);
+        heroOuterTimer = null;
+        heroInnerTimer = null;
+      }
+
+      if (canRenderSnow()) {
+        if (!snowRafId) snowRafId = requestAnimationFrame(drawSnow);
+      } else if (snowRafId) {
+        cancelAnimationFrame(snowRafId);
+        snowRafId = null;
+      }
+    }
+
     function toggleSnow() {
       state.snowEnabled = !state.snowEnabled;
       document.getElementById('btnSnowToggle').classList.toggle('active-snow', state.snowEnabled);
       canvas.style.display = state.snowEnabled ? 'block' : 'none';
+      syncFrozenBackgrounds();
     }
 
     function openExternal(url) {
@@ -2105,10 +2439,10 @@
 
     // Блокировка случайного сворачивания Telegram Mini App при свайпе
     if (tg && tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-document.body.classList.add('on-home');
+    document.body.classList.add('on-home');
     window.addEventListener('resize', initSnow);
     initSnow();
-    drawSnow();
+    syncFrozenBackgrounds();
     renderHomeGames();
     checkFirstVisitAuth();
   </script>
