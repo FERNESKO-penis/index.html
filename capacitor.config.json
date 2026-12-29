@@ -2,12 +2,7 @@
   "appId": "com.fernesko.club",
   "appName": "FERNESKO CLUB",
   "webDir": "www",
-  "server": {
-    "url": "https://fernesko-penis.github.io/index.html/",
-    "cleartext": false
-  },
   "android": {
-    "backgroundColor": "#0b080d",
-    "allowMixedContent": false
+    "backgroundColor": "#0b080d"
   }
 }
