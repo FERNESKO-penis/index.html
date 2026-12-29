@@ -448,6 +448,120 @@
            }
 
     /* Модальные окна */
+    /* Полноэкранный режим внутри диалога и Ленты */
+    body.chat-immersive .top-header,
+    body.chat-immersive .bottom-dock-wrap,
+    body.chat-immersive .snowdrift-footer {
+      display: none !important;
+    }
+    body.chat-immersive .app-shell {
+      padding: 0 !important;
+      max-width: 480px;
+    }
+
+    .chat-room-fullscreen {
+      position: fixed;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 0%, #241026 0%, var(--bg-deep) 68%);
+    }
+
+    .chat-room-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: rgba(22, 13, 24, 0.94);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(12px);
+      gap: 8px;
+    }
+
+    .chat-messages-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .msg-bubble {
+      max-width: 80%;
+      padding: 9px 12px;
+      border-radius: 16px;
+      font-size: 13px;
+      line-height: 1.4;
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .msg-bubble.incoming {
+      align-self: flex-start;
+      background: linear-gradient(180deg, rgba(36, 25, 42, 0.96) 0%, rgba(21, 14, 27, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-bottom-left-radius: 5px;
+      color: #f8fafc;
+    }
+
+    .msg-bubble.outgoing {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-bottom-right-radius: 5px;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.32);
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      font-size: 10px;
+      opacity: 0.72;
+      margin-top: 4px;
+    }
+
+    .msg-translate-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #fda4af;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(18, 11, 22, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .feed-fullscreen-wrap {
+      position: fixed;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 0%, #241026 0%, var(--bg-deep) 68%);
+      }
+    
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -949,6 +1063,7 @@
 
     // Переключение экранов + динамический логотип CLUB / STORE / GAME
     function switchMainView(viewName) {
+            document.body.classList.remove('chat-immersive');
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.dock-btn').forEach(el => el.classList.remove('active'));
 
@@ -1494,41 +1609,54 @@
       if (el) el.textContent = `Баланс: ${state.petalsBalance} 🥀`;
     }
     // Раздел ЧАТЫ и Друзья
+        // Раздел ЧАТЫ, Друзья и Полноэкранная Лента
+    let demoChatMessages = [
+      { id: 1, from: 'them', translated: 'Привет, бро! Сыграем 1 на 1 в Дурака? 🔥', original: 'Yo bro! Wanna run 1v1 Durak? 🔥', isForeign: true, showingOriginal: false, time: '17:04' },
+      { id: 2, from: 'me', text: 'Го, залетай в лобби на 50 🥀!', time: '17:05' }
+    ];
+
     function renderChatsHub() {
+      document.body.classList.remove('chat-immersive');
       const area = document.getElementById('chatsHubArea');
       area.innerHTML = `
         <div class="sub-topbar">
           <div class="btn-back glass-3d pressable" onclick="switchMainView('home')">← Назад</div>
-          <div class="sub-title">💬 Чаты и Друзья</div>
-          <div style="width:60px;"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;max-width:220px;">
+            <button class="filter-chip glass-3d pressable" style="padding:6px 10px;text-align:center;" onclick="openFeedFullscreen()">🔥 Лента</button>
+            <button class="filter-chip glass-3d active" style="padding:6px 10px;text-align:center;">💬 Чаты</button>
+          </div>
+          <div style="width:46px;"></div>
         </div>
 
         <div style="display:flex;gap:7px;margin-bottom:10px;">
-          <input id="friendSearchInput" class="calc-input" style="margin:0;flex:1;" placeholder="🔍 Найти друга по нику..." />
-          <button class="btn-add-item pressable" style="width:44px;height:44px;border-radius:12px;" onclick="addFriendDemo()">+</button>
+          <input id="friendSearchInput" class="calc-input" style="margin:0;flex:1;" placeholder="🔍 Найти друга по нику или ID..." />
+          <button class="btn-add-item pressable" style="width:44px;height:44px;border-radius:12px;" onclick="addFriendDemo()" title="Добавить друга">+</button>
         </div>
 
-        <div class="calc-card glass-3d">
+        <div class="calc-card glass-3d" style="padding:10px;">
           <div class="gift-row" style="border-color:rgba(251,113,133,0.35);background:rgba(225,29,72,0.12);" onclick="showToast('Официальный канал FERNESKO CLUB 🥀: новости, анонсы сезонов и итоги розыгрышей.')">
             <div style="display:flex;align-items:center;gap:10px;">
-              <span style="font-size:22px;">📌</span>
+              <div style="width:38px;height:38px;border-radius:12px;background:rgba(225,29,72,0.22);display:flex;align-items:center;justify-content:center;font-size:18px;">📌</div>
               <div>
                 <div style="font-size:13px;font-weight:800;">FERNESKO CLUB · Канал</div>
                 <div style="font-size:11px;color:#fda4af;">Закреплённый системный канал новостей</div>
               </div>
             </div>
-            <span style="font-size:11px;color:var(--text-muted);">Закреп</span>
+            <span style="font-size:10.5px;font-weight:700;color:var(--text-muted);">Закреп</span>
           </div>
 
-          <div class="gift-row" onclick="openChatDialog('Alex_EN', 'Hey bro! Wanna play 1v1 Durak?')">
+          <div class="gift-row" style="margin-bottom:0;" onclick="openChatDialog('Alex_EN', true)">
             <div style="display:flex;align-items:center;gap:10px;">
-              <span style="font-size:22px;">👤</span>
+              <div style="position:relative;width:38px;height:38px;border-radius:12px;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.35);display:flex;align-items:center;justify-content:center;font-size:18px;">
+                👤
+                <span style="position:absolute;bottom:-1px;right:-1px;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid #160d18;"></span>
+              </div>
               <div>
-                <div style="font-size:13px;font-weight:750;">Alex_EN <span style="font-size:10px;color:#38bdf8;">[EN]</span></div>
-                <div style="font-size:11px;color:var(--text-muted);">Привет, бро! Сыграем 1 на 1 в Дурака?</div>
+                <div style="font-size:13px;font-weight:750;">Alex_EN <span style="font-size:10px;padding:1px 5px;border-radius:5px;background:rgba(56,189,248,0.18);color:#38bdf8;">EN → RU</span></div>
+                <div style="font-size:11px;color:var(--text-muted);">Го, залетай в лобби на 50 🥀!</div>
               </div>
             </div>
-            <span style="font-size:11px;color:#fda4af;">Открыть ›</span>
+            <span style="font-size:11px;font-weight:700;color:#fda4af;">17:05 ›</span>
           </div>
         </div>
       `;
@@ -1540,28 +1668,114 @@
       showToast(`Заявка в друзья отправлена игроку ${nick}!`);
       document.getElementById('friendSearchInput').value = '';
     }
-
-    function openChatDialog(nick, originalEn) {
+      function openChatDialog(nick, isForeignChat) {
+      document.body.classList.add('chat-immersive');
       const area = document.getElementById('chatsHubArea');
       area.innerHTML = `
-        <div class="sub-topbar">
-          <div class="btn-back glass-3d pressable" onclick="renderChatsHub()">← Чаты</div>
-          <div class="sub-title">${nick}</div>
-          <div style="width:60px;"></div>
-        </div>
-        <div class="calc-card glass-3d">
-          <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,0.05);margin-bottom:10px;">
-            <div id="msgTranslated" style="font-size:13px;">Привет, бро! Сыграем 1 на 1 в Дурака?</div>
-            <div id="msgOriginal" style="display:none;font-size:11.5px;color:#94a3b8;margin-top:5px;border-top:1px solid rgba(255,255,255,0.08);padding-top:4px;">Оригинал: ${originalEn}</div>
-            <button onclick="const el=document.getElementById('msgOriginal');el.style.display=el.style.display==='none'?'block':'none';" style="margin-top:6px;background:rgba(255,255,255,0.08);border:none;color:#fda4af;font-size:10.5px;padding:3px 8px;border-radius:6px;cursor:pointer;">🌐 Показать оригинал (EN/RU)</button>
+        <div class="chat-room-fullscreen">
+          <div class="chat-room-header">
+            <div class="btn-back glass-3d pressable" onclick="renderChatsHub()">← Чаты</div>
+            <div style="flex:1;min-width:0;text-align:center;">
+              <div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${nick} ${isForeignChat ? '<span style="font-size:10px;color:#38bdf8;">[EN]</span>' : ''}</div>
+              <div style="font-size:10.5px;color:#4ade80;">● в сети · авто-перевод сленга</div>
+            </div>
+            <button class="icon-pill glass-3d pressable" onclick="showToast('Инвайт в Дурака 1v1 отправлен в чат!')" title="Вызвать в игру">🎮</button>
           </div>
-          <div style="display:flex;gap:7px;">
-            <input class="calc-input" style="margin:0;flex:1;" placeholder="Написать сообщение..." />
-            <button class="btn-add-item pressable" style="width:44px;height:44px;border-radius:12px;" onclick="showToast('Сообщение отправлено!')">➤</button>
+          <div id="chatMessagesBox" class="chat-messages-scroll"></div>
+          <div class="chat-input-bar">
+            <label class="icon-pill glass-3d pressable" style="width:38px;height:38px;padding:0;border-radius:12px;flex-shrink:0;">
+              📎
+              <input type="file" accept="image/*" style="display:none;" onchange="sendChatImage(this)" />
+            </label>
+            <input id="chatMsgInput" class="calc-input" style="margin:0;height:38px;flex:1;font-size:13.5px;" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter')sendChatText()" />
+            <button class="btn-add-item pressable" style="width:38px;height:38px;border-radius:12px;flex-shrink:0;" onclick="sendChatText()">➤</button>
+          </div>
+        </div>
+      `;
+      renderChatMessagesList();
+    }
+
+    function renderChatMessagesList() {
+      const box = document.getElementById('chatMessagesBox');
+      if (!box) return;
+      box.innerHTML = demoChatMessages.map(m => {
+        const isMe = m.from === 'me';
+        const displayBody = m.image
+          ? `<img src="${m.image}" style="max-width:100%;border-radius:11px;display:block;margin-bottom:4px;" />`
+          : `<div>${m.isForeign ? (m.showingOriginal ? m.original : m.translated) : m.text}</div>`;
+        const toggleBtn = m.isForeign
+          ? `<button class="msg-translate-toggle" onclick="toggleMsgTranslation(${m.id})">🌐 ${m.showingOriginal ? 'Показать перевод (RU)' : 'Показать оригинал (EN)'}</button>`
+          : '';
+        return `<div class="msg-bubble ${isMe ? 'outgoing' : 'incoming'}">${displayBody}${toggleBtn}<div class="msg-meta"><span>${m.time}</span>${isMe ? '<span>✓✓</span>' : ''}</div></div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function toggleMsgTranslation(id) {
+      const msg = demoChatMessages.find(m => m.id === id);
+      if (msg) { msg.showingOriginal = !msg.showingOriginal; renderChatMessagesList(); }
+    }
+
+    function sendChatText() {
+      const inp = document.getElementById('chatMsgInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      demoChatMessages.push({ id: Date.now(), from: 'me', text: txt, time: now });
+      inp.value = '';
+      renderChatMessagesList();
+    }
+
+    function sendChatImage(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        demoChatMessages.push({ id: Date.now(), from: 'me', image: e.target.result, time: now });
+        renderChatMessagesList();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openFeedFullscreen() {
+      document.body.classList.add('chat-immersive');
+      const area = document.getElementById('chatsHubArea');
+      area.innerHTML = `
+        <div class="feed-fullscreen-wrap">
+          <div class="chat-room-header">
+            <div class="btn-back glass-3d pressable" onclick="renderChatsHub()">← Назад</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;max-width:220px;">
+              <button class="filter-chip glass-3d active" style="padding:6px 10px;text-align:center;">🔥 Лента</button>
+              <button class="filter-chip glass-3d pressable" style="padding:6px 10px;text-align:center;" onclick="renderChatsHub()">💬 Чаты</button>
+            </div>
+            <button class="btn-add-item pressable" style="width:34px;height:34px;border-radius:10px;" onclick="showToast('Создание поста в Ленту (фото питомца / дроп из кейса) подключим к R2!')">+</button>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:12px;">
+            <div class="calc-card glass-3d">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#e11d48,#881337);display:flex;align-items:center;justify-content:center;font-size:15px;">👑</div>
+                  <div>
+                    <div style="font-size:13px;font-weight:800;">FERNESKO <span style="font-size:10px;color:#fda4af;">[VIP]</span></div>
+                    <div style="font-size:10.5px;color:var(--text-muted);">Только что · Фотосессия питомца</div>
+                  </div>
+                </div>
+                <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(225,29,72,0.2);color:#fda4af;">В тренде</span>
+              </div>
+              <div class="lightbox-img-box" style="aspect-ratio:16/10;font-size:52px;margin-bottom:8px;">🐶❄️</div>
+              <div style="font-size:12.5px;line-height:1.4;margin-bottom:10px;">Выгулял щеночка в зимнем дворе и выбил редкое семечко для Оранжереи Сквада! 🥀</div>
+              <div style="display:flex;gap:8px;font-size:11.5px;font-weight:700;color:var(--text-muted);">
+                <span class="filter-chip glass-3d pressable" onclick="showToast('Лайк поставлен!')">❤️ 124</span>
+                <span class="filter-chip glass-3d pressable" onclick="showToast('Комментарии откроются после подключения D1')">💬 18</span>
+                <span class="filter-chip glass-3d pressable" onclick="showToast('Пост отправлен в чат другу!')">↗ Поделиться</span>
+              </div>
+            </div>
           </div>
         </div>
       `;
     }
+
 
             // Раздел ПРОФИЛЬ (без сброса скролла при клике по вкладкам)
     function renderProfileHub(resetToMain) {
