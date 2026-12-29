@@ -448,7 +448,7 @@
            }
 
     /* Модальные окна */
-           /* Полноэкранный режим Чатов, Диалогов и Ленты + высокий FPS (заморозка фона) */
+          /* Полноэкранный режим Диалогов, прозрачная Лента со снежинками и 3D-стиль сообщений */
     body.on-chats .top-header,
     body.chat-immersive .top-header,
     body.feed-immersive .top-header {
@@ -460,8 +460,7 @@
       display: none !important;
     }
 
-    body.chat-immersive .snow-canvas,
-    body.feed-immersive .snow-canvas {
+    body.chat-immersive .snow-canvas {
       display: none !important;
     }
 
@@ -483,6 +482,10 @@
       from { opacity: 0; transform: translateY(8px) scale(0.97); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
+    @keyframes feedSmoothIn {
+      from { opacity: 0; transform: translateX(-16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
 
     .chat-room-fullscreen {
       position: fixed;
@@ -503,19 +506,18 @@
       animation: roomSlideOut 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
     }
 
+    /* Прозрачная Лента со снежинками и уходом постов под стекло нижнего дока */
     .feed-fullscreen-wrap {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 94px;
+      inset: 0;
       max-width: 480px;
       margin: 0 auto;
       z-index: 25;
       display: flex;
       flex-direction: column;
-      background: radial-gradient(circle at 50% 0%, #241026 0%, var(--bg-deep) 68%);
+      background: transparent;
       will-change: transform, opacity;
+      animation: feedSmoothIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .chat-top-switcher {
@@ -524,6 +526,28 @@
       justify-content: space-between;
       padding: 10px 12px 8px;
       gap: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .seg-tab-btn {
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      text-align: center;
+      color: var(--text-muted);
+      background: linear-gradient(175deg, rgba(34, 24, 40, 0.88) 0%, rgba(18, 12, 23, 0.94) 95%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .seg-tab-btn.active {
+      color: #fff;
+      background: linear-gradient(175deg, rgba(132, 24, 52, 0.92) 0%, rgba(62, 14, 29, 0.98) 95%);
+      border: 1px solid rgba(251, 113, 133, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 4px 14px rgba(159, 18, 57, 0.32);
     }
 
     .chat-room-header-box {
@@ -533,10 +557,49 @@
       margin: 8px 10px 4px;
       padding: 7px 9px;
       border-radius: 16px;
-      background: linear-gradient(180deg, rgba(36, 25, 42, 0.94) 0%, rgba(19, 13, 24, 0.98) 100%);
+      background: linear-gradient(175deg, rgba(36, 25, 42, 0.94) 0%, rgba(19, 13, 24, 0.98) 95%);
       border: 1px solid rgba(255, 255, 255, 0.13);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 18px rgba(0, 0, 0, 0.42);
       gap: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .custom-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 11px;
+      background: linear-gradient(175deg, rgba(42, 29, 49, 0.95) 0%, rgba(22, 15, 28, 0.98) 95%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.35);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .custom-icon-btn.square {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+    }
+    .custom-send-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(175deg, rgba(154, 27, 60, 0.96) 0%, rgba(78, 15, 34, 0.99) 95%);
+      border: 1px solid rgba(251, 113, 133, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px rgba(136, 19, 55, 0.38);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .unified-search-box {
@@ -546,9 +609,9 @@
       padding: 0 6px 0 13px;
       margin-bottom: 10px;
       border-radius: 14px;
-      background: linear-gradient(180deg, rgba(33, 22, 39, 0.94) 0%, rgba(18, 12, 23, 0.98) 100%);
+      background: linear-gradient(175deg, rgba(33, 22, 39, 0.94) 0%, rgba(18, 12, 23, 0.98) 95%);
       border: 1px solid rgba(255, 255, 255, 0.13);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 18px rgba(0, 0, 0, 0.38);
       gap: 8px;
     }
     .unified-search-box input {
@@ -565,8 +628,9 @@
       width: 32px;
       height: 32px;
       border-radius: 10px;
-      border: 1px solid rgba(251, 113, 133, 0.35);
-      background: linear-gradient(135deg, rgba(225, 29, 72, 0.35), rgba(159, 18, 57, 0.45));
+      border: 1px solid rgba(251, 113, 133, 0.30);
+      background: linear-gradient(175deg, rgba(136, 24, 54, 0.85), rgba(74, 14, 32, 0.95));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
       color: #fff;
       font-size: 18px;
       font-weight: 700;
@@ -586,6 +650,8 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      position: relative;
+      z-index: 2;
     }
 
     .msg-row-wrap {
@@ -597,9 +663,10 @@
       animation: msgPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    /* Пузыри сообщений в точном 3D-стиле карточек игр */
     .msg-bubble {
       max-width: 78%;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-radius: 16px;
       font-size: 13.5px;
       line-height: 1.38;
@@ -610,21 +677,22 @@
 
     .msg-bubble.incoming {
       align-self: flex-start;
-      background: linear-gradient(180deg, rgba(35, 26, 42, 0.96) 0%, rgba(22, 16, 28, 0.98) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      border-bottom-left-radius: 5px;
-      color: #f1f5f9;
+      background: linear-gradient(175deg, rgba(38, 26, 44, 0.96) 0%, rgba(20, 14, 26, 0.99) 95%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 6px 14px rgba(0, 0, 0, 0.36);
+      border-bottom-left-radius: 6px;
+      color: #f8fafc;
     }
 
     .msg-bubble.outgoing {
       align-self: flex-end;
-      background: linear-gradient(145deg, rgba(136, 24, 54, 0.92) 0%, rgba(86, 16, 38, 0.96) 100%);
-      border: 1px solid rgba(251, 113, 133, 0.24);
-      border-bottom-right-radius: 5px;
+      background: linear-gradient(175deg, rgba(132, 24, 52, 0.94) 0%, rgba(64, 14, 30, 0.98) 95%);
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 6px 14px rgba(0, 0, 0, 0.36);
+      border-bottom-right-radius: 6px;
       color: #fff;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
     }
-
+    
     .msg-photo-card {
       align-self: flex-end;
       max-width: 195px;
@@ -733,7 +801,16 @@
     }
     .reaction-picker-bar span:active { transform: scale(1.3); }
 
-        /* Полноэкранный чистый просмотр фото (без карточки, только фото и крестик X) */
+            /* Полноэкранный чистый просмотр фото с плавным зумом (как в Telegram) */
+    @keyframes photoZoomIn {
+      from { opacity: 0; transform: scale(0.84); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes photoBgFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
     .photo-viewer-overlay {
       position: fixed;
       inset: 0;
@@ -744,7 +821,7 @@
       align-items: center;
       justify-content: center;
       padding: 12px;
-      animation: feedFadeUp 0.18s ease;
+      animation: photoBgFade 0.2s ease forwards;
     }
     .photo-viewer-overlay.open { display: flex; }
     .photo-viewer-overlay img {
@@ -753,7 +830,10 @@
       object-fit: contain;
       border-radius: 12px;
       box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75);
+      will-change: transform, opacity;
+      animation: photoZoomIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+    
     .photo-viewer-close {
       position: fixed;
       top: 14px;
@@ -1000,7 +1080,34 @@
     <button class="photo-viewer-close pressable" onclick="document.getElementById('cleanPhotoViewer').classList.remove('open')">✕</button>
     <img id="cleanPhotoImg" src="" alt="Фото" />
   </div>
+  
+<!-- Кастомное окно удаления поста админом -->
+  <div class="modal-overlay" id="adminDeletePostModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-sheet glass-3d">
+      <div style="font-size:15px;font-weight:800;margin-bottom:4px;">Удаление публикации</div>
+      <div id="adminDeletePostTarget" style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px;"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <span class="filter-chip glass-3d pressable" style="font-size:11px;padding:4px 9px;" onclick="document.getElementById('adminDeleteReasonInput').value='Спам / реклама'">Спам / реклама</span>
+        <span class="filter-chip glass-3d pressable" style="font-size:11px;padding:4px 9px;" onclick="document.getElementById('adminDeleteReasonInput').value='Оскорбления / токсичность'">Оскорбления</span>
+        <span class="filter-chip glass-3d pressable" style="font-size:11px;padding:4px 9px;" onclick="document.getElementById('adminDeleteReasonInput').value='Нарушение правил ленты'">Нарушение правил</span>
+      </div>
+      <input id="adminDeleteReasonInput" class="calc-input" placeholder="Укажите причину удаления..." />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+        <button class="filter-chip glass-3d pressable" style="height:38px;text-align:center;" onclick="document.getElementById('adminDeletePostModal').classList.remove('open')">Отмена</button>
+        <button class="btn-primary-ruby pressable" style="height:38px;" onclick="confirmAdminDeletePost()">Удалить пост</button>
+      </div>
+    </div>
+  </div>
 
+  <!-- Кастомная шторка Поделиться постом -->
+  <div class="modal-overlay" id="sharePostModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-sheet glass-3d">
+      <div style="font-size:15px;font-weight:800;margin-bottom:8px;">Поделиться публикацией</div>
+      <button class="btn-primary-ruby pressable" style="height:38px;font-size:12.5px;margin-bottom:10px;" onclick="copyPostDeepLink()">🔗 Скопировать ссылку на пост</button>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px;">Или отправить другу в личные сообщения:</div>
+      <div id="shareFriendsListBox" style="max-height:180px;overflow-y:auto;"></div>
+    </div>
+  </div>
 
   <div id="cartModal" class="modal-overlay">
     <div class="modal-card glass-3d">
@@ -1854,7 +1961,19 @@
     }
 
     // Раздел ЧАТЫ, Друзья, Канал клуба и Лента
-    // Раздел ЧАТЫ, Друзья, Персональные Оповещения и Лента
+        // Кастомные SVG-иконки в стиле клуба
+    const ICONS_SVG = {
+      back: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+      gear: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fda4af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+      clip: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`,
+      send: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
+      search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+      heart: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+      comment: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+      share: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
+      eye: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
+    };
+
     let userChatsMap = {
       'Alex_EN': {
         nick: 'Alex_EN',
@@ -1880,7 +1999,6 @@
       document.body.classList.add('on-chats');
       if (typeof syncFrozenBackgrounds === 'function') syncFrozenBackgrounds();
       activeReplyMsg = null;
-
       const area = document.getElementById('chatsHubArea');
       const unreadCount = personalNotifications.filter(n => (n.type === 'friend_req' && !n.handled) || (n.type === 'reward' && !n.claimed)).length;
       const friendsList = Object.values(userChatsMap);
@@ -1892,8 +2010,7 @@
           <div class="gift-row" style="${isLast ? 'margin-bottom:0;' : ''}cursor:pointer;" onclick="openChatDialog('${chat.nick}', ${chat.online})">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
               <div style="position:relative;width:40px;height:40px;border-radius:12px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.30);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
-                👤
-                ${chat.online ? '<span style="position:absolute;bottom:-1px;right:-1px;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid #160d18;"></span>' : ''}
+                👤${chat.online ? '<span style="position:absolute;bottom:-1px;right:-1px;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid #160d18;"></span>' : ''}
               </div>
               <div style="min-width:0;">
                 <div style="font-size:13px;font-weight:750;">${chat.nick}</div>
@@ -1908,21 +2025,19 @@
       area.innerHTML = `
         <div class="chat-top-switcher" style="padding:2px 0 10px;">
           <div style="width:36px;"></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;max-width:230px;">
-            <button class="filter-chip glass-3d pressable" style="padding:7px 10px;text-align:center;" onclick="openFeedFullscreen()">🔥 Лента</button>
-            <button class="filter-chip glass-3d active" style="padding:7px 10px;text-align:center;">💬 Чаты</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;max-width:220px;">
+            <button class="seg-tab-btn pressable" onclick="openFeedFullscreen()">Лента</button>
+            <button class="seg-tab-btn active">Чаты</button>
           </div>
           <div style="width:36px;"></div>
         </div>
-
         <div class="unified-search-box">
-          <span style="opacity:0.65;font-size:14px;">🔍</span>
+          <span style="opacity:0.65;display:flex;">${ICONS_SVG.search}</span>
           <input id="friendSearchInput" placeholder="Найти друга по уникальному нику..." onkeydown="if(event.key==='Enter')addFriendDemo()" />
-          <button class="unified-search-plus pressable" onclick="addFriendDemo()" title="Добавить по нику">+</button>
+          <button class="unified-search-plus pressable" onclick="addFriendDemo()">+</button>
         </div>
-
         <div class="calc-card glass-3d" style="padding:10px;animation:msgPopIn 0.2s ease;">
-          <div class="gift-row" style="border-color:rgba(251,113,133,0.34);background:rgba(225,29,72,0.11);cursor:pointer;" onclick="openNotificationsRoom()">
+          <div class="gift-row" style="${friendsList.length ? '' : 'margin-bottom:0;'}border-color:rgba(251,113,133,0.34);background:rgba(225,29,72,0.11);cursor:pointer;" onclick="openNotificationsRoom()">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
               <div style="width:40px;height:40px;border-radius:12px;background:rgba(225,29,72,0.22);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🔔</div>
               <div style="min-width:0;">
@@ -1935,16 +2050,14 @@
               <span style="font-size:11px;font-weight:700;color:var(--text-muted);">›</span>
             </div>
           </div>
-
           ${dialogsHTML}
         </div>
       `;
     }
-
     function addFriendDemo() {
-      const nick = document.getElementById('friendSearchInput').value.trim();
+      const nick = document.getElementById('friendSearchInput').value.trim().replace(/^@/, '');
       if (!nick) { showToast('Введите уникальный ник игрока!'); return; }
-      showToast(`Заявка в друзья отправлена игроку @${nick}!`);
+      showToast(`Заявка в друзья отправлена игроку ${nick}!`);
       document.getElementById('friendSearchInput').value = '';
     }
 
@@ -1962,160 +2075,47 @@
       area.innerHTML = `
         <div class="chat-room-fullscreen">
           <div class="chat-room-header-box">
-            <div class="btn-back glass-3d pressable" onclick="closeRoomAnimated(renderChatsHub)">← Назад</div>
+            <button class="custom-icon-btn pressable" onclick="closeRoomAnimated(renderChatsHub)">${ICONS_SVG.back}<span>Назад</span></button>
             <div style="flex:1;text-align:center;">
-              <div style="font-size:14px;font-weight:800;">🔔 Оповещения</div>
+              <div style="font-size:14px;font-weight:800;">Оповещения</div>
               <div style="font-size:10.5px;color:#fda4af;">Личный центр событий и наград</div>
             </div>
-            <div style="width:66px;"></div>
+            <div style="width:74px;"></div>
           </div>
           <div id="notificationsListBox" class="chat-messages-scroll"></div>
         </div>
       `;
       renderNotificationsList();
     }
+
     function renderNotificationsList() {
       const box = document.getElementById('notificationsListBox');
       if (!box) return;
       box.innerHTML = personalNotifications.map(n => {
         if (n.type === 'friend_req') {
-          return `
-            <div class="calc-card glass-3d" style="padding:11px;margin-bottom:4px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                <span style="font-size:12.5px;font-weight:800;color:#fda4af;">👋 Заявка в друзья</span>
-                <span style="font-size:10px;color:var(--text-muted);">${n.time}</span>
-              </div>
-              <div style="font-size:12.5px;margin-bottom:9px;">Игрок <b>@${n.fromNick}</b> ${n.text}</div>
-              ${n.handled ? `<div style="font-size:11.5px;font-weight:700;color:#4ade80;">${n.resultText}</div>` : `
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
-                  <button class="btn-primary-ruby pressable" style="height:34px;font-size:12px;" onclick="handleFriendReq(${n.id}, true)">✓ Принять</button>
-                  <button class="filter-chip glass-3d pressable" style="height:34px;font-size:12px;text-align:center;" onclick="handleFriendReq(${n.id}, false)">✕ Отклонить</button>
-                </div>
-              `}
-            </div>
-          `;
+          const act = n.handled
+            ? `<div style="font-size:11.5px;font-weight:700;color:#4ade80;">${n.resultText}</div>`
+            : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;"><button class="btn-primary-ruby pressable" style="height:34px;font-size:12px;" onclick="handleFriendReq(${n.id}, true)">Принять</button><button class="filter-chip glass-3d pressable" style="height:34px;font-size:12px;text-align:center;" onclick="handleFriendReq(${n.id}, false)">Отклонить</button></div>`;
+          return `<div class="calc-card glass-3d" style="padding:11px;margin-bottom:4px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-size:12.5px;font-weight:800;color:#fda4af;">Заявка в друзья</span><span style="font-size:10px;color:var(--text-muted);">${n.time}</span></div><div style="font-size:12.5px;margin-bottom:9px;">Игрок <b>${n.fromNick}</b> ${n.text}</div>${act}</div>`;
         }
         if (n.type === 'reward') {
-          return `
-            <div class="calc-card glass-3d" style="padding:11px;margin-bottom:4px;border-color:rgba(251,113,133,0.35);">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-                <span style="font-size:12.5px;font-weight:800;color:#fda4af;">🎁 ${n.title}</span>
-                <span style="font-size:10px;color:var(--text-muted);">${n.time}</span>
-              </div>
-              <div style="font-size:12.5px;margin-bottom:9px;">Награда: <b>${n.rewardText}</b></div>
-              ${n.claimed
-                ? `<div style="font-size:11.5px;font-weight:700;color:#4ade80;">✓ Награда получена и зачислена в профиль</div>`
-                : `<button class="btn-primary-ruby pressable" style="height:35px;font-size:12.5px;" onclick="claimPersonalReward(${n.id})">🎁 Забрать награду</button>`}
-            </div>
-          `;
+          const rew = n.claimed
+            ? `<div style="font-size:11.5px;font-weight:700;color:#4ade80;">Награда получена и зачислена в профиль</div>`
+            : `<button class="btn-primary-ruby pressable" style="height:35px;font-size:12.5px;" onclick="claimPersonalReward(${n.id})">Забрать награду</button>`;
+          return `<div class="calc-card glass-3d" style="padding:11px;margin-bottom:4px;border-color:rgba(251,113,133,0.35);"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:12.5px;font-weight:800;color:#fda4af;">${n.title}</span><span style="font-size:10px;color:var(--text-muted);">${n.time}</span></div><div style="font-size:12.5px;margin-bottom:9px;">Награда: <b>${n.rewardText}</b></div>${rew}</div>`;
         }
-        return `
-          <div class="calc-card glass-3d" style="padding:11px;margin-bottom:4px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-              <span style="font-size:12px;font-weight:800;color:#fca5a5;">⚠️ ${n.title}</span>
-              <span style="font-size:10px;color:var(--text-muted);">${n.time}</span>
-            </div>
-            <div style="font-size:12px;color:var(--text-muted);line-height:1.4;">${n.text}</div>
-          </div>
-        `;
+        return `<div class="calc-card glass-3d" style="padding:11px;margin-bottom:4px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><span style="font-size:12px;font-weight:800;color:#fca5a5;">${n.title}</span><span style="font-size:10px;color:var(--text-muted);">${n.time}</span></div><div style="font-size:12px;color:var(--text-muted);line-height:1.4;">${n.text}</div></div>`;
       }).join('');
     }
-
-    function handleFriendReq(notifId, accept) {
-      const n = personalNotifications.find(x => x.id === notifId);
-      if (!n) return;
-      n.handled = true;
-      if (accept) {
-        n.resultText = `✓ Вы приняли заявку! Чат с @${n.fromNick} создан.`;
-        if (!userChatsMap[n.fromNick]) {
-          userChatsMap[n.fromNick] = {
-            nick: n.fromNick,
-            online: true,
-            messages: [{ id: Date.now(), from: 'them', text: 'Привет! Спасибо, что добавил в друзья 🥀', time: 'Сейчас', reactions: [], replyTo: null }]
-          };
-        }
-        showToast(`Вы теперь друзья с @${n.fromNick}!`);
-      } else {
-        n.resultText = '✕ Заявка отклонена.';
-      }
-      renderNotificationsList();
-    }
-
-    function claimPersonalReward(notifId) {
-      const n = personalNotifications.find(x => x.id === notifId);
-      if (!n || n.claimed) return;
-      n.claimed = true;
-      state.petalsBalance += 150;
-      renderNotificationsList();
-      showToast('Награда зачислена на ваш аккаунт! (+150 🥀 и Семечко)');
-    }
-    function buildSingleMsgHTML(m) {
-      const isMe = m.from === 'me';
-      const replyHTML = m.replyTo ? `<div class="msg-reply-quote">↩ ${m.replyTo}</div>` : '';
-      const reactsHTML = m.reactions && m.reactions.length
-        ? `<div class="msg-reactions-row">${m.reactions.map(r => `<span class="msg-reaction-pill" onclick="toggleMsgReaction(${m.id}, '${r}')">${r}</span>`).join('')}</div>`
-        : '';
-
-      if (m.image) {
-        return `
-          <div class="msg-row-wrap" data-msgid="${m.id}" ontouchstart="handleMsgTouchStart(event, ${m.id}, ${isMe})" ontouchmove="handleMsgTouchMove(event, this, ${isMe})" ontouchend="handleMsgTouchEnd(event, this, ${m.id})">
-            <div class="msg-photo-card ${isMe ? '' : 'incoming'}">
-              <div class="msg-photo-thumb-wrap" onclick="openCleanPhotoViewer('${m.image}')">
-                <img src="${m.image}" alt="Фото" />
-                <span class="msg-photo-time-pill">${m.time} ${isMe ? '✓✓' : ''}</span>
-              </div>
-              ${m.text ? `<div class="msg-bubble ${isMe ? 'outgoing' : 'incoming'}" style="max-width:100%;">${replyHTML}<div>${m.text}</div>${reactsHTML}</div>` : reactsHTML}
-            </div>
-          </div>
-        `;
-      }
-      return `
-        <div class="msg-row-wrap" data-msgid="${m.id}" ontouchstart="handleMsgTouchStart(event, ${m.id}, ${isMe})" ontouchmove="handleMsgTouchMove(event, this, ${isMe})" ontouchend="handleMsgTouchEnd(event, this, ${m.id})">
-          <div class="msg-bubble ${isMe ? 'outgoing' : 'incoming'}">
-            ${replyHTML}<div>${m.text}</div>${reactsHTML}
-            <div class="msg-meta"><span>${m.time}</span>${isMe ? '<span>✓✓</span>' : ''}</div>
-          </div>
-        </div>
-      `;
-    }
-
-    function openChatDialog(nick, isOnline) {
-      activeChatPartnerNick = nick;
-      if (!userChatsMap[nick]) userChatsMap[nick] = { nick, online: isOnline, messages: [] };
-      document.body.classList.add('chat-immersive');
-      if (typeof syncFrozenBackgrounds === 'function') syncFrozenBackgrounds();
-      const area = document.getElementById('chatsHubArea');
-      const statusBadge = isOnline
-        ? `<span style="font-size:11px;font-weight:700;color:#4ade80;margin-left:6px;">● онлайн</span>`
-        : `<span style="font-size:11px;font-weight:600;color:var(--text-muted);margin-left:6px;">не в сети</span>`;
-      area.innerHTML = `
-        <div class="chat-room-fullscreen">
-          <div class="chat-room-header-box">
-            <div class="btn-back glass-3d pressable" onclick="closeRoomAnimated(renderChatsHub)">← Назад</div>
-            <div style="flex:1;display:flex;align-items:center;justify-content:center;min-width:0;">
-              <span style="font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${nick}</span>
-              ${statusBadge}
-            </div>
-            <button class="icon-pill glass-3d pressable" style="width:34px;height:34px;padding:0;" onclick="showToast('Настройки чата (кастомные обои и темы) скоро откроются!')">⚙️</button>
-          </div>
-          <div id="chatMessagesBox" class="chat-messages-scroll"></div>
-          <div id="chatReplyBarWrap"></div>
-          <div class="chat-input-bar">
-            <label class="icon-pill glass-3d pressable" style="width:38px;height:38px;padding:0;border-radius:12px;flex-shrink:0;">
-              📎<input type="file" accept="image/*" style="display:none;" onchange="sendChatImage(this)" />
-            </label>
-            <input id="chatMsgInput" class="calc-input" style="margin:0;height:38px;flex:1;font-size:13.5px;" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter')sendChatText()" />
-            <button class="btn-add-item pressable" style="width:38px;height:38px;border-radius:12px;flex-shrink:0;" onclick="sendChatText()">➤</button>
-          </div>
-        </div>
-      `;
-      renderChatMessagesList();
-    }
-
-    function renderChatMessagesList() {
+  
+        function renderChatMessagesList() {
       const box = document.getElementById('chatMessagesBox');
       const chat = userChatsMap[activeChatPartnerNick];
       if (!box || !chat) return;
+      if (!chat.messages.length) {
+        box.innerHTML = `<div id="emptyChatPlaceholder" style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:rgba(255,255,255,0.28);font-size:13px;font-weight:700;padding:24px;">В этом чате пока нет сообщений</div>`;
+        return;
+      }
       box.innerHTML = chat.messages.map(buildSingleMsgHTML).join('');
       box.scrollTop = box.scrollHeight;
     }
@@ -2123,6 +2123,8 @@
     function appendSingleChatMessage(msg) {
       const box = document.getElementById('chatMessagesBox');
       if (!box) return;
+      const placeholder = document.getElementById('emptyChatPlaceholder');
+      if (placeholder) placeholder.remove();
       box.insertAdjacentHTML('beforeend', buildSingleMsgHTML(msg));
       box.scrollTop = box.scrollHeight;
     }
@@ -2203,9 +2205,12 @@
       };
       reader.readAsDataURL(file);
     }
-    let feedSearchQuery = '';
+        let feedSearchQuery = '';
     let feedSearchOpen = false;
-    let feedVisibleLimit = 10;
+    let feedVisibleLimit = 25;
+    let pendingDeletePostId = null;
+    let pendingSharePostId = null;
+
     const sampleAuthors = ['FERNESKO', 'ShadowRose', 'Kira_Snow', 'Vortex_BR', 'Lina_Star', 'NightWolf'];
     const sampleTexts = [
       'Выгулял щеночка в зимнем дворе, расчистил сугробы и забрал +45 🥀! #питомец #зима',
@@ -2215,7 +2220,7 @@
       'Обменял Звёздную розу на реальный подарок в Telegram — прилетело за 3 секунды! #розы',
       'Собрал семена S1 + S2 на верстаке крафта, вышло топовое удобрение для оранжереи #крафт'
     ];
-    let demoFeedPosts = Array.from({ length: 30 }, (_, i) => ({
+    let demoFeedPosts = Array.from({ length: 35 }, (_, i) => ({
       id: i + 1,
       author: sampleAuthors[i % sampleAuthors.length],
       badge: i % 3 === 0 ? 'VIP' : 'PRO',
@@ -2223,29 +2228,34 @@
       media: i % 3 === 0 ? (i % 2 === 0 ? '🐶❄️' : '🥀✨') : '',
       text: sampleTexts[i % sampleTexts.length],
       likes: 18 + (i * 7) % 140,
-      comments: i === 0 ? [{ user: 'Kira_Snow', text: 'Имба скрин! 🔥' }] : []
+      likedByMe: false,
+      views: 120 + (i * 31) % 950,
+      reactions: i === 0 ? ['🔥', '🥀'] : [],
+      comments: i === 0 ? [{ id: 1, user: 'Kira_Snow', time: '5 мин. назад', text: 'Имба скрин! 🔥', likes: 4, liked: false }] : []
     }));
 
     function openFeedFullscreen() {
       document.body.classList.remove('chat-immersive');
       document.body.classList.add('feed-immersive', 'on-chats');
       if (typeof syncFrozenBackgrounds === 'function') syncFrozenBackgrounds();
-      feedVisibleLimit = 10;
+      feedSearchOpen = false;
+      feedSearchQuery = '';
+      feedVisibleLimit = 25;
       const area = document.getElementById('chatsHubArea');
       area.innerHTML = `
         <div class="feed-fullscreen-wrap">
           <div class="chat-top-switcher">
-            <button class="icon-pill glass-3d pressable" style="width:36px;height:36px;padding:0;border-radius:11px;font-size:15px;" onclick="toggleFeedSearch()" title="Поиск по словам и тегам">🔍</button>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;max-width:230px;">
-              <button class="filter-chip glass-3d active" style="padding:7px 10px;text-align:center;">🔥 Лента</button>
-              <button class="filter-chip glass-3d pressable" style="padding:7px 10px;text-align:center;" onclick="renderChatsHub()">💬 Чаты</button>
+            <button class="custom-icon-btn square pressable" onclick="toggleFeedSearch()" title="Поиск по словам и тегам">${ICONS_SVG.search}</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;max-width:220px;">
+              <button class="seg-tab-btn active">Лента</button>
+              <button class="seg-tab-btn pressable" onclick="renderChatsHub()">Чаты</button>
             </div>
-            <button class="icon-pill glass-3d pressable" style="width:36px;height:36px;padding:0;border-radius:11px;font-size:18px;" onclick="showToast('Создание поста в Ленту подключим к R2!')" title="Новый пост">+</button>
+            <button class="custom-icon-btn square pressable" style="font-size:18px;" onclick="showToast('Создание поста в Ленту подключим к R2!')" title="Новый пост">+</button>
           </div>
-          <div id="feedSearchWrap" style="padding:0 12px 8px;display:${feedSearchOpen ? 'block' : 'none'};">
-            <input id="feedSearchInput" class="calc-input" style="margin:0;height:38px;font-size:13px;" value="${feedSearchQuery}" placeholder="Поиск по словам или #тегам (снег, дурак, #розы)..." oninput="onFeedSearchInput(this.value)" />
+          <div id="feedSearchWrap" style="padding:0 12px 8px;display:none;position:relative;z-index:2;">
+            <input id="feedSearchInput" class="calc-input" style="margin:0;height:38px;font-size:13px;" placeholder="Поиск по словам или тегам (снег, дурак, розы)..." oninput="onFeedSearchInput(this.value)" />
           </div>
-          <div id="feedScrollContainer" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 10px 12px;" onscroll="handleFeedInfinityScroll(this)"></div>
+          <div id="feedScrollContainer" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 10px 98px;position:relative;z-index:2;" onscroll="handleFeedInfinityScroll(this)"></div>
         </div>
       `;
       renderFeedPostsList();
@@ -2254,22 +2264,26 @@
     function toggleFeedSearch() {
       feedSearchOpen = !feedSearchOpen;
       const w = document.getElementById('feedSearchWrap');
+      const inp = document.getElementById('feedSearchInput');
       if (w) w.style.display = feedSearchOpen ? 'block' : 'none';
-      if (feedSearchOpen) document.getElementById('feedSearchInput')?.focus();
-      else { feedSearchQuery = ''; renderFeedPostsList(); }
+      if (!feedSearchOpen) {
+        feedSearchQuery = '';
+        if (inp) inp.value = '';
+        renderFeedPostsList();
+      }
     }
 
     function onFeedSearchInput(val) {
       feedSearchQuery = val.trim().toLowerCase();
-      feedVisibleLimit = 15;
+      feedVisibleLimit = 25;
       renderFeedPostsList();
     }
 
     function handleFeedInfinityScroll(el) {
-      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 160) {
+      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 900) {
         const filtered = getFilteredFeedPosts();
         if (feedVisibleLimit < filtered.length) {
-          feedVisibleLimit += 10;
+          feedVisibleLimit += 25;
           renderFeedPostsList();
         }
       }
@@ -2280,56 +2294,186 @@
       return demoFeedPosts.filter(p => p.text.toLowerCase().includes(feedSearchQuery) || p.author.toLowerCase().includes(feedSearchQuery));
     }
 
-    function renderFeedPostsList() {
+   ❄️     function renderFeedPostsList() {
       const box = document.getElementById('feedScrollContainer');
       if (!box) return;
       const filtered = getFilteredFeedPosts();
       if (!filtered.length) {
-        box.innerHTML = `<div style="height:80%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;"><div style="font-size:19px;font-weight:900;background:linear-gradient(135deg,#fff 10%,#fda4af 55%,#e11d48 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;">${feedSearchQuery ? 'По запросу ничего не найдено' : 'Лента будет доступна в будущем'}</div><div style="font-size:12px;color:var(--text-muted);">Попробуйте другое слово или хэштег 🥀</div></div>`;
+        box.innerHTML = `<div style="height:75%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;"><div style="font-size:19px;font-weight:900;background:linear-gradient(135deg,#fff 10%,#fda4af 55%,#e11d48 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;">${feedSearchQuery ? 'По запросу ничего не найдено' : 'Лента будет доступна в будущем'}</div><div style="font-size:12px;color:var(--text-muted);">Попробуйте другое слово или хэштег 🥀</div></div>`;
         return;
       }
       const slice = filtered.slice(0, feedVisibleLimit);
-      box.innerHTML = slice.map(p => `
-        <div class="calc-card glass-3d feed-post-card">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-              <div style="width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#e11d48,#881337);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;">👑</div>
-              <div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.author} <span style="font-size:10px;color:#fda4af;">[${p.badge}]</span> <span style="font-size:10.5px;font-weight:500;color:var(--text-muted);">· ${p.time}</span></div>
+      box.innerHTML = slice.map(p => {
+        const reactsHTML = (p.reactions && p.reactions.length)
+          ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">${p.reactions.map(r => `<span class="msg-reaction-pill" onclick="togglePostReaction(${p.id}, '${r}')">${r}</span>`).join('')}</div>`
+          : '';
+        return `
+          <div class="calc-card glass-3d feed-post-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:6px;">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer;" onclick="openPostDetailPage(${p.id})">
+                <div style="width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#e11d48,#881337);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;">👑</div>
+                <div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.author} <span style="font-size:10px;color:#fda4af;">[${p.badge}]</span> <span style="font-size:10.5px;font-weight:500;color:var(--text-muted);">· ${p.time}</span></div>
+              </div>
+              ${state.isOwner ? `<button class="custom-icon-btn pressable" style="height:26px;padding:0 9px;font-size:10.5px;color:#fca5a5;" onclick="openAdminDeleteModal(${p.id})">Удалить</button>` : ''}
             </div>
-            ${state.isOwner ? `<button class="icon-pill glass-3d pressable" style="width:28px;height:28px;padding:0;border-radius:8px;font-size:12px;color:#fca5a5;" onclick="adminDeleteFeedPost(${p.id})" title="Удалить пост с причиной">🗑️</button>` : ''}
+            ${p.media ? `<div class="feed-media-wide" onclick="openPostDetailPage(${p.id})">${p.media}</div>` : ''}
+            <div style="font-size:12.5px;line-height:1.42;margin-bottom:8px;cursor:pointer;" onclick="openPostDetailPage(${p.id})">${p.text}</div>
+            ${reactsHTML}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="filter-chip glass-3d pressable" style="display:inline-flex;align-items:center;gap:4px;padding:5px 9px;font-size:11px;${p.likedByMe ? 'border-color:rgba(251,113,133,0.45);color:#fda4af;' : ''}" onclick="toggleFeedLike(${p.id})">${ICONS_SVG.heart} ${p.likes}</span>
+                <span class="filter-chip glass-3d pressable" style="display:inline-flex;align-items:center;gap:4px;padding:5px 9px;font-size:11px;" onclick="openPostDetailPage(${p.id})">${ICONS_SVG.comment} ${p.comments.length}</span>
+                <span class="filter-chip glass-3d pressable" style="display:inline-flex;align-items:center;gap:4px;padding:5px 9px;font-size:11px;" onclick="openSharePostModal(${p.id})">${ICONS_SVG.share}</span>
+                <span class="filter-chip glass-3d pressable" style="padding:5px 8px;font-size:11px;" onclick="showPostReactionPicker(event, ${p.id})">+😊</span>
+              </div>
+              <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--text-muted);font-weight:700;">${ICONS_SVG.eye} ${p.views}</span>
+            </div>
           </div>
-          ${p.media ? `<div class="feed-media-wide">${p.media}</div>` : ''}
-          <div style="font-size:12.5px;line-height:1.42;margin-bottom:8px;">${p.text}</div>
-          <div style="display:flex;gap:7px;font-size:11px;font-weight:700;color:var(--text-muted);">
-            <span class="filter-chip glass-3d pressable" style="padding:4px 9px;" onclick="p.likes++;renderFeedPostsList();">❤️ ${p.likes}</span>
-            <span class="filter-chip glass-3d pressable" style="padding:4px 9px;" onclick="openFeedComments(${p.id})">💬 ${p.comments.length}</span>
-            <span class="filter-chip glass-3d pressable" style="padding:4px 9px;" onclick="showToast('Пост отправлен в чат другу!')">↗ Поделиться</span>
-          </div>
-        </div>
-      `).join('') + (feedVisibleLimit < filtered.length ? `<div style="text-align:center;font-size:11px;color:var(--text-muted);padding:6px;">Загрузка следующих постов...</div>` : '');
+        `;
+      }).join('') + (feedVisibleLimit < filtered.length ? `<div style="text-align:center;font-size:11px;color:var(--text-muted);padding:6px;">Загрузка следующих публикаций...</div>` : '');
     }
 
-    function adminDeleteFeedPost(postId) {
-      const idx = demoFeedPosts.findIndex(x => x.id === postId);
+    function toggleFeedLike(postId) {
+      const p = demoFeedPosts.find(x => x.id === postId);
+      if (!p) return;
+      p.likedByMe = !p.likedByMe;
+      p.likes += p.likedByMe ? 1 : -1;
+      renderFeedPostsList();
+    }
+
+    function showPostReactionPicker(e, postId) {
+      e.stopPropagation();
+      document.querySelectorAll('.reaction-picker-bar').forEach(el => el.remove());
+      const bar = document.createElement('div');
+      bar.className = 'reaction-picker-bar';
+      bar.style.left = '24px';
+      bar.style.top = Math.max(70, e.clientY - 52) + 'px';
+      bar.innerHTML = ['❤️', '🔥', '😂', '🥀', '👑'].map(em => `<span onclick="togglePostReaction(${postId}, '${em}');this.parentElement.remove();">${em}</span>`).join('');
+      document.body.appendChild(bar);
+      setTimeout(() => document.addEventListener('click', () => bar.remove(), { once: true }), 30);
+    }
+
+    function togglePostReaction(postId, emoji) {
+      const p = demoFeedPosts.find(x => x.id === postId);
+      if (!p) return;
+      if (!p.reactions) p.reactions = [];
+      const idx = p.reactions.indexOf(emoji);
+      if (idx >= 0) p.reactions.splice(idx, 1);
+      else if (p.reactions.length < 5) p.reactions.push(emoji);
+      else showToast('На посте может быть максимум 5 разных реакций!');
+      renderFeedPostsList();
+    }
+
+    function openAdminDeleteModal(postId) {
+      const p = demoFeedPosts.find(x => x.id === postId);
+      if (!p) return;
+      pendingDeletePostId = postId;
+      document.getElementById('adminDeletePostTarget').textContent = `Автор публикации: ${p.author}`;
+      document.getElementById('adminDeleteReasonInput').value = '';
+      document.getElementById('adminDeletePostModal').classList.add('open');
+    }
+
+    function confirmAdminDeletePost() {
+      const idx = demoFeedPosts.findIndex(x => x.id === pendingDeletePostId);
       if (idx < 0) return;
       const post = demoFeedPosts[idx];
-      const reason = prompt(`Укажите причину удаления поста игрока @${post.author}:`, 'Нарушение правил оформления ленты');
-      if (reason === null) return;
+      const reason = document.getElementById('adminDeleteReasonInput').value.trim() || 'Нарушение правил оформления ленты';
       demoFeedPosts.splice(idx, 1);
-      personalNotifications.unshift({ id: Date.now(), type: 'system', title: `Модерация Ленты (@${post.author})`, text: `Пост удалён администратором. Причина: ${reason || 'без указания'}`, time: 'Сейчас' });
+      document.getElementById('adminDeletePostModal').classList.remove('open');
       renderFeedPostsList();
-      showToast(`Пост удалён, уведомление с причиной отправлено @${post.author}!`);
+      showToast(`Пост удалён. Причина «${reason}» отправлена автору ${post.author}!`);
+    } 
+      function openSharePostModal(postId) {
+      pendingSharePostId = postId;
+      const friends = Object.values(userChatsMap);
+      const box = document.getElementById('shareFriendsListBox');
+      box.innerHTML = friends.length ? friends.map(f => `
+        <div class="gift-row" style="cursor:pointer;margin-bottom:6px;" onclick="sharePostToFriend('${f.nick}')">
+          <div style="font-size:13px;font-weight:750;">👤 ${f.nick}</div>
+          <span style="font-size:11px;font-weight:700;color:#fda4af;">Отправить ›</span>
+        </div>
+      `).join('') : `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:10px;">У вас пока нет активных диалогов</div>`;
+      document.getElementById('sharePostModal').classList.add('open');
     }
 
-    function openFeedComments(postId) {
-      const post = demoFeedPosts.find(x => x.id === postId);
-      if (!post) return;
-      const txt = prompt(`Комментарии к посту @${post.author} (${post.comments.length}):\n${post.comments.map(c => `• ${c.user}: ${c.text}`).join('\n') || 'Пока нет комментариев'}\n\nНапишите новый комментарий:`);
-      if (txt && txt.trim()) {
-        post.comments.push({ user: 'FERNESKO', text: txt.trim() });
-        renderFeedPostsList();
-      }
+    function copyPostDeepLink() {
+      const link = `https://t.me{pendingSharePostId}`;
+      if (navigator.clipboard) navigator.clipboard.writeText(link);
+      document.getElementById('sharePostModal').classList.remove('open');
+      showToast(`Ссылка скопирована: ${link}`);
     }
+
+    function sharePostToFriend(nick) {
+      const post = demoFeedPosts.find(x => x.id === pendingSharePostId);
+      if (!post || !userChatsMap[nick]) return;
+      userChatsMap[nick].messages.push({
+        id: Date.now(), from: 'me',
+        text: `📌 Пост от ${post.author}: «${post.text.slice(0, 65)}...»`,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        reactions: [], replyTo: null
+      });
+      document.getElementById('sharePostModal').classList.remove('open');
+      showToast(`Публикация отправлена другу ${nick}!`);
+    }
+
+    function openPostDetailPage(postId) {
+      const p = demoFeedPosts.find(x => x.id === postId);
+      if (!p) return;
+      p.views += 1;
+      document.body.classList.add('chat-immersive');
+      const area = document.getElementById('chatsHubArea');
+      const commentsHTML = p.comments.length ? p.comments.map(c => `
+        <div class="calc-card glass-3d" style="padding:9px 11px;margin-bottom:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+            <span style="font-size:12px;font-weight:800;color:#fda4af;">${c.user} <span style="font-size:10px;font-weight:500;color:var(--text-muted);">· ${c.time}</span></span>
+            <span style="font-size:11px;cursor:pointer;color:${c.liked ? '#fda4af' : 'var(--text-muted)'};" onclick="c.liked=!c.liked;c.likes+=c.liked?1:-1;openPostDetailPage(${p.id});">❤️ ${c.likes}</span>
+          </div>
+          <div style="font-size:12.5px;line-height:1.38;">${c.text}</div>
+        </div>
+      `).join('') : `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:18px;">Пока нет комментариев — станьте первым!</div>`;
+
+      area.innerHTML = `
+        <div class="chat-room-fullscreen">
+          <div class="chat-room-header-box">
+            <button class="custom-icon-btn pressable" onclick="closeRoomAnimated(openFeedFullscreen)">${ICONS_SVG.back}<span>Лента</span></button>
+            <div style="font-size:14px;font-weight:800;">Публикация</div>
+            <div style="width:74px;"></div>
+          </div>
+          <div class="chat-messages-scroll">
+            <div class="calc-card glass-3d feed-post-card">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <div style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#e11d48,#881337);display:flex;align-items:center;justify-content:center;font-size:14px;">👑</div>
+                <div style="font-size:13px;font-weight:800;">${p.author} <span style="font-size:10px;color:#fda4af;">[${p.badge}]</span> <span style="font-size:10.5px;font-weight:500;color:var(--text-muted);">· ${p.time}</span></div>
+              </div>
+              ${p.media ? `<div class="feed-media-wide">${p.media}</div>` : ''}
+              <div style="font-size:13px;line-height:1.45;margin-bottom:10px;">${p.text}</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;">
+                <div style="display:flex;gap:8px;">
+                  <span class="filter-chip glass-3d pressable" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;font-size:11.5px;" onclick="toggleFeedLike(${p.id});openPostDetailPage(${p.id});">${ICONS_SVG.heart} ${p.likes}</span>
+                  <span class="filter-chip glass-3d pressable" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;font-size:11.5px;" onclick="openSharePostModal(${p.id})">${ICONS_SVG.share} Поделиться</span>
+                </div>
+                <span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--text-muted);font-weight:700;">${ICONS_SVG.eye} ${p.views}</span>
+              </div>
+            </div>
+            <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin:4px 2px;">Комментарии (${p.comments.length})</div>
+            ${commentsHTML}
+          </div>
+          <div class="chat-input-bar">
+            <input id="postCommentInput" class="calc-input" style="margin:0;height:38px;flex:1;font-size:13.5px;" placeholder="Написать комментарий..." onkeydown="if(event.key==='Enter')submitPostComment(${p.id})" />
+            <button class="custom-send-btn pressable" onclick="submitPostComment(${p.id})">${ICONS_SVG.send}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitPostComment(postId) {
+      const p = demoFeedPosts.find(x => x.id === postId);
+      const inp = document.getElementById('postCommentInput');
+      if (!p || !inp || !inp.value.trim()) return;
+      p.comments.push({ id: Date.now(), user: 'FERNESKO', time: 'Только что', text: inp.value.trim(), likes: 0, liked: false });
+      openPostDetailPage(postId);
+    }
+
 
             // Раздел ПРОФИЛЬ (без сброса скролла при клике по вкладкам)
     function renderProfileHub(resetToMain) {
@@ -2562,13 +2706,12 @@
       }));
     }
 
-    function canRenderSnow() {
+        function canRenderSnow() {
       return state.snowEnabled &&
         !document.body.classList.contains('game-focus') &&
-        !document.body.classList.contains('chat-immersive') &&
-        !document.body.classList.contains('feed-immersive');
-    }
-
+        !document.body.classList.contains('chat-immersive');
+        }
+  
     function drawSnow() {
       if (!canRenderSnow()) {
         snowRafId = null;
