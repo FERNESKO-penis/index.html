@@ -2294,7 +2294,7 @@
       return demoFeedPosts.filter(p => p.text.toLowerCase().includes(feedSearchQuery) || p.author.toLowerCase().includes(feedSearchQuery));
     }
 
-   ❄️     function renderFeedPostsList() {
+        function renderFeedPostsList() {
       const box = document.getElementById('feedScrollContainer');
       if (!box) return;
       const filtered = getFilteredFeedPosts();
