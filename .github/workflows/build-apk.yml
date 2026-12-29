@@ -24,12 +24,13 @@ jobs:
       - name: Prepare www and Capacitor Android
         run: |
           mkdir -p www
-          cp index.html www/index.html
+          cp *.html *.png *.jpeg *.jpg www/ 2>/dev/null || true
           npm install
           npx cap add android
           npx cap sync android
+          find android/app/src/main/res -name "ic_launcher*.png" -exec cp Без названия105_20261230002015.png {} \;
 
-      - name: Build Debug APK (Installable without Play Store)
+      - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
