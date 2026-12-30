@@ -30,4 +30,4 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
-          python3 -c "import glob, shutil; [shutil.copy('Без названия105_2026123002015.png', f) for f in glob.glob('android/app/src/main/res/**/ic_launcher*.png', recursive=True)]"
+          python3 -c "import glob, shutil; icons=glob.glob('icon.*'); [shutil.copy(icons[0], f) for f in glob.glob('android/app/src/main/res/**/ic_launcher*.png', recursive=True)] if icons else None"
