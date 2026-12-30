@@ -1304,7 +1304,7 @@
     const CURRENT_TG_ID = Number(tg?.initDataUnsafe?.user?.id || 0);
     const IS_OWNER_ACCOUNT = (CURRENT_TG_ID === OWNER_TG_ID);
 
-    if (!IS_OWNER_ACCOUNT) {
+    if (!IS_OWNER_ACCOUNT && localStorage.getItem('fnk_beta_unlocked') !== '1') {
       const gate = document.getElementById('closedBetaScreen');
       const shell = document.querySelector('.app-shell');
       const dock = document.querySelector('.bottom-dock-wrap');
