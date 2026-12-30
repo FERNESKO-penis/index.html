@@ -977,17 +977,18 @@
 </head>
 <body>
   <canvas id="snowCanvas" class="snow-canvas"></canvas>
-    <div id="closedBetaScreen" style="display:none;position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 15%, #2b1028 0%, #0b080d 72%);padding:24px;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
-        <div class="gate-card glass-3d">
-      <div style="font-size: 38px; margin-bottom: 8px;">🥀</div>
-      <h2 style="font-size: 18px; font-weight: 800; margin-bottom: 6px;">ЗАКРЫТЫЙ БЕТА-ТЕСТ</h2>
-      <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;">Доступ открыт только по приглашению владельца или в Telegram Mini App.</p>
-      <a class="btn-primary-ruby" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:10px;" href="https://t.me" target="_blank">Перейти в @fernesko →</a>
+      <div id="closedBetaScreen" style="display:none;position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 15%, #2b1028 0%, #0b080d 72%);padding:24px;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+    <div class="glass-3d" style="max-width:350px;width:100%;padding:24px 18px;border-radius:24px;background:linear-gradient(175deg, rgba(40, 24, 46, 0.96) 0%, rgba(18, 11, 22, 0.99) 95%);border:1px solid rgba(251, 113, 133, 0.28);box-shadow:inset 0 1px 0 rgba(255,255,255,0.16), 0 16px 40px rgba(0,0,0,0.75);">
+      <div style="font-size:38px;margin-bottom:8px;">🥀</div>
+      <div style="font-size:17px;font-weight:900;letter-spacing:0.6px;margin-bottom:6px;">ЗАКРЫТЫЙ БЕТА-ТЕСТ</div>
+      <p style="font-size:12.5px;color:var(--text-muted);line-height:1.45;margin-bottom:14px;">Доступ открыт только по приглашению владельца или в Telegram Mini App.</p>
+      <a class="custom-icon-btn pressable" style="width:100%;height:40px;margin-bottom:10px;text-decoration:none;border-color:rgba(251,113,133,0.30);background:linear-gradient(175deg, rgba(132, 24, 52, 0.90) 0%, rgba(62, 14, 29, 0.98) 95%);" href="https://t.me" target="_blank">Перейти в @fernesko →</a>
       <div style="display:flex;gap:6px;">
-        <input id="betaPassInput" type="password" class="calc-input" style="margin:0;height:38px;flex:1;font-size:13px;text-align:center;" placeholder="Пароль доступа" onkeydown="if(event.key==='Enter')unlockBetaByPassword()" />
-        <button class="custom-send-btn pressable" style="width:auto;padding:0 14px;font-size:12.5px;font-weight:800;" onclick="unlockBetaByPassword()">Войти</button>
+        <input id="betaPassInput" type="password" class="calc-input" style="margin:0;height:40px;flex:1;font-size:13px;text-align:center;" placeholder="Пароль доступа" onkeydown="if(event.key==='Enter')unlockBetaByPassword()" />
+        <button class="custom-send-btn pressable" style="width:auto;height:40px;padding:0 16px;font-size:12.5px;font-weight:800;" onclick="unlockBetaByPassword()">Войти</button>
       </div>
     </div>
+      </div>
   <div class="app-shell">
 
 
@@ -3031,7 +3032,20 @@ function handleFriendReq(notifId, accept) {
       customToastTimer = setTimeout(() => el.classList.remove('show'), 2500);
     }
 
-        function unlockBetaByPassword() {
+            function showClubAppUI() {
+      const gate = document.getElementById('closedBetaScreen');
+      const shell = document.querySelector('.app-shell');
+      const dock = document.querySelector('.bottom-dock-wrap');
+      const footer = document.querySelector('.snowdrift-footer');
+      if (gate) gate.style.display = 'none';
+      if (shell) shell.style.display = 'block';
+      if (dock) dock.style.display = 'block';
+      if (footer) footer.style.display = 'flex';
+      const adminBtn = document.getElementById('ownerAdminBtn');
+      if (adminBtn) adminBtn.style.display = 'inline-flex';
+    }
+
+    function unlockBetaByPassword() {
       const val = (document.getElementById('betaPassInput')?.value || '').trim();
       if (val !== '8787') {
         showToast('Неверный пароль доступа');
@@ -3039,10 +3053,7 @@ function handleFriendReq(notifId, accept) {
       }
       localStorage.setItem('fnk_beta_unlocked', '1');
       state.isOwner = true;
-      const gate = document.getElementById('closedBetaScreen');
-      if (gate) gate.style.display = 'none';
-      const adminBtn = document.getElementById('ownerAdminBtn');
-      if (adminBtn) adminBtn.style.display = 'inline-flex';
+      showClubAppUI();
       showToast('Добро пожаловать, FERNESKO 🥀');
     }
 
@@ -3060,10 +3071,7 @@ function handleFriendReq(notifId, accept) {
       const unlockedByPass = localStorage.getItem('fnk_beta_unlocked') === '1';
       if (unlockedByPass || (tgUser && Number(tgUser.id) === OWNER_TG_ID)) {
         state.isOwner = true;
-        const gate = document.getElementById('closedBetaScreen');
-        if (gate) gate.style.display = 'none';
-        const adminBtn = document.getElementById('ownerAdminBtn');
-        if (adminBtn) adminBtn.style.display = 'inline-flex';
+        showClubAppUI();
       } else if (!tgUser) {
         const gate = document.getElementById('closedBetaScreen');
         if (gate) gate.style.display = 'flex';
