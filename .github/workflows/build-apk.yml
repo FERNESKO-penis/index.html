@@ -24,9 +24,7 @@ jobs:
       - name: Prepare www and Capacitor Android
         run: |
           mkdir -p www
-          MAIN_HTML=$(ls *.html | head -n 1)
-          cp "$MAIN_HTML" www/index.html
-          cp *.png *.jpeg *.jpg www/ 2>/dev/null || true
+          echo "<html><body style='background:#0b080d'></body></html>" > www/index.html
           npm install
           npx cap add android
           npx cap sync android
