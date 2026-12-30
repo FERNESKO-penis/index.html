@@ -24,20 +24,14 @@ jobs:
       - name: Prepare www and Capacitor Android
         run: |
           mkdir -p www
-          cp *.html *.png *.jpeg *.jpg www/ 2>/dev/null || true
+          MAIN_HTML=$(ls *.html | head -n 1)
+          cp "$MAIN_HTML" www/index.html
+          cp *.png *.jpeg *.jpg www/ 2>/dev/null || true
           npm install
           npx cap add android
           npx cap sync android
-          find android/app/src/main/res -name "ic_launcher*.png" -exec cp "Без названия105_20261230002015.png" {} \;
-
-      - name: Build Debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Upload Clean APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: FERNESKO-CLUB-clean-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          python3 -c "
+          import glob, shutil
+          for f in glob.glob('android/app/src/main/res/**/ic_launcher*.png', recursive=True):
+              shutil.copy('Без названия105_2026123002015.png', f)
+          "
