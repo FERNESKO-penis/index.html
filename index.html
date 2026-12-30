@@ -3069,7 +3069,9 @@ function handleFriendReq(notifId, accept) {
         if (gate) gate.style.display = 'flex';
       }
     })();
-    
+
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
+  
   </script>
 </body>
 </html>
