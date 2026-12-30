@@ -2595,6 +2595,38 @@ function handleFriendReq(notifId, accept) {
       document.getElementById('sharePostModal').classList.remove('open');
       showToast(`Публикация отправлена другу ${nick}!`);
         }
+      function buildSingleCommentHTML(postId, c) {
+      const entries = Object.entries(c.reactCounts || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+      const top3 = entries.slice(0, 3);
+      const totalReacts = entries.reduce((acc, [, v]) => acc + v, 0);
+      const stackHTML = top3.length
+        ? `<div class="comment-top-reactions" id="creact_${c.id}">${top3.map(([em]) => `<span class="comment-react-stack">${em}</span>`).join('')}<span style="font-size:10.5px;color:#fda4af;font-weight:800;margin-left:5px;">${totalReacts}</span></div>`
+        : `<div class="comment-top-reactions" id="creact_${c.id}"></div>`;
+      const replyQuote = c.replyTo ? `<div class="msg-reply-quote" style="margin-bottom:5px;">↩ ${c.replyTo}</div>` : '';
+      return `
+        <div class="comment-card-clean" ontouchstart="startCommentPress(event, this, ${postId}, ${c.id})" ontouchend="cancelCommentPress(this)" ontouchmove="cancelCommentPress(this)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-size:12px;font-weight:800;color:#fda4af;">${c.user} <span style="font-size:10px;font-weight:500;color:var(--text-muted);">· ${c.time}</span></span>
+            ${stackHTML}
+          </div>
+          ${replyQuote}
+          <div style="font-size:12.5px;line-height:1.38;">${c.text}</div>
+        </div>
+      `;
+    }
+
+    let commentPressTimer = null;
+    function startCommentPress(e, el, postId, commentId) {
+      const t = e.touches[0];
+      el.classList.add('pressing');
+      clearTimeout(commentPressTimer);
+      commentPressTimer = setTimeout(() => {
+        el.classList.remove('pressing');
+        openCommentContextMenu(postId, commentId, t.clientX, t.clientY);
+      }, 380);
+    }
+    function cancelCommentPress(el) { el.classList.remove('pressing'); clearTimeout(commentPressTimer); }
+
     function openCommentContextMenu(postId, commentId, x, y) {
       document.querySelectorAll('.comment-ctx-menu').forEach(el => el.remove());
       const p = demoFeedPosts.find(x => x.id === postId);
@@ -3037,7 +3069,7 @@ function handleFriendReq(notifId, accept) {
         if (gate) gate.style.display = 'flex';
       }
     })();
-    checkFirstVisitAuth();
+    
   </script>
 </body>
 </html>
