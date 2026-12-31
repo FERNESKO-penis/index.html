@@ -2985,8 +2985,8 @@
       renderChatsListArea();
       document.onclick = () => { if (roseDockOpen) toggleRoseSettingsDock(); };
     }
+        function clearLiveChatSearch() { liveSearchQuery = ''; renderChatsHub(); }
     function onLiveChatSearch(val) {
-      function clearLiveChatSearch() { liveSearchQuery = ''; renderChatsHub(); }
       liveSearchQuery = (val || '').trim();
       renderChatsListArea();
     }
