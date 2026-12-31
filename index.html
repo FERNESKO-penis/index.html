@@ -1458,18 +1458,13 @@
       cursor: pointer;
     }
       /* === ФИНАЛЬНЫЕ ПРАВКИ: НЕПОДВИЖНЫЙ ФОН 100lvh, ПАРЯЩИЕ КАПСУЛЫ, АНИМАЦИИ, СУГРОБ И 5 ПУЗЫРЬКОВ === */
-    html::before {
-      content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100lvh;
-      background: radial-gradient(circle at 50% 0%, #241026 0%, #0b080d 100%); z-index: 0; pointer-events: none;
-    }
-    html, body { background: #0b080d !important; }
-    body.chat-immersive .snow-canvas { display: block !important; opacity: 0.72 !important; }
-    .bottom-dock-wrap { position: fixed !important; top: calc(100lvh - 76px) !important; bottom: auto !important; }
+        body.chat-immersive .snow-canvas { display: block !important; opacity: 0.72 !important; }
+    .bottom-dock-wrap { position: fixed !important; bottom: 46px !important; top: auto !important; }
     .snowdrift-footer {
-      position: fixed !important; top: calc(100lvh - 38px) !important; bottom: auto !important;
-      padding-top: 15px !important; color: #b9cbe0 !important;
+      position: fixed !important; bottom: 0 !important; top: auto !important; z-index: 28 !important;
+      padding-top: 24px !important; color: #b9cbe0 !important;
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 -1px 1px rgba(71, 85, 105, 0.35) !important;
-    }
+      }
     .cart-badge-clean {
       display: inline-flex; align-items: center; justify-content: center; min-width: 15px; height: 15px;
       padding: 0 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); border: none !important;
@@ -2958,8 +2953,8 @@
      '     <div class="unified-search-box" style="flex:1;margin:0;border-radius:999px;">',
     '        <span style="opacity:0.65;display:flex;">' + ICONS_SVG.search + '</span>',
            <input id="friendSearchInput" value="' + liveSearchQuery + '" placeholder="Поиск друзей или @каналов..." oninput="onLiveChatSearch(this.value)" onfocus="onLiveChatSearch(this.value)" />',
-        (liveSearchQuery ? '    <span style="cursor:pointer;padding:0 6px;font-weight:800;color:var(--text-muted);" onclick="liveSearchQuery=\'\';renderChatsHub();">✕</span>' : ''),
-    '      </div>',
+        (liveSearchQuery ? '    <span style="cursor:pointer;padding:0 6px;font-weight:800;color:var(--text-muted);" onclick="clearLiveChatSearch()">✕</span>' : ''),
+        '      </div>',
    '      <button class="tg-capsule-send-btn pressable" style="width:42px;height:42px;" onclick="onLiveChatSearch(document.getElementById(\'friendSearchInput\')?.value || \'\')">' + ICONS_SVG.send + '</button>',
    '     </div>',
     '    <div id="chatsDynamicListWrap" class="page-anim-in"></div>',
@@ -2991,6 +2986,7 @@
       document.onclick = () => { if (roseDockOpen) toggleRoseSettingsDock(); };
     }
     function onLiveChatSearch(val) {
+      function clearLiveChatSearch() { liveSearchQuery = ''; renderChatsHub(); }
       liveSearchQuery = (val || '').trim();
       renderChatsListArea();
     }
