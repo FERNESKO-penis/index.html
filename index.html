@@ -19,6 +19,7 @@
       --text-muted: #94a3b8;
       --radius-lg: 20px;
       --radius-md: 14px;
+    }
       /* === ПУЛЬТ ПРОПОРЦИЙ ЭКРАНА (меняй цифры здесь — весь интерфейс подстроится сам) === */
     :root {
       --screen-top-gap: 12px;      /* Отступ от верха экрана до шапки */
@@ -1608,7 +1609,7 @@
             <div class="slide-title">Остались вопросы по заказу?</div>
             <div class="slide-sub">Поможем в течение нескольких минут</div>
           </div>
-          <button class="slide-glass-btn pressable" style="z-index:3;" onclick="openSupportChatFromBanner()>Написать →</button>
+          <button class="slide-glass-btn pressable" style="z-index:3;" onclick="openSupportChatFromBanner()">Написать →</button>
         </div>
 
         <div class="hero-dots" id="heroDots" style="z-index:3;">
@@ -2940,19 +2941,19 @@
       activeReplyMsg = null;
       const area = document.getElementById('chatsHubArea');
       area.innerHTML = [
-        <div id="roseTopTipBanner" class="rose-top-tip-banner"></div>',
-        <div class="chat-top-switcher page-anim-in" style="padding:2px 0 10px;">',
-          <div style="width:36px;"></div>',
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;max-width:220px;">',
-            <button class="seg-tab-btn pressable" onclick="openFeedFullscreen()">Лента</button>',
-            <button class="seg-tab-btn active">Чаты</button>',
-          </div>',
-          <div style="width:36px;"></div>',
-        </div>',
+     '   <div id="roseTopTipBanner" class="rose-top-tip-banner"></div>',
+   '     <div class="chat-top-switcher page-anim-in" style="padding:2px 0 10px;">',
+  '        <div style="width:36px;"></div>',
+  '        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;max-width:220px;">',
+ '           <button class="seg-tab-btn pressable" onclick="openFeedFullscreen()">Лента</button>',
+  '          <button class="seg-tab-btn active">Чаты</button>',
+  '        </div>',
+ '        <div style="width:36px;"></div>',
+    '    </div>',
       '  <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">',
      '     <div class="unified-search-box" style="flex:1;margin:0;border-radius:999px;">',
     '        <span style="opacity:0.65;display:flex;">' + ICONS_SVG.search + '</span>',
-           <input id="friendSearchInput" value="' + liveSearchQuery + '" placeholder="Поиск друзей или @каналов..." oninput="onLiveChatSearch(this.value)" onfocus="onLiveChatSearch(this.value)" />',
+      '     <input id="friendSearchInput" value="' + liveSearchQuery + '" placeholder="Поиск друзей или @каналов..." oninput="onLiveChatSearch(this.value)" onfocus="onLiveChatSearch(this.value)" />',
         (liveSearchQuery ? '    <span style="cursor:pointer;padding:0 6px;font-weight:800;color:var(--text-muted);" onclick="clearLiveChatSearch()">✕</span>' : ''),
         '      </div>',
    '      <button class="tg-capsule-send-btn pressable" style="width:42px;height:42px;" onclick="onLiveChatSearch(document.getElementById(\'friendSearchInput\')?.value || \'\')">' + ICONS_SVG.send + '</button>',
