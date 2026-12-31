@@ -19,7 +19,16 @@
       --text-muted: #94a3b8;
       --radius-lg: 20px;
       --radius-md: 14px;
+      /* === ПУЛЬТ ПРОПОРЦИЙ ЭКРАНА (меняй цифры здесь — весь интерфейс подстроится сам) === */
+    :root {
+      --screen-top-gap: 12px;      /* Отступ от верха экрана до шапки */
+      --banner-height: 152px;      /* Высота баннера (не растягивать, чтобы девочка была ровной) */
+      --tile-height: 56px;         /* Высота одной карточки игры */
+      --grid-gap: 8px;             /* Расстояние между карточками игр */
+      --grid-rows: 6;              /* Количество рядов игр на главной (6 = 12 игр, 7 = 14 игр) */
+      --bottom-dock-space: 82px;   /* Отступ снизу под 4 кнопки навигации */
     }
+    
 
     * {
       box-sizing: border-box;
@@ -973,6 +982,481 @@
     .gift-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 11px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); margin-bottom: 7px; }
     .qty-controls { display: flex; align-items: center; gap: 8px; }
     .qty-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #fff; font-weight: 800; cursor: pointer; }
+    /* === ЕДИНЫЙ ФОН В ЧАТАХ, НЕПОДВИЖНАЯ КЛАВИАТУРА И 3D-МОДАЛКИ === */
+    body.chat-immersive .chat-room-fullscreen,
+    .chat-room-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      background: transparent !important;
+      animation: roomSlideIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .chat-room-fullscreen.closing {
+      animation: roomSlideOut 0.18s ease forwards;
+    }
+    @keyframes roomSlideIn {
+      from { opacity: 0; transform: translateX(22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes roomSlideOut {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(22px); }
+    }
+    body.chat-immersive .bottom-dock-wrap,
+    body.chat-immersive .snowdrift-footer {
+      display: none !important;
+    }
+    .chat-room-header-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: linear-gradient(180deg, rgba(28, 16, 33, 0.86) 0%, rgba(16, 10, 20, 0.72) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      flex-shrink: 0;
+      z-index: 5;
+    }
+    .chat-messages-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: transparent !important;
+    }
+    .msg-row-wrap {
+      display: flex;
+      width: 100%;
+      transition: transform 0.16s ease;
+    }
+    .msg-bubble {
+      max-width: 80%;
+      padding: 9px 12px;
+      border-radius: 17px;
+      font-size: 13px;
+      line-height: 1.38;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 16px rgba(0, 0, 0, 0.34);
+    }
+    .msg-bubble.incoming {
+      margin-right: auto;
+      border-bottom-left-radius: 5px;
+      background: linear-gradient(165deg, rgba(42, 26, 48, 0.68) 0%, rgba(20, 13, 25, 0.78) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+    }
+    .msg-bubble.outgoing {
+      margin-left: auto;
+      border-bottom-right-radius: 5px;
+      background: linear-gradient(165deg, rgba(190, 24, 68, 0.56) 0%, rgba(92, 14, 38, 0.72) 100%);
+      border: 1px solid rgba(251, 113, 133, 0.34);
+    }
+    .msg-meta {
+      display: flex;
+      justify-content: flex-end;
+      gap: 4px;
+      font-size: 9.5px;
+      color: rgba(255, 255, 255, 0.58);
+      margin-top: 3px;
+    }
+    .msg-reply-quote {
+      font-size: 11px;
+      padding: 4px 8px;
+      margin-bottom: 5px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border-left: 2px solid #fb7185;
+      color: #fda4af;
+    }
+    .msg-reactions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .msg-react-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(26, 15, 31, 0.85);
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      cursor: pointer;
+    }
+    .chat-input-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, rgba(22, 13, 27, 0.88) 0%, rgba(13, 8, 17, 0.96) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      flex-shrink: 0;
+    }
+    .chat-reply-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      background: rgba(34, 18, 39, 0.92);
+      border-top: 1px solid rgba(251, 113, 133, 0.24);
+    }
+    .chat-floating-date-pill {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffe4e6;
+      background: rgba(30, 17, 35, 0.82);
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 8;
+    }
+    .chat-floating-date-pill.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .chat-scroll-down-btn {
+      position: fixed;
+      right: 14px;
+      bottom: 66px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(251, 113, 133, 0.34);
+      background: linear-gradient(175deg, rgba(44, 24, 50, 0.92), rgba(20, 12, 25, 0.96));
+      color: #fda4af;
+      font-size: 16px;
+      font-weight: 900;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 20px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.8);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 8;
+    }
+    .chat-scroll-down-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+    /* Объёмные 3D-модалки и рубиновые кнопки без плоского розового */
+    .modal-sheet-3d {
+      border-radius: 24px !important;
+      padding: 18px !important;
+      background: linear-gradient(175deg, rgba(38, 22, 44, 0.97) 0%, rgba(16, 10, 21, 0.99) 100%) !important;
+      border: 1px solid rgba(251, 113, 133, 0.24) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 22px 48px rgba(0, 0, 0, 0.78) !important;
+    }
+    .btn-ruby-3d {
+      width: 100%;
+      border: 1px solid rgba(253, 164, 175, 0.36);
+      border-radius: 13px;
+      background: linear-gradient(175deg, #be123c 0%, #881337 58%, #580b23 100%);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 8px 20px rgba(136, 19, 55, 0.45);
+      cursor: pointer;
+    }
+    .custom-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(175deg, rgba(42, 25, 48, 0.9) 0%, rgba(20, 12, 25, 0.95) 100%);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 750;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+    .custom-icon-btn.square {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      justify-content: center;
+    }
+    .custom-send-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid rgba(253, 164, 175, 0.35);
+      background: linear-gradient(175deg, #be123c 0%, #881337 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 14px rgba(136, 19, 55, 0.45);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    /* === КАСКАДНАЯ 3D-РОЗА НАСТРОЕК В ЧАТАХ === */
+    .rose-top-tip-banner {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 60;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 750;
+      text-align: center;
+      color: #ffe4e6;
+      background: linear-gradient(175deg, rgba(46, 23, 52, 0.96) 0%, rgba(20, 11, 25, 0.98) 100%);
+      border: 1px solid rgba(251, 113, 133, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 28px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-18px) scale(0.96);
+      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rose-top-tip-banner.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .rose-cascade-dock {
+      position: fixed;
+      right: 14px;
+      bottom: 92px;
+      z-index: 38;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 9px;
+      pointer-events: none;
+    }
+    .rose-main-fab {
+      pointer-events: auto;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(253, 164, 175, 0.38);
+      background: linear-gradient(165deg, rgba(58, 24, 46, 0.95) 0%, rgba(24, 12, 24, 0.98) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 10px 24px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .rose-main-fab.rotated {
+      transform: rotate(90deg) scale(1.06);
+    }
+    .rose-bubble-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px) scale(0.65);
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition-delay: calc((4 - var(--step)) * 45ms);
+    }
+    .rose-cascade-dock.open .rose-bubble-row {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      transition-delay: calc(var(--step) * 50ms);
+    }
+    .rose-node-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      background: linear-gradient(175deg, rgba(44, 24, 50, 0.94) 0%, rgba(19, 11, 24, 0.98) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 18px rgba(0, 0, 0, 0.5);
+      color: #fff;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .rose-sub-tray {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(18px) scale(0.84);
+      transform-origin: right center;
+      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rose-sub-tray.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+    }
+    .rose-pill-opt {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: linear-gradient(175deg, rgba(42, 23, 48, 0.95) 0%, rgba(18, 11, 23, 0.98) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 16px rgba(0, 0, 0, 0.5);
+      color: #f1f5f9;
+      font-size: 11.5px;
+      font-weight: 750;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .rose-pill-opt.active-opt {
+      border-color: rgba(253, 164, 175, 0.45);
+      background: linear-gradient(175deg, #be123c 0%, #881337 100%);
+      color: #fff;
+    }
+    .room-rose-dropdown {
+      position: absolute;
+      top: 42px;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px) scale(0.92);
+      transform-origin: top right;
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 20;
+    }
+    .room-rose-dropdown.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* === ДВУХЪЯРУСНОЕ 3D-МЕНЮ РЕАКЦИЙ (ТОП-5 + КАТАЛОГ 6x5) === */
+    .ctx-backdrop-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: transparent;
+    }
+    .comment-ctx-menu {
+      width: 242px !important;
+      padding: 8px !important;
+      border-radius: 20px !important;
+      background: linear-gradient(175deg, rgba(40, 23, 46, 0.97) 0%, rgba(17, 10, 22, 0.99) 100%) !important;
+      border: 1px solid rgba(251, 113, 133, 0.28) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 38px rgba(0, 0, 0, 0.82) !important;
+      z-index: 98 !important;
+    }
+    .smart-react-top-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 3px;
+      align-items: center;
+    }
+    .smart-react-em-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .smart-react-expand-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 113, 133, 0.3);
+      background: linear-gradient(175deg, rgba(58, 26, 48, 0.9), rgba(26, 14, 28, 0.95));
+      color: #fda4af;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .smart-react-expand-btn.active {
+      transform: rotate(90deg);
+    }
+    .smart-react-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 6px 2px;
+    }
+    .smart-react-reply-btn {
+      width: 100%;
+      height: 34px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .smart-emoji-drawer {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, margin-top 0.2s ease;
+    }
+    .smart-emoji-drawer.open {
+      max-height: 185px;
+      opacity: 1;
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .emoji-pages-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      gap: 6px;
+    }
+    .emoji-pages-track::-webkit-scrollbar {
+      display: none;
+    }
+    .emoji-grid-page {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(5, 32px);
+      gap: 2px;
+    }
+    .smart-react-grid-em {
+      width: 100%;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -1159,52 +1643,84 @@
     <img id="cleanPhotoImg" src="" alt="Фото" />
   </div>
   
-<!-- Кастомное окно удаления поста админом -->
+  <!-- Кастомное 3D-окно удаления поста -->
   <div class="modal-overlay" id="adminDeletePostModal" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="modal-sheet glass-3d">
-      <div style="font-size:15px;font-weight:800;margin-bottom:4px;">Удаление публикации</div>
+    <div class="modal-card modal-sheet-3d">
+      <div style="font-size:15.5px;font-weight:850;margin-bottom:4px;">Удаление публикации</div>
       <div id="adminDeletePostTarget" style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px;"></div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-        <span class="filter-chip glass-3d pressable" style="font-size:11px;padding:4px 9px;" onclick="document.getElementById('adminDeleteReasonInput').value='Спам / реклама'">Спам / реклама</span>
-        <span class="filter-chip glass-3d pressable" style="font-size:11px;padding:4px 9px;" onclick="document.getElementById('adminDeleteReasonInput').value='Оскорбления / токсичность'">Оскорбления</span>
-        <span class="filter-chip glass-3d pressable" style="font-size:11px;padding:4px 9px;" onclick="document.getElementById('adminDeleteReasonInput').value='Нарушение правил ленты'">Нарушение правил</span>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;">
+        <span class="filter-chip glass-3d pressable" style="font-size:11px;padding:5px 10px;" onclick="document.getElementById('adminDeleteReasonInput').value='Спам / реклама'">Спам / реклама</span>
+        <span class="filter-chip glass-3d pressable" style="font-size:11px;padding:5px 10px;" onclick="document.getElementById('adminDeleteReasonInput').value='Оскорбления или токсичность'">Оскорбления</span>
+        <span class="filter-chip glass-3d pressable" style="font-size:11px;padding:5px 10px;" onclick="document.getElementById('adminDeleteReasonInput').value='Запрещённый контент'">Запрещёнка</span>
       </div>
       <input id="adminDeleteReasonInput" class="calc-input" placeholder="Укажите причину удаления..." />
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-        <button class="filter-chip glass-3d pressable" style="height:38px;text-align:center;" onclick="document.getElementById('adminDeletePostModal').classList.remove('open')">Отмена</button>
-        <button class="btn-primary-ruby pressable" style="height:38px;" onclick="confirmAdminDeletePost()">Удалить пост</button>
+        <button class="custom-icon-btn pressable" style="height:40px;justify-content:center;" onclick="document.getElementById('adminDeletePostModal').classList.remove('open')">Отмена</button>
+        <button class="btn-ruby-3d pressable" style="height:40px;" onclick="confirmAdminDeletePost()">Удалить пост</button>
       </div>
     </div>
   </div>
 
-  <!-- Кастомная шторка Поделиться постом -->
-  <div class="modal-overlay" id="sharePostModal" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="modal-sheet glass-3d">
-      <div style="font-size:15px;font-weight:800;margin-bottom:8px;">Поделиться публикацией</div>
-      <button class="btn-primary-ruby pressable" style="height:38px;font-size:12.5px;margin-bottom:10px;" onclick="copyPostDeepLink()">🔗 Скопировать ссылку на пост</button>
-      <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px;">Или отправить другу в личные сообщения:</div>
-      <div id="shareFriendsListBox" style="max-height:180px;overflow-y:auto;"></div>
-    </div>
-  </div>
-
-      <!-- Кастомный минималистичный редактор создания поста -->
-  <div class="modal-overlay" id="createPostModal">
-    <div class="modal-sheet glass-3d">
-      <div style="font-size:15px;font-weight:800;margin-bottom:10px;">Новая публикация</div>
-      <label class="unified-search-box pressable" style="cursor:pointer;justify-content:center;margin-bottom:8px;">
-        <span id="newPostPhotoLabel" style="font-size:12.5px;color:#fda4af;font-weight:700;">Прикрепить картинку (по желанию)</span>
-        <input id="newPostImageInput" type="file" accept="image/*" style="display:none;" onchange="previewNewPostImage(this)" />
-      </label>
-      <div id="newPostPreviewBox" style="display:none;margin-bottom:8px;border-radius:12px;overflow:hidden;max-height:150px;"></div>
-      <textarea id="newPostTextInput" class="calc-input" style="height:84px;padding:10px;resize:none;font-family:inherit;font-size:13px;" placeholder="Напишите текст и #хэштеги..."></textarea>
-      <input id="newPostEmojisInput" class="calc-input" style="height:38px;font-size:13px;" placeholder="До 5 эмодзи для реакций (или пусто)" />
+  <!-- Кастомное 3D-окно жалобы на публикацию -->
+  <div class="modal-overlay" id="reportPostModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-card modal-sheet-3d">
+      <div style="font-size:15.5px;font-weight:850;margin-bottom:4px;">Пожаловаться на публикацию</div>
+      <div id="reportPostTargetLabel" style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px;"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;">
+        <span class="filter-chip glass-3d pressable" style="font-size:11px;padding:5px 10px;" onclick="document.getElementById('reportReasonInput').value='Спам / реклама'">Спам / реклама</span>
+        <span class="filter-chip glass-3d pressable" style="font-size:11px;padding:5px 10px;" onclick="document.getElementById('reportReasonInput').value='Оскорбления / травля'">Оскорбления</span>
+        <span class="filter-chip glass-3d pressable" style="font-size:11px;padding:5px 10px;" onclick="document.getElementById('reportReasonInput').value='Запрещённый контент'">Запрещёнка</span>
+        <span class="filter-chip glass-3d pressable" style="font-size:11px;padding:5px 10px;" onclick="document.getElementById('reportReasonInput').value='Мошенничество'">Мошенничество</span>
+      </div>
+      <input id="reportReasonInput" class="calc-input" placeholder="Опишите причину жалобы..." />
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-        <button class="filter-chip glass-3d pressable" style="height:38px;text-align:center;" onclick="closeCreatePostModal()">Отменить</button>
-        <button class="btn-primary-ruby pressable" style="height:38px;" onclick="publishNewFeedPost()">Опубликовать</button>
+        <button class="custom-icon-btn pressable" style="height:40px;justify-content:center;" onclick="document.getElementById('reportPostModal').classList.remove('open')">Отмена</button>
+        <button class="btn-ruby-3d pressable" style="height:40px;" onclick="submitReportPost()">Отправить</button>
       </div>
     </div>
   </div>
+
+  <!-- Кастомное 3D-окно создания публикации -->
+  <div class="modal-overlay" id="createPostModal" onclick="if(event.target===this)closeCreatePostModal()">
+    <div class="modal-card modal-sheet-3d">
+      <div style="font-size:15.5px;font-weight:850;margin-bottom:10px;">Новая публикация</div>
+      <textarea id="newPostTextInput" class="calc-input" style="height:82px;resize:none;font-family:inherit;line-height:1.4;" placeholder="Напишите текст поста или добавьте #хэштеги..."></textarea>
+      <label class="custom-icon-btn pressable" style="width:100%;height:40px;justify-content:center;margin-bottom:9px;cursor:pointer;">
+        <span id="newPostPhotoLabel">Прикрепить картинку (по желанию)</span>
+        <input type="file" accept="image/*" style="display:none;" onchange="previewNewPostImage(this)" />
+      </label>
+      <div id="newPostPreviewBox" style="display:none;margin-bottom:9px;border-radius:14px;overflow:hidden;"></div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:5px;">Реакции к посту (до 5 эмодзи, пусто — без реакций):</div>
+      <input id="newPostEmojisInput" class="calc-input" placeholder="Например: ❤️ 🔥 🥀 👑 😂" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+        <button class="custom-icon-btn pressable" style="height:40px;justify-content:center;" onclick="closeCreatePostModal()">Отмена</button>
+        <button class="btn-ruby-3d pressable" style="height:40px;" onclick="publishNewFeedPost()">Опубликовать</button>
+      </div>
+    </div>
+  </div>
+<!-- Кастомное 3D-окно «Поделиться» -->
+  <div class="modal-overlay" id="sharePostModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-card modal-sheet-3d">
+      <div style="font-size:15.5px;font-weight:850;margin-bottom:8px;">Поделиться публикацией</div>
+      <button class="btn-ruby-3d pressable" style="margin-bottom:10px;height:40px;" onclick="copyPostDeepLink()">Скопировать прямую ссылку</button>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px;">Или отправить другу в чаты клуба:</div>
+      <div id="shareFriendsListBox" style="max-height:170px;overflow-y:auto;margin-bottom:10px;"></div>
+      <button class="custom-icon-btn pressable" style="width:100%;height:38px;justify-content:center;" onclick="document.getElementById('sharePostModal').classList.remove('open')">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Кастомное 3D-окно Чёрного списка -->
+  <div class="modal-overlay" id="blacklistModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-card modal-sheet-3d">
+      <div style="font-size:15.5px;font-weight:850;margin-bottom:8px;">Чёрный список</div>
+      <div id="blacklistModalBody" style="max-height:200px;overflow-y:auto;margin-bottom:10px;"></div>
+      <button class="custom-icon-btn pressable" style="width:100%;height:38px;justify-content:center;" onclick="document.getElementById('blacklistModal').classList.remove('open')">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Кастомный 3D-тост вместо стандартных alert -->
   <div id="customToast3D" class="custom-toast-3d"></div>
+
       
   <div id="cartModal" class="modal-overlay">
     <div class="modal-card glass-3d">
