@@ -1584,6 +1584,30 @@
     .circle-cam-ring { position: relative; width: 236px; height: 236px; border-radius: 50%; padding: 5px; background: conic-gradient(#f43f5e var(--rec-deg, 0deg), rgba(255, 255, 255, 0.16) 0deg); box-shadow: 0 16px 44px rgba(0, 0, 0, 0.65); z-index: 2; }
     .circle-cam-ring video { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #140b18; }
     .circle-cam-ring video.mirrored { transform: scaleX(-1); }
+    /* Возврат сугроба, 4 нижних кнопок, плавных точек и пружинных баннеров */
+    .bottom-dock-wrap { position: fixed !important; top: auto !important; bottom: 46px !important; transition: opacity 0.18s ease; }
+    .snowdrift-footer { position: fixed !important; top: auto !important; bottom: 0 !important; padding-top: 24px !important; transition: opacity 0.18s ease; }
+    .snowdrift-footer::after { bottom: 6px !important; }
+    body.kb-open .bottom-dock-wrap, body.kb-open .snowdrift-footer { opacity: 0 !important; pointer-events: none !important; }
+
+    .hero-dot { transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, opacity 0.35s ease !important; }
+    .hero-slide { transition: transform 0.62s cubic-bezier(0.22, 1.18, 0.36, 1), opacity 0.45s ease !important; transform: translateX(100%) !important; opacity: 0 !important; }
+    .hero-slide.active { transform: translateX(0%) !important; opacity: 1 !important; }
+
+    /* Родной рубиновый цвет и плавные 60fps для 5 выпрыгивающих пузырьков */
+    .rose-main-fab {
+      border-color: rgba(251, 113, 133, 0.42) !important;
+      background: linear-gradient(165deg, #be123c 0%, #68132a 100%) !important;
+      color: #ffe4e6 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    }
+    .rose-bubble-row { will-change: transform, opacity; transition: transform 0.24s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.18s ease !important; transition-delay: calc((5 - var(--step)) * 22ms) !important; }
+    .rose-cascade-dock.open .rose-bubble-row { transition-delay: calc(var(--step) * 24ms) !important; }
+    .rose-node-btn, .rose-pill-opt {
+      border-color: rgba(251, 113, 133, 0.32) !important;
+      background: linear-gradient(175deg, rgba(58, 22, 44, 0.96) 0%, rgba(24, 11, 21, 0.98) 100%) !important;
+      color: #ffe4e6 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    }
+    .rose-pill-opt.active-opt { background: linear-gradient(165deg, #e11d48 0%, #881337 100%) !important; color: #fff !important; }
   </style>
 </head>
 <body>
@@ -3517,6 +3541,15 @@
         showToast(isClean ? 'ИИ одобрил пост! Он уже в Ленте 🌐' : 'Пост скрыт ИИ-фильтром ⚠️');
       }, 1500);
     }
+      function renderHeartIconHTML(liked) {
+      return '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + (liked ? '#fb7185' : 'none') + '" stroke="' + (liked ? '#fb7185' : 'currentColor') + '" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+    }
+    function toggleFeedLike(postId, btnEl) {
+      const p = demoFeedPosts.find(x => x.id === postId); if (!p) return;
+      p.likedByMe = !p.likedByMe; p.likes += p.likedByMe ? 1 : -1;
+      if (btnEl) { btnEl.style.borderColor = p.likedByMe ? 'rgba(251,113,133,0.45)' : ''; btnEl.style.color = p.likedByMe ? '#fda4af' : ''; btnEl.innerHTML = renderHeartIconHTML(p.likedByMe) + ' ' + p.likes; }
+    }
+
     function ensurePostReactData(p) {
       if (!p.reactCounts) {
         p.reactCounts = {};
@@ -4261,6 +4294,8 @@
     if (tg && tg.disableVerticalSwipes) tg.disableVerticalSwipes();
     document.body.classList.add('on-home');
     lockStableViewportHeight();
+  const baseH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--app-stable-h')) || window.innerHeight;
+      document.body.classList.toggle('kb-open', window.innerHeight < baseH - 110);
     window.addEventListener('resize', () => {
       if (!document.activeElement?.matches('input, textarea')) {
         lockStableViewportHeight();
