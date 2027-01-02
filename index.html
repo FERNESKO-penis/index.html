@@ -1617,6 +1617,13 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 20px rgba(0, 0, 0, 0.55);
       color: #f8fafc; font-size: 12px; font-weight: 700; text-align: left; cursor: pointer; white-space: nowrap;
     }
+    .msg-row-wrap { display: flex; flex-direction: column; width: 100%; }
+    .msg-swipe-wrap { width: fit-content; max-width: 80%; position: relative; transition: transform 0.24s cubic-bezier(0.22, 1.35, 0.36, 1); will-change: transform; }
+    .msg-swipe-wrap.outgoing { align-self: flex-end; }
+    .msg-swipe-wrap.incoming { align-self: flex-start; }
+    .msg-bubble { max-width: 100% !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .tg-circle-btn, .tg-user-pill, .tg-floating-capsule { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .room-rose-dropdown { will-change: transform, opacity; transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important; }
   </style>
 </head>
 <body>
@@ -3242,13 +3249,20 @@
     }
     function buildSingleMsgHTML(m) {
       const isMe = m.from === 'me';
-      const reactsHTML = (m.reactions && m.reactions.length) ? '<div class="msg-reactions-row">' + m.reactions.map(r => '<span class="msg-react-pill">' + r + '</span>').join('') + '</div>' : '';
+      const sideCls = isMe ? 'outgoing' : 'incoming';
+      const reactsHTML = (m.reactions && m.reactions.length)
+        ? '<div class="msg-reactions-row">' + m.reactions.map(r => '<span class="msg-react-pill" onclick="event.stopPropagation();toggleMsgReaction(' + m.id + ',\'' + r + '\')">' + r + '</span>').join('') + '</div>'
+        : '';
       const replyHTML = m.replyTo ? '<div class="msg-reply-quote">↩ ' + m.replyTo + '</div>' : '';
-      if (m.image) {
-        return '<div class="msg-row-wrap msg-anim-in" data-date="' + (m.dateLabel || 'Сегодня') + '" ontouchstart="handleMsgTouchStart(event, ' + m.id + ', ' + isMe + ')" ontouchmove="handleMsgTouchMove(event, this, ' + isMe + ')" ontouchend="handleMsgTouchEnd(event, this, ' + m.id + ')"><div class="msg-photo-card ' + (isMe ? 'outgoing' : 'incoming') + '">' + replyHTML + '<div class="msg-photo-thumb-wrap" onclick="openCleanPhotoViewer(\'' + m.image + '\')"><img src="' + m.image + '" alt="Фото" /><span class="msg-photo-time-pill">' + m.time + '</span></div>' + reactsHTML + '</div></div>';
-      }
-      return '<div class="msg-row-wrap msg-anim-in" data-date="' + (m.dateLabel || 'Сегодня') + '" ontouchstart="handleMsgTouchStart(event, ' + m.id + ', ' + isMe + ')" ontouchmove="handleMsgTouchMove(event, this, ' + isMe + ')" ontouchend="handleMsgTouchEnd(event, this, ' + m.id + ')"><div class="msg-bubble ' + (isMe ? 'outgoing' : 'incoming') + '">' + replyHTML + '<div>' + m.text + '</div>' + reactsHTML + '<div class="msg-meta"><span>' + m.time + '</span>' + (isMe ? '<span>✓✓</span>' : '') + '</div></div></div>';
-    }
+      const bodyHTML = m.image
+        ? '<div class="msg-photo-thumb-wrap" onclick="openCleanPhotoViewer(\'' + m.image + '\')"><img src="' + m.image + '" alt="Фото" /><span class="msg-photo-time-pill">' + m.time + '</span></div>'
+        : '<div>' + m.text + '</div><div class="msg-meta"><span>' + m.time + '</span>' + (isMe ? '<span>✓✓</span>' : '') + '</div>';
+      return '<div class="msg-row-wrap msg-anim-in" data-date="' + (m.dateLabel || 'Сегодня') + '">' +
+        '<div class="msg-swipe-wrap ' + sideCls + '" ontouchstart="handleMsgTouchStart(event,this,' + m.id + ')" ontouchmove="handleMsgTouchMove(event,this,' + isMe + ')" ontouchend="handleMsgTouchEnd(this,' + m.id + ')" oncontextmenu="event.preventDefault();showChatSimpleReactionBar(event.clientX,event.clientY,' + m.id + ')">' +
+        '<div class="msg-reply-hint">↩</div>' +
+        '<div class="' + (m.image ? 'msg-photo-card ' : 'msg-bubble ') + sideCls + '">' + replyHTML + bodyHTML + reactsHTML + '</div>' +
+        '</div></div>';
+     }
 
     function toggleRoomRoseMenu(e) {
       if (e) e.stopPropagation();
@@ -3344,23 +3358,41 @@
       box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
     }
 
-    let touchStartX = 0, touchDeltaX = 0, longPressTimer = null;
-    function handleMsgTouchStart(e, msgId, isMe) {
-      const t = e.touches[0]; touchStartX = t.clientX; touchDeltaX = 0; clearTimeout(longPressTimer);
-      longPressTimer = setTimeout(() => { showChatSimpleReactionBar(t.clientX, t.clientY, msgId); }, 360);
+        let swipeStartX = 0, swipeStartY = 0, swipeCurDx = 0, swipeTriggered = false, msgHoldTimer = null;
+    function handleMsgTouchStart(e, el, msgId) {
+      const t = e.touches[0];
+      swipeStartX = t.clientX; swipeStartY = t.clientY; swipeCurDx = 0; swipeTriggered = false;
+      el.classList.add('dragging');
+      clearTimeout(msgHoldTimer);
+      msgHoldTimer = setTimeout(() => { showChatSimpleReactionBar(t.clientX, t.clientY, msgId); }, 360);
     }
     function handleMsgTouchMove(e, el, isMe) {
-      const dx = e.touches[0].clientX - touchStartX;
-      if (Math.abs(dx) > 10) clearTimeout(longPressTimer);
-      if ((isMe && dx < 0) || (!isMe && dx > 0)) { touchDeltaX = Math.max(-56, Math.min(56, dx)); el.style.transform = 'translateX(' + touchDeltaX + 'px)'; }
+      const t = e.touches[0];
+      const dx = t.clientX - swipeStartX, dy = t.clientY - swipeStartY;
+      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) clearTimeout(msgHoldTimer);
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(swipeCurDx) < 6) return;
+      const validDir = isMe ? (dx < 0) : (dx > 0);
+      if (!validDir) { swipeCurDx = 0; el.style.transform = 'translateX(0px)'; return; }
+      const clamped = Math.max(-72, Math.min(72, dx * 0.65));
+      swipeCurDx = clamped;
+      el.style.transform = 'translateX(' + clamped + 'px)';
+      const hint = el.querySelector('.msg-reply-hint');
+      const progress = Math.min(1, Math.abs(clamped) / 52);
+      if (hint) { hint.style.opacity = progress; hint.style.transform = 'translateY(-50%) scale(' + (0.4 + 0.6 * progress) + ')'; }
+      if (progress >= 1 && !swipeTriggered) { swipeTriggered = true; if (navigator.vibrate) navigator.vibrate(14); }
     }
-    function handleMsgTouchEnd(e, el, msgId) {
-      clearTimeout(longPressTimer); el.style.transform = 'translateX(0px)';
-      if (Math.abs(touchDeltaX) >= 42) {
-        const chat = userChatsMap[activeChatPartnerNick], msg = chat && chat.messages.find(m => m.id === msgId);
-        if (msg) { activeReplyMsg = msg.text || '📷 Медиа'; renderReplyBar(); document.getElementById('chatMsgInput')?.focus({ preventScroll: true }); }
+    function handleMsgTouchEnd(el, msgId) {
+      clearTimeout(msgHoldTimer);
+      el.classList.remove('dragging');
+      el.style.transform = 'translateX(0px)';
+      const hint = el.querySelector('.msg-reply-hint');
+      if (hint) { hint.style.opacity = '0'; hint.style.transform = 'translateY(-50%) scale(0.4)'; }
+      if (swipeTriggered) {
+        const chat = userChatsMap[activeChatPartnerNick];
+        const msg = chat && chat.messages.find(m => m.id === msgId);
+        if (msg) { activeReplyMsg = (msg.from === 'me' ? 'Вы: ' : activeChatPartnerNick + ': ') + (msg.text || '📷 Фото').slice(0, 42); renderReplyBar(); document.getElementById('chatMsgInput')?.focus({ preventScroll: true }); }
       }
-      touchDeltaX = 0;
+      swipeCurDx = 0; swipeTriggered = false;
     }
 
     function showChatSimpleReactionBar(x, y, msgId) {
@@ -3402,20 +3434,28 @@
       inp.focus({ preventScroll: true });
     }
 
-    function sendChatImage(inp) {
+        function sendChatImage(inp) {
       const file = inp.files && inp.files[0];
       const chat = userChatsMap[activeChatPartnerNick];
       if (!file || !chat) return;
       const reader = new FileReader();
       reader.onload = (e) => {
-        const msg = { id: Date.now(), from: 'me', text: '', image: e.target.result, dateLabel: 'Сегодня', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), replyTo: activeReplyMsg };
-        activeReplyMsg = null; renderReplyBar();
-        chat.messages.push(msg); chat.lastTs = Date.now();
-        inp.value = '';
-        appendSingleChatMessage(msg);
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+          c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const msg = { id: Date.now(), from: 'me', text: '', image: c.toDataURL('image/jpeg', 0.82), dateLabel: 'Сегодня', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), replyTo: activeReplyMsg };
+          activeReplyMsg = null; renderReplyBar();
+          chat.messages.push(msg); chat.lastTs = Date.now();
+          inp.value = '';
+          appendSingleChatMessage(msg);
+        };
+        img.src = e.target.result;
       };
       reader.readAsDataURL(file);
-    }
+        }
 
     // Раздел ЛЕНТА РЕКОМЕНДАЦИЙ
     let feedSearchQuery = '', feedSearchOpen = false, feedVisibleLimit = 25;
