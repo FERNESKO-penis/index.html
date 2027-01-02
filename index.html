@@ -1608,6 +1608,15 @@
       color: #ffe4e6 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
     }
     .rose-pill-opt.active-opt { background: linear-gradient(165deg, #e11d48 0%, #881337 100%) !important; color: #fff !important; }
+.page-anim-in { animation: pageFadeScale 0.22s ease forwards !important; }
+    @keyframes pageFadeScale { from { opacity: 0; } to { opacity: 1; } }
+    .rose-cascade-dock { position: fixed !important; right: 14px !important; bottom: 112px !important; top: auto !important; z-index: 35 !important; }
+    .room-rose-item {
+      width: 100%; padding: 9px 14px; border-radius: 13px; border: 1px solid rgba(251, 113, 133, 0.28);
+      background: linear-gradient(175deg, rgba(46, 22, 48, 0.96) 0%, rgba(19, 11, 24, 0.98) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 20px rgba(0, 0, 0, 0.55);
+      color: #f8fafc; font-size: 12px; font-weight: 700; text-align: left; cursor: pointer; white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -1851,14 +1860,6 @@
     </div>
   </div>
 
-  <!-- Оверлей записи видео-кружка -->
-  <div class="circle-rec-overlay" id="circleRecOverlay">
-    <div class="circle-cam-ring" id="circleCamRing"><video id="circleLiveVideo" autoplay muted playsinline></video></div>
-    <div style="display:flex;gap:14px;margin-top:16px;z-index:2;">
-      <button class="tg-circle-btn pressable" onclick="toggleCircleTorch()" title="Вспышка">⚡</button>
-      <button class="tg-circle-btn pressable" onclick="flipCircleCamera()" title="Сменить камеру">🔄</button>
-    </div>
-  </div>
 <!-- Кастомное 3D-окно «Поделиться» -->
   <div class="modal-overlay" id="sharePostModal" onclick="if(event.target===this)this.classList.remove('open')">
     <div class="modal-card modal-sheet-3d">
@@ -3288,25 +3289,13 @@
     }
     function scrollChatToBottom() { const box = document.getElementById('chatMessagesBox'); if (box) box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' }); }
 
-        function onChatInputTyping(val) {
-      const btn = document.getElementById('tgDynamicActionBtn'); if (!btn) return;
-      if (val.trim().length > 0) {
-        btn.innerHTML = ICONS_SVG.send;
-        btn.onmousedown = (e) => e.preventDefault();
-        btn.onclick = sendChatText;
-        btn.ontouchstart = null; btn.ontouchmove = null; btn.ontouchend = null;
-      } else {
-        btn.innerHTML = activeMediaMode === 'mic' ? ICONS_SVG.mic : ICONS_SVG.videoCircle;
-        btn.onmousedown = (e) => onMediaBtnDown(e);
-        btn.onclick = null;
-        btn.ontouchstart = (e) => onMediaBtnDown(e);
-        btn.ontouchmove = (e) => onMediaBtnMove(e);
-        btn.ontouchend = () => onMediaBtnUp();
-      }
+            function onChatInputTyping(val) {
+      const btn = document.getElementById('tgDynamicActionBtn');
+      if (btn) btn.style.opacity = val.trim().length > 0 ? '1' : '0.48';
     }
 
     function openChatDialog(nick, isOnline) {
-      closeAllFloatingMenus(); roomRoseOpen = false; activeChatPartnerNick = nick; activeMediaMode = 'mic';
+      closeAllFloatingMenus(); roomRoseOpen = false; activeChatPartnerNick = nick;
       if (!userChatsMap[nick]) userChatsMap[nick] = { id: nick, title: nick, kind: 'dm', online: isOnline, messages: [] };
       const chat = userChatsMap[nick];
       document.body.classList.add('chat-immersive');
@@ -3329,20 +3318,18 @@
         '  <div id="chatMessagesBox" class="chat-messages-scroll" onscroll="handleChatScrollNav(this)"></div>',
         '  <button id="chatScrollDownBtn" class="chat-scroll-down-btn pressable" onclick="scrollChatToBottom()">↓</button>',
         '  <div id="chatReplyBarWrap"></div>',
-        '  <div id="liveRecBar" style="display:none;align-items:center;justify-content:space-between;margin:0 10px 6px;padding:7px 12px;border-radius:999px;background:rgba(225,29,72,0.22);border:1px solid rgba(251,113,133,0.45);font-size:12px;"><span>🔴 <b id="liveRecTimer">0:00</b> · <span id="recLockIndicator">← Отмена · ↑ Замок</span></span><div style="display:flex;gap:6px;"><span style="cursor:pointer;padding:2px 7px;background:rgba(255,255,255,0.12);border-radius:8px;" onclick="stopLiveMediaRecord(true)">🗑</span><span style="cursor:pointer;padding:2px 8px;background:#e11d48;border-radius:8px;font-weight:800;" onclick="stopLiveMediaRecord(false)">✓</span></div></div>',
         '  <div class="tg-floating-input-wrap">',
         '    <div class="tg-floating-capsule">',
-        '      <button style="background:none;border:none;color:var(--text-muted);display:flex;padding:4px;cursor:pointer;" onclick="openChatInputEmojiPicker(event)">' + ICONS_SVG.smile + '</button>',
+        '      <label style="color:#fda4af;display:flex;padding:5px;cursor:pointer;" title="Прикрепить фото">' + ICONS_SVG.clip + '<input type="file" accept="image/*" style="display:none;" onchange="sendChatImage(this)" /></label>',
         '      <input id="chatMsgInput" placeholder="Сообщение..." oninput="onChatInputTyping(this.value)" onkeydown="if(event.key===\'Enter\')sendChatText()" />',
-        '      <label style="color:var(--text-muted);display:flex;padding:4px;cursor:pointer;">' + ICONS_SVG.clip + '<input type="file" accept="image/*" style="display:none;" onchange="sendChatImage(this)" /></label>',
-        '      <button id="tgDynamicActionBtn" class="tg-capsule-send-btn pressable">' + ICONS_SVG.mic + '</button>',
+        '      <button id="tgDynamicActionBtn" class="tg-capsule-send-btn pressable" style="opacity:0.48;" onmousedown="event.preventDefault()" onclick="sendChatText()">' + ICONS_SVG.send + '</button>',
         '    </div>',
         '  </div>',
         '</div>'
       ].join('');
-      onChatInputTyping('');
       renderChatMessagesList();
     }
+
     function renderChatMessagesList() {
       const box = document.getElementById('chatMessagesBox'), chat = userChatsMap[activeChatPartnerNick];
       if (!box || !chat) return;
@@ -3402,22 +3389,30 @@
 
     function openCleanPhotoViewer(src) { document.getElementById('cleanPhotoImg').src = src; document.getElementById('cleanPhotoViewer').classList.add('open'); }
 
-    function sendChatText() {
-      const inp = document.getElementById('chatMsgInput'), txt = inp.value.trim(), chat = userChatsMap[activeChatPartnerNick];
+        function sendChatText() {
+      const inp = document.getElementById('chatMsgInput');
+      const txt = inp ? inp.value.trim() : '';
+      const chat = userChatsMap[activeChatPartnerNick];
       if (!txt || !chat) return;
-      const msg = { id: Date.now(), from: 'me', text: txt, dateLabel: 'Сегодня', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), reactions: [], replyTo: activeReplyMsg };
+      const msg = { id: Date.now(), from: 'me', text: txt, dateLabel: 'Сегодня', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), replyTo: activeReplyMsg };
       chat.messages.push(msg); chat.lastTs = Date.now();
-      inp.value = ''; onChatInputTyping(''); activeReplyMsg = null; renderReplyBar();
+      inp.value = ''; activeReplyMsg = null; renderReplyBar();
+      onChatInputTyping('');
       appendSingleChatMessage(msg);
+      inp.focus({ preventScroll: true });
     }
 
-    function sendChatImage(input) {
-      const file = input.files && input.files[0], chat = userChatsMap[activeChatPartnerNick];
+    function sendChatImage(inp) {
+      const file = inp.files && inp.files[0];
+      const chat = userChatsMap[activeChatPartnerNick];
       if (!file || !chat) return;
       const reader = new FileReader();
       reader.onload = (e) => {
-        const msg = { id: Date.now(), from: 'me', image: e.target.result, text: '', dateLabel: 'Сегодня', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), reactions: [], replyTo: activeReplyMsg };
-        activeReplyMsg = null; renderReplyBar(); chat.messages.push(msg); chat.lastTs = Date.now(); appendSingleChatMessage(msg);
+        const msg = { id: Date.now(), from: 'me', text: '', image: e.target.result, dateLabel: 'Сегодня', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), replyTo: activeReplyMsg };
+        activeReplyMsg = null; renderReplyBar();
+        chat.messages.push(msg); chat.lastTs = Date.now();
+        inp.value = '';
+        appendSingleChatMessage(msg);
       };
       reader.readAsDataURL(file);
     }
